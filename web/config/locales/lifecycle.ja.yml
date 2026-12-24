@@ -1,0 +1,211 @@
+ja:
+  # 試験の終了とアーカイブ（DS-13。段階 16。2026-12-18 のユーザーの決定: サイドバーの独立した画面「終了とアーカイブ」、終了した試験は帯）。
+  # 画面の文言（InertiaPages の MESSAGE_SCOPES）とサーバの文言
+  lifecycle:
+    title: 終了とアーカイブ
+    intro: 試験の最後に、試験を終了してアーカイブを作ります。終了は試験全体のロックなど 9 つの条件を満たしてから申請し、別の人が承認（電子署名）します。終了するとデータ・設定・メンバーを変えられなくなります（付与の取り消しだけはできます）。アーカイブを確定する前なら、申請と承認で再開できます。
+    states:
+      setup: 準備中
+      active: 実施中
+      closed: 終了
+      archived: アーカイブ済み
+      disposed: 廃棄済み
+    status: 試験の状態
+    closed_at: 終了の承認日時
+    retention: 保存期間
+    retention_years: "%{n} 年"
+    retain_until: 保存期間の満了日
+    retain_until_preview: "%{date}（今日承認した場合）"
+    preconditions:
+      title: 終了の条件
+      hint: すべて満たすと終了を申請できます。承認のときにもう一度確かめます。
+      all_ok: すべての条件を満たしています。
+      count: "（今 %{n} 件）"
+      names:
+        study_active: 試験が実施中である
+        study_locked: 試験全体がロックされている（フリーズではなくロック）
+        no_open_query: 未解決のクエリ（未回答・回答済み）がない
+        no_pending_query_draft: 処理待ちの AI のクエリの下書きがない
+        no_pending_lock_release: 決定を待つロックの解除の申請がない
+        no_pending_change_request: 決定を待つ本番の申請がない
+        no_pending_migration: 未処理の版の移行がない
+        no_running_check: 処理待ち・実行中のエディットチェックがない
+        exports_settled: 処理中の出力がない
+      go_locks: フリーズとロックの画面へ
+      go_queries: クエリの画面へ
+    kinds:
+      close: 終了
+      reopen: 再開
+      finalize: 確定
+      dispose: 廃棄
+      extend: 保存期間の延長
+    request:
+      close: 終了を申請する
+      reopen: 再開を申請する
+      close_title: 試験の終了の申請
+      reopen_title: 試験の再開の申請
+      reopen_hint: 終了した試験を実施中に戻します。承認すると、作成中・作成済みのアーカイブは無効になり、もう一度終了するときに作り直します。
+      reason: 申請の理由
+      reason_placeholder_close: 例）最終解析のためのデータの固定が終わったため
+      reason_placeholder_reopen: 例）監査の指摘でデータを直すため
+      finalize: 確定を申請する
+      finalize_title: アーカイブの確定の申請
+      finalize_hint: 検証済みのアーカイブを確定します。承認すると試験はアーカイブ済みになり、再開できなくなります。その後、前提がそろうと、システム管理者がアーカイブと照合してから試験のデータを DB から削除します。
+      reason_placeholder_finalize: 例）アーカイブの中身を確かめ、保存の準備ができたため
+      choose_title: 申請
+      kind_label: 申請の種類
+    reason: 理由
+    comment: コメント（任意）
+    decide_comment: コメント（承認では任意。却下では理由として 5 文字以上）
+    reject_reason: 却下の理由
+    approve: 署名して承認する
+    reject: 却下する
+    reject_title: 申請を却下する
+    withdraw: 申請を取り下げる
+    withdraw_confirm: この申請を取り下げます。よろしいですか？
+    own_request: 自分の申請（別の人が承認します）
+    waiting: 承認する人の決定を待っています
+    global_request: 廃棄・保存期間の延長の申請は、全体の「アーカイブ」の画面で決定・取り下げします（アーカイブの管理・承認の管理者権限）。
+    no_permission_to_decide: この申請は試験全体の「試験の終了・再開・アーカイブを承認する」権限を持つ人が承認します。
+    preconditions_changed: 申請の後に終了の条件を満たさなくなりました。承認できません。条件を満たし直すか、申請した人が取り下げてください。
+    sign_title_close: 試験の終了の承認（電子署名）
+    sign_title_reopen: 試験の再開の承認（電子署名）
+    sign_target_close: "試験 %{study}（保存期間 %{years} 年。満了日 %{date}）"
+    sign_target_reopen: "試験 %{study}"
+    sign_title_finalize: アーカイブの確定の承認（電子署名）
+    sign_target_finalize: "試験 %{study}・アーカイブ %{archive}"
+    sign_finalize:
+      snapshot_at: "抽出時点: %{v}"
+      manifest: "manifest の SHA-256: %{v}"
+      tables: "表の要約値の SHA-256: %{v}"
+      retain_until: "保存期間の満了日: %{v}"
+    warning_close: 承認すると試験は終了し、データ・設定・メンバーを変えられなくなります。アーカイブの作成を依頼します。
+    warning_reopen: 承認すると試験は実施中に戻り、作成中・作成済みのアーカイブは無効になります。
+    warning_finalize: 承認するとアーカイブは確定し、試験は再開できなくなります。この承認は DB からの削除の承認を兼ねます。前提がそろった後に、システム管理者がアーカイブと照合してから試験のデータを DB から削除します。
+    meanings:
+      close: 試験を終了し、アーカイブを作る
+      reopen: 終了した試験を再開する（作ったアーカイブは無効にする）
+      finalize: アーカイブを確定し、照合の後に試験のデータを DB から削除する
+      dispose: 保存期間が満了したアーカイブを廃棄する
+      extend: 保存期間を延長する（アーカイブと監査証跡の保持期限も延ばす。短くはしない）
+    current: 決定を待つ申請
+    requested_by: 申請
+    decided_by: 決定
+    signature: 電子署名
+    history: 申請の履歴
+    no_history: まだ申請はありません。
+    statuses:
+      pending: 承認待ち
+      approved: 承認
+      rejected: 却下
+      withdrawn: 取り下げ
+    archive:
+      title: アーカイブ
+      none: まだアーカイブはありません（終了の承認で作成を依頼します）。
+      number: アーカイブ番号
+      requested_at: 依頼の日時
+      snapshot_at: 抽出時点
+      built_at: 作成の日時
+      unblinded_at: 非盲検の部分の日時
+      verified_at: 検証の日時
+      contents: 中身
+      contents_value: "ファイル %{files} 個・表の行 %{rows} 行"
+      location: 置き場所
+      manifest_sha256: manifest の SHA-256
+      verification: 独立した検証
+      verification_value: "%{tool}（ファイル %{files} 個・表と連鎖 %{tables} 個を確かめた）"
+      error: 失敗の内容
+      pending_worker: アーカイブを作成しています（盲検の部分 → 非盲検の部分 → 独立した検証）。この画面は自動で読み直します。
+      pending_verify: 盲検の部分を作成しました。非盲検の部分と独立した検証を行っています。この画面は自動で読み直します。
+      retry: 作り直す
+      retry_title: アーカイブを作り直す
+      retry_hint: アーカイブの作成・検証に失敗しました。原因を取り除いた後に、新しい番号で作り直せます。
+      retry_confirm: 新しいアーカイブ番号で、アーカイブを始めから作り直します。失敗したアーカイブは失敗のまま記録に残ります。
+      retried: "アーカイブの作り直しを依頼しました（%{number}）。"
+      tables_sha256: 表の要約値の SHA-256
+      finalized_at: 確定の日時
+      readiness:
+        title: DB からの削除の前提
+        names:
+          object_lock: 保持期限（Object Lock）を満了日まで延ばして記録した
+          audit_verify: アーカイブの後に、監査証跡の連鎖の検証に合格した
+          sig_verify: アーカイブの後に、署名の検証で不一致がなかった
+          audit_export: アーカイブの範囲まで、監査証跡を外部に保管した
+        done:
+          object_lock: "保持期限 %{value}（%{at} に記録）"
+          audit_verify: "%{at} に合格"
+          sig_verify: "%{at} に検証"
+          audit_export: "連番 %{value} まで（%{at}）"
+        waiting:
+          object_lock: 確定の承認の後に自動で記録します
+          audit_verify: 毎日の定期処理で確かめます
+          sig_verify: 毎晩の定期処理で確かめます
+          audit_export: 毎日の定期処理で保管します
+        all_ok: 前提がそろいました。システム管理者が管理タスクで、アーカイブと照合してから試験のデータを DB から削除します。
+        not_yet: 前提がそろうと、システム管理者が管理タスクで、アーカイブと照合してから試験のデータを DB から削除します（検証と外部保管は毎日の定期処理で行います）。
+      purge:
+        started_at: DB からの削除の開始
+        detached: 切り離した区画の表
+        detached_value: "%{n} / %{total}"
+        verified_at: 追補を置いた後の検証
+        finished_at: DB からの削除の完了
+        deleted: 削除した行
+        deleted_value: "%{n} 件"
+        purging: システム管理者が試験のデータを DB から削除しています。この画面は自動で読み直します。
+        purged: 試験のデータを DB から削除しました。試験の付与も消えたため、この画面は削除の後に開けなくなります。
+      statuses:
+        requested: 作成待ち
+        built: 作成済み（検証待ち）
+        verified: 検証済み
+        finalized: 確定
+        purging: DB から削除中
+        purged: DB から削除済み
+        disposing: 廃棄中
+        disposed: 廃棄済み
+        failed: 失敗
+        void: 無効
+    requested: 申請しました。承認できる人にメールで知らせました。
+    approved_close: 試験を終了しました。アーカイブの作成を依頼しました。
+    approved_reopen: 試験を再開しました。
+    approved_finalize: アーカイブを確定しました。保持期限を記録した後、DB からの削除の前提がそろうと、システム管理者が DB から削除します。
+    rejected: 申請を却下しました。
+    withdrawn: 申請を取り下げました。
+    banner:
+      closed: "この試験は終了しています（%{at}）。データ・設定・メンバーは変えられません（付与の取り消しだけはできます）。変えるには再開の申請と承認が要ります。"
+      archived: "この試験はアーカイブを確定しました（%{at}）。データは変えられず、再開もできません。"
+      disposed: "この試験のアーカイブは保存期間の満了で廃棄しました。"
+      link: 終了とアーカイブの画面へ
+    errors:
+      reason: 申請の理由（5〜1000 文字）を入力してください。
+      reject_reason: 却下の理由（5〜1000 文字）を入力してください。
+      comment: コメントは 1000 文字までです。
+      kind: この申請の種類はまだ使えません。
+      own_request: 自分の申請は承認・却下できません。
+      not_own: 申請を取り下げられるのは申請した本人だけです。
+      not_pending: この申請は承認待ちではありません。画面を読み直してください。
+      LIFECYCLE_PENDING: 決定を待つ申請があります。決定か取り下げの後に申請してください。
+      LIFECYCLE_PRECONDITION: 終了の条件を満たしていません。画面の「終了の条件」を確かめてください。
+      LIFECYCLE_STATE: 試験の状態が合わないため、この申請はできません。画面を読み直してください。
+      ARCHIVE_STATE: 作り直せるのは、終了した試験でアーカイブが失敗したときだけです。画面を読み直してください。
+      FINALIZE_STATE: 確定できるのは、終了した試験でアーカイブが検証済みのときだけです。画面を読み直してください。
+      STUDY_CLOSED: 試験は終了しています。変えるには、終了とアーカイブの画面で再開の申請と承認が要ります。
+      revoke_busy: アーカイブの作成中・DB からの削除の途中は付与を取り消せません。終わった後に取り消してください。
+    mail:
+      requested:
+        subject: "[EDC] 試験の%{kind}の申請があります（%{study}）"
+        body: |-
+          試験 %{study} で、試験の%{kind}の申請がありました。
+          申請した人: %{by}
+          申請の日時: %{at}
+
+          終了とアーカイブの画面で内容を確かめ、承認（電子署名）又は却下してください。
+          %{url}
+      decided:
+        subject: "[EDC] 試験の%{kind}の申請が%{decision}されました（%{study}）"
+        body: |-
+          試験 %{study} の%{kind}の申請が%{decision}されました。
+          決定した人: %{by}
+          決定の日時: %{at}
+
+          終了とアーカイブの画面で確かめてください。
+          %{url}

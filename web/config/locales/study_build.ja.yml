@@ -1,0 +1,832 @@
+# 試験の作成と試験定義の構築（DS-01 5.2、DS-03）の画面の文言。英語は study_build.en.yml（項目をそろえる。spec/config/locales_spec.rb）
+ja:
+  studies:
+    new:
+      title: 新しい試験
+      intro: 試験を作ると、標準のロール（PI・SUBI・CRC・MONITOR・DM・LEAD_DM・STUDY_OFFICE・STAT・RAND_MGR）が入り、最初の担当者に DM と LEAD_DM（データマネジメント責任者）を付与します。研究事務局（STUDY_OFFICE。進み具合を見るだけ）は、必要なら作った後に利用者の管理で付与します。試験のロールの変更は、spec の roles を公開するとき（承認と電子署名）に行います。
+      oid_hint: 英大文字で始まり、英大文字・数字・「_」「-」の 2〜20 文字（spec の study.oid と同じ値）
+      initial_members: 最初の担当者
+      initial_members_hint: DM（定義の作成）と LEAD_DM（レビュー・公開の承認）は別の人にします（職務分離）。ログイン ID で指定します。
+      uat_sites: この環境では、UAT 用の施設 %{first}〜%{last}（テスト施設。準備中）も作ります。本番環境には運ばれません。要らない施設は施設の詳細で中止にします。
+      production: 本番環境の試験の枠を作ります（UAT 用の施設は作りません）。フォーム・ロールなどの定義は UAT から公開のパッケージで届き、最初の公開を LEAD_DM が承認すると spec のロールに合わせます。試験 OID・規制の区分・盲検化は UAT の試験と同じにしてください（違うと公開のパッケージを取り込めません。作った後は変えられません）。
+      submit: 試験を作る
+    fields:
+      oid: 試験 OID
+      name_ja: 試験名（日本語）
+      name_en: 試験名（英語）
+      regulatory_category: 規制の区分
+      blinding: 盲検化
+      retention_years: 保存年数
+      dm_login: DM のログイン ID
+      lead_login: LEAD_DM（データマネジメント責任者）のログイン ID
+      reason: 理由（任意）
+      status: 状態
+    categories:
+      gcp: 治験（GCP）
+      non_gcp: 治験以外の臨床研究
+    blindings:
+      open: 非盲検
+      single: 単盲検
+      double: 二重盲検
+    statuses:
+      setup: 準備中
+      active: 実施中
+      closed: 終了
+      archived: アーカイブ済み
+      disposed: 廃棄済み
+    show:
+      latest_draft: 最新の下書き
+      latest_published: 最新の公開版
+      subjects: 症例一覧（症例の登録・フォーム入力）
+      none: なし
+      roles: 試験のロール
+      roles_hint: ロールは spec の roles を公開するときに写します（画面・MCP からは変えません）。
+      roles_hover: ロールのコードにマウスを乗せると名前と区分を、権限の説明に乗せると spec に書く権限のコードを出します。
+      role_permissions: 権限
+      role_has: あり
+      site_scoped: 施設単位
+      unblinded: 非盲検
+      inactive: 使用終了
+      back: 試験の画面へ
+    read_warning:
+      title: MCP の読み取りの警告
+      hint: AI（MCP）で 1 人が 1 日に読んだ症例の数がこの目安を超えると、LEAD_DM など試験の知らせを受け取る人にメールで知らせます。読み取りは止めません。変更は監査証跡に残ります。
+      limit: 1 日の目安（症例の数）
+      reason: 変更の理由
+      submit: 目安を変更
+      saved: MCP の読み取りの警告の目安を変えました。
+      range: 目安は 1〜%{max} の整数にしてください。
+      reason_length: 変更の理由は 5〜1000 文字にしてください。
+      closed: 終了した試験の目安は変えられません。
+      no_change: 目安が今と同じです。
+    create:
+      oid_format: 試験 OID は英大文字で始まり、英大文字・数字・「_」「-」の 2〜20 文字にしてください。
+      name_required: 試験名（日本語）を 200 文字以内で入力してください。
+      invalid_choice: 選択肢から選んでください。
+      retention_range: 保存年数は 1〜25 年にしてください。
+      user_required: 担当者のログイン ID を入力してください。
+      same_person: DM と LEAD_DM は別の人にしてください（定義の作成と公開の承認を分ける）。
+      oid_taken: 試験 OID %{oid} はすでに使われています。
+      user_not_found: 担当者のログイン ID が見つかりません。
+      initial_grant: 試験の作成（最初の担当者）
+      uat_sites: 試験の作成（UAT 用の施設）
+      created: 試験 %{oid} を作りました。
+  study_build:
+    plan:
+      reason_length: 変更理由は 5〜1000 文字にしてください。
+      sources_invalid: 根拠文書は 20 件まで、1 件 200 文字以内にしてください。
+      study_closed: 試験の状態が %{status} のため、下書きを作れません。
+      stale: 基準の改訂（%{base}）が最新（%{latest}）ではありません。他の人が先に更新しています。最新の改訂を取り直してください。
+      oid_mismatch: spec の study.oid（%{spec}）が試験の OID（%{study}）と違います。
+      attribute_mismatch: spec の study.%{name}（%{spec}）が試験の作成時の値（%{study}）と違います。試験の属性は spec では変えられません。
+      key_format: 要素のキー %{key} の形が違います（OID は 40 文字まで）。
+      nul_char: spec に NUL 文字（U+0000）があります。
+      origin_ai: "%{key} は AI 生成の要素です。origin: ai を外すことはできません（レビューの記録で確認済みにします）。"
+      not_allowed: 公開版 %{label} からは移行できない変更です（%{summary}）。新しい OID の要素を作り、古い要素を retired にしてください。
+      role_missing: 試験のロール %{code} が spec の roles にありません。ロールは消さず retired にしてください。
+      role_site_scoped: ロール %{code} には全施設の有効な付与が %{count} 件あるため、site_scoped にできません。
+      role_grants: このロールの有効な付与 %{count} 件の権限が、公開の承認と同時に変わります。
+      protocol_missing: プロトコル %{version} の原本が登録されていません（公開の申請では前提条件のエラーになります）。
+      protocol_sha256_mismatch: spec の原本の SHA-256（%{sha256}）が、登録したプロトコル %{version} の使用可の原本と違います（公開の申請では前提条件のエラーになります）。MCP の protocol_get で原本を取り直してください。
+      unreviewed: 適用すると、レビューの記録のない AI 支援の要素が %{count} 件になります（公開の申請の前にレビューが必要です）。
+    apply:
+      has_errors: エラーがあるため適用できません。
+      digest_mismatch: 確認した内容から変わっています。もう一度、差分を確認してください。
+    review:
+      web_only: レビューは画面からだけ記録できます。
+      nothing: この改訂には、レビューの記録が要る要素がありません。
+      no_keys: レビュー済みにする要素を選んでください。
+      comment_length: コメントは %{max} 文字までです。
+      not_pending: 未レビューでない要素があります（%{keys}）。画面を開き直してください。
+      not_latest: レビュー（レビュー済みにする・差し戻す）は最新の改訂 %{latest} で行います。
+      approved: レビュー済みにしました。
+      approved_all: 未レビューの要素をまとめてレビュー済みにしました。
+      own_notice: あなたが変更した要素です。自分の変更もレビューできます。内容を確かめてから決めてください。
+      library_match: 承認済みのライブラリと同じ内容
+      authors: 未レビューの変更者 %{names}
+      baseline_hint: 「前」は、前にレビューで承認した内容か、AI が変える前の内容です。差し戻すと、この内容に戻ります。
+      before: 前
+      after: 今
+      content: 今の内容
+      removed_content: 削除する前の内容
+      all_attrs: 今の内容（すべての属性）
+      comment: コメント（任意）
+      approve: レビュー済みにする
+      reject: 差し戻す
+      reject_reason: 差し戻しの理由（5 文字以上。Claude Code が読めます）
+      reject_hint: 差し戻すと、この要素を「前」の内容に戻した新しい改訂 %{next} を作ります（追加した要素は消え、削除した要素は戻ります）。
+      reject_form_hint: フォームを差し戻すと、そのフォームで AI が足した・消した未レビューの項目もいっしょに戻します。
+      approve_all: 未レビューをまとめてレビュー済みにする（%{count} 件）
+      approve_all_body: この改訂の未レビューの要素 %{count} 件を、まとめてレビュー済みにします。内容を確かめてから記録してください。
+      cancel: やめる
+      next: 次の未レビューの要素へ
+      not_latest_notice: レビュー（レビュー済みにする・差し戻す）は最新の改訂 %{label} で行います。
+      open_latest: "%{label} を開く"
+      readonly: レビューするには「AI が作った定義をレビューする」の権限が要ります。
+      reverted: "%{label} で「前」の内容に戻しました。"
+      open_rejected: 差し戻した改訂 %{label} を開く
+      decided_by: 決めた人
+      reason: 理由
+    reject:
+      reason_length: 差し戻しの理由は %{min}〜%{max} 文字で入力してください。
+      not_pending: 未レビューの要素だけを差し戻せます。画面を開き直してください。
+      change_reason: "レビューで差し戻した要素を前の内容に戻した: %{name}（%{key}）。理由: %{reason}"
+      done: 差し戻して、前の内容に戻した改訂 %{label} を作りました。
+      errors:
+        form_missing: 「%{name}」を戻すには、先にフォーム %{form} を差し戻してください。
+        group_missing: 「%{name}」を戻す項目グループ %{group}（フォーム %{form}）がありません。先にフォームを差し戻してください。
+        item_placement: フォーム %{form} を戻すと、項目 %{item} の置き場所（項目グループ）がなくなります。先に項目を直してください。
+        unsupported: この要素は差し戻せません（%{key}）。
+        plan: "「%{name}」を前の内容に戻すと、次の問題が起きます: %{problems}。この要素を使う要素を先に差し戻すか、Claude Code に直してもらってください。"
+        no_change: 「%{name}」は差し戻しても内容が変わりません。
+    edit:
+      web_only: 画面編集は画面からだけ行えます。
+      not_latest: 画面編集は最新の改訂 %{latest} で行います。
+      no_change: 直した内容が今の改訂と同じです。
+      digest_mismatch: 確かめた後に改訂か公開版が変わりました。もう一度「変更を確かめる」を押してください。
+      applied: 画面編集を適用して、改訂 %{label} を作りました。
+      button: 編集
+      button_label: "%{name} を編集"
+      pending: 編集中
+      panel_title: "%{name} の編集"
+      panel_hint: 直せるのは決定した範囲（ラベル・ヘルプ・英訳・許容範囲・必須・カットオフの基準の日付・選択肢の表示と並び・チェックの有効/無効とメッセージ・名称）だけです。式や構造の変更は Claude Code か YAML の取り込みで行います。
+      put: 編集中に入れる
+      remove: この要素の編集を外す
+      cancel: 閉じる
+      no_diff: 今の内容から変わっていません。
+      ja: 日本語
+      en: 英語（任意）
+      label: ラベル
+      help: ヘルプ
+      range: 許容範囲（範囲外は保存できない）
+      range_min: 最小
+      range_max: 最大
+      range_hint: 想定範囲の確認（ソフトレンジ）はチェックで行います。空にすると許容範囲を外します。
+      required: 必須
+      cutoff_date: カットオフの基準の日付（データの出力）
+      cutoff_hint: データの出力をカットオフ日で切るときに、このデータセットの行・値を含めるかをこの日付で決めます（データセットに 1 つまで）。終了の日付と置き換える値、日付ごとに対応する項目は Claude Code か YAML の取り込みで書きます。
+      cutoff_items: "この日付に対応する項目: %{items}（チェックを外すと対応も外れます）"
+      name: 名称
+      instructions: 説明
+      group_label: "項目グループ %{oid} の見出し"
+      decodes: 選択肢の表示
+      order_hint: ↑↓ で選択肢を並べ替えられます。選択肢を足す・消すのは画面ではできず、YAML か Claude Code で行います。
+      move_up: "%{code} を上へ"
+      move_down: "%{code} を下へ"
+      forms_order: フォームの並び（症例の画面・CRF 見本の順）
+      forms_order_hint: ↑↓ でこの Visit のフォームを並べ替えられます。フォームを足す・消す・使用終了にするのは画面ではできず、YAML か Claude Code で行います。
+      forms_order_retired: 使用終了
+      active: 有効（オフにするとこのチェックを動かさない）
+      message: メッセージ（クエリの文）
+      bar: "編集中の直しが %{count} 件あります（この PC のブラウザに残しています）。"
+      bar_stale: "%{base} を基にした編集中の直しが %{count} 件あります。その後に %{latest} ができたため適用できません。取り消して、%{latest} で直し直してください。"
+      check: 変更を確かめる
+      discard: すべて取り消す
+      discard_confirm: 編集中の直しをすべて取り消しますか？
+      modal_title: "画面編集の確かめ（%{from} → %{to}）"
+      loading: 差分と検査の結果を計算しています…
+      load_failed: 確かめられませんでした。
+      errors_title: エラー（直さないと適用できません）
+      unreviewed: 適用すると、AI が作ってまだレビューしていない要素が %{count} 件残ります（未レビューの要素がある改訂は UAT に展開できません）。
+      comments_lost: 適用した改訂の spec YAML は、直した内容から作り直します。元の YAML のコメントは残りません。Claude Code は次の作業の前に spec_get で取り直してください。
+      changes_title: 直した結果の差分
+      change_reason: 変更理由（5〜1000 文字。監査証跡に残る）
+      apply: 適用する
+      field_errors:
+        text_required: 日本語は空にできません。
+        range_order: 最小を最大以下にしてください。
+      errors:
+        not_hash: 編集の内容を読めませんでした。画面を開き直してください。
+        not_hash_attrs: "%{key} の編集の内容を読めませんでした。"
+        empty: 編集中の直しがありません。
+        too_many: 一度に直せるのは %{max} 要素までです。
+        unknown_element: "%{key} は画面では直せないか、今の改訂にありません。"
+        unknown_attr: "%{key} の %{attr} は画面では直せません（式・構造は Claude Code か YAML の取り込みで直します）。"
+        unknown_group: "%{key} に項目グループ %{group} がありません。"
+        unknown_code: "%{key} にコード %{code} がありません。"
+        invalid_value: "%{key} の %{attr} の値が正しくありません。"
+        order_mismatch: "%{key} の選択肢の並びは、今の選択肢を全部 1 回ずつ並べてください（選択肢を足す・消すのは YAML か Claude Code で行います）。"
+        form_order_mismatch: "%{key} のフォームの並びは、今のフォームを全部 1 回ずつ並べてください（フォームを足す・消すのは YAML か Claude Code で行います）。"
+        text_required: "%{key} の %{attr} の日本語は空にできません。"
+        text_too_long: "%{key} の %{attr} は %{max} 文字以内にしてください。"
+        range_order: "%{key} の許容範囲は、最小を最大以下にしてください。"
+        range_not_numeric: "%{key} は数値の項目ではないため、許容範囲を付けられません。"
+    versions:
+      title: "%{oid} の CRF・試験設定"
+      title_short: CRF・試験設定
+      csv: CSV で出力
+      none: まだ版がありません。
+      label: 版
+      kind: 種類
+      created_at: 作成日時
+      created_by: 作成者
+      channel: 経路
+      change_reason: 変更理由
+      unreviewed: 未レビュー
+    site_overview:
+      hint: "今使っている版（%{kind}）の概要です。空の CRF は右上の「CRF 見本」から開くか PDF で出せます。"
+      none: 使っている版がまだありません。
+      crf_sample: CRF 見本
+    version:
+      title: "%{oid} の CRF・試験設定 %{label}"
+      export: spec YAML を書き出す
+      source_documents: 根拠文書
+      based_on: もとにした版
+      warnings: 適用時の警告
+      changes: 前の改訂（%{base}）との差分
+    output:
+      menu: 出力
+      crf_spec: CRF 仕様書（Excel）
+      crf_spec_pdf: CRF 仕様書（PDF・提出用）
+      crf_sample: CRF 見本・aCRF…
+      title: CRF 見本・aCRF を出す
+      kind: 種類
+      kinds:
+        blank: CRF 見本
+        cdash: aCRF（CDASH の変数）
+      kind_notes:
+        blank: 施設が入力する形の見本です。使用終了の要素は省きます。
+        cdash: 項目に CDASH の変数（spec の cdash、なければ項目の OID）を、選択肢に入力されるコードを書きます。使用終了の要素は灰色で残します。
+      format: 形式
+      formats:
+        html: HTML（新しいタブ）
+        pdf: PDF（ダウンロード）
+      lang: 言語
+      langs:
+        ja: 日本語
+        en: 英語
+      forms: フォーム
+      forms_all: すべて（%{count} フォーム）
+      forms_pick: 選ぶ
+      forms_placeholder: フォームを選ぶ
+      forms_required: フォームを 1 つ以上選んでください。
+      submit: 出す
+      cancel: やめる
+      working: PDF を作っています…
+      failed: 出せませんでした（%{status}）。
+      invalid: 出力の指定が正しくありません。
+      pdf_unavailable: PDF を作るブラウザがサーバにありません。管理者に連絡してください（EDC_CHROME_PATH）。
+      pdf_failed: PDF を作れませんでした。もう一度試し、続くときは管理者に連絡してください。
+      office_unavailable: Excel を PDF にする LibreOffice がサーバにありません。管理者に連絡してください（EDC_SOFFICE_PATH）。
+      pdf_done: PDF をダウンロードしました。
+    # CRF 見本・aCRF（CDASH）の画面（StudyVersions/CrfSample。入力画面と同じ部品で描く。2026-12-13 のユーザーの決定）
+    crf_sample:
+      titles:
+        blank: CRF 見本
+        cdash: 注釈付き CRF（CDASH）
+      note: 本書は試験スペックから作った、入力画面の見本です。
+      print: 印刷
+      cover:
+        protocol: プロトコル
+        spec_version: スペック版
+        edc_version: EDC の版
+        generated: 出力日時
+      legend: 凡例
+      legend_cdash: CDASH の変数（spec の cdash。なければ項目の OID）
+      legend_dataset: 値が出るデータセット（EDC の CSV・SAS のデータセットの名前）
+      legend_code: 選択肢の後ろの（ ）は入力されるコード
+      legend_retired: 使用終了（入力済みの値は残る。新しい入力はない）
+      legend_show_if: 表示条件のある項目は、条件に合うときだけ入力画面に出る
+      soa: Visit × フォーム表
+      form: フォーム
+      visits: "使う Visit: %{list}"
+      no_visits: "使う Visit: なし"
+      visits_sep: "・" # 使う Visit の区切り（英語は ", "）
+      show_if: "表示条件: %{text} のとき"
+      derivation: "計算: %{text}"
+      choices: "選択肢: %{list}"
+      repeating: ログ形式です。行を足して何件でも入力できます（1 行目の形を示します）。
+      row: 1 行目
+      add_row: 行を足す
+      retired_mark: （使用終了）
+      retired:
+        head: 使用終了
+        from: プロトコル v%{version} 以降
+        replaced_by: "後継: %{oid}"
+        sep: " / "
+        wrap: "%{head}（%{parts}）"
+    kinds:
+      draft: 下書き
+      uat: UAT 版
+      published: 公開版
+    channels:
+      web: 画面
+      mcp: MCP
+      system: システム
+    changes:
+      none: 変更はありません。
+      op: 操作
+      path: 位置
+      summary: 内容
+      migration: 移行の分類
+      notes: 注意
+      breaking: （既存データに影響）
+      ops:
+        add: 追加
+        change: 変更
+        remove: 削除
+    migrations:
+      relabel: 付け替え
+      constraint: 制約
+      recheck: 再チェック
+      add: 追加
+      retire: 使用終了
+      not_allowed: 不可
+    import:
+      title: "%{oid} の spec の取り込み"
+      title_short: spec の取り込み
+      intro: spec YAML を送ると、今の下書きとの差分と検査の結果を表示します（まだ何も変えません）。内容を確かめてから適用します。
+      base: 基準の改訂は %{label} です。
+      no_draft: なし（最初の取り込み）
+      file: YAML ファイル
+      paste: 又は YAML を貼り付ける
+      change_reason: 変更理由（5〜1000 文字。監査証跡に残る）
+      source_documents: 根拠文書
+      source_documents_hint: 1 行に 1 件（プロトコルの版、抽出メモなど）
+      check: 差分を確認する
+      no_yaml: YAML ファイルを選ぶか、YAML を貼り付けてください。
+      applied: 改訂 %{label} を作りました。
+      plan_title: "%{oid} の spec の差分の確認"
+      base_label: 改訂
+      published_base: もとにした公開版
+      no_published: なし（公開前）
+      counts: 件数
+      count_names:
+        forms: フォーム
+        items: 項目
+        edit_checks: チェック
+        ai_elements: AI 生成
+      unreviewed: 適用後の未レビュー
+      errors: エラー（%{count} 件。適用できません）
+      changes: 変更（%{count} 件）
+      apply_confirm: この内容で改訂 %{label} を作ります。
+      apply: 適用する
+      not_applicable: エラーがあるため適用できません。spec を直して、もう一度取り込んでください。
+      back: 取り込みの画面へ
+    warnings:
+      new: 今回の変更で増えた警告（%{count} 件）
+      all: 警告（%{count} 件）
+      existing: 前の改訂からある警告（%{count} 件。押すと開く）
+    ai_changes:
+      title: AI が作った・変えた要素
+      hint: 'MCP で適用した要素と、spec で AI 生成の印（origin: ai）がある要素です。行を選ぶと右に「前」と今の表が開きます。「AI が作った定義をレビューする」の権限を持つ人が、要素ごとに「レビュー済みにする」か「差し戻す」（前の内容に戻す）を決めます。未レビューの要素が残る改訂は UAT に展開できません。'
+      count: "%{count} 件（未レビュー %{unreviewed} 件・差し戻し %{rejected} 件）"
+      none: この版には、AI が作った・変えた要素はありません。
+      filter: 状態
+      filters:
+        unreviewed: 未レビュー
+        rejected: 差し戻し
+        approved: レビュー済み
+        all: すべて
+      empty: この状態の要素はありません。
+      element: 要素
+      change: 変更
+      review_state: レビュー
+      place: 場所
+      human: 人が作った・変えた要素（%{count} 件）
+      changed: "%{label} で %{by} が%{via}%{op}"
+      rejected_in: "%{label} で差し戻し"
+      via:
+        web: 画面で
+        mcp: " MCP で"
+        system: システムで
+      ops:
+        create: 作成
+        add: 追加
+        change: 変更
+        remove: 削除
+      states:
+        unreviewed: 未レビュー
+        rejected: 差し戻し
+        approved: レビュー済み
+    kind_names:
+      study: 試験
+      codelist: コードリスト
+      event: Visit
+      form: フォーム
+      item: 項目
+      check: チェック
+      randomization: 割付
+      role: ロール
+    preview:
+      button: プレビュー
+      title: "%{name} のプレビュー（%{label}）"
+      note: 入力画面と同じ形です。入れた値は保存しません。ほかのフォーム・ほかの Visit・システムの値（同意日・割付日など）は空として評価します。
+      load_failed: プレビューを開けませんでした。
+      eval_failed: 表示条件・自動計算を評価できませんでした。もう一度入力するか、窓を開き直してください。
+      row: "%{n} 行目"
+      add_row: 行を足す
+      remove_row: 行を消す
+      clear: 入力を消す
+      checks_title: エディットチェック
+      run_checks: "チェックを試す（%{count} 件）"
+      no_checks: このフォームを対象にするチェックはありません。
+      stale: 入力を変えました。もう一度「チェックを試す」を押すと、今の値で判定します。
+      check: チェック
+      outcome: 判定
+      message: クエリの文
+      external: "空として判定した参照: %{refs}"
+      outcomes:
+        pass: 合う
+        fail: クエリになる
+        skip: 判定できない
+        void: 対象が非表示
+    viewer:
+      # コードリスト・チェックのしぼり込みの帯（2026-12-13 のユーザーの選択）
+      filter:
+        search: 文字で探す
+        form: フォーム
+        all_forms: すべてのフォーム
+        category: 種類
+        all_categories: すべての種類
+        state: 状態
+        all_states: すべての状態
+        states:
+          active: 有効
+          inactive: 無効
+          ai: AI 生成
+          deviation: 逸脱の対象
+        hide_retired: 使用終了の選択肢を隠す
+        count: "%{shown} / %{n} 件"
+        none: 条件に合うものはありません。
+      tabs:
+        info: 版の情報
+        overview: 概要
+        forms: フォーム
+        codelists: コードリスト
+        checks: チェック
+        changes: 変更点
+        elements: AI の変更とレビュー
+      readable_hint: 式は、項目の名前に置き換えた読める形と、元の式（灰色）を並べています。判定は元の式で行います。
+      study: 試験
+      study_name: 試験名
+      phase: 相
+      protocol: プロトコル
+      blinding: 盲検化
+      languages: 言語
+      retention_years: 保存年数
+      matrix: Visit とフォーム
+      matrix_hint: ● 使う　× この Visit だけ使用終了
+      event: Visit
+      event_type: 種別
+      visitnum: VISITNUM
+      window: ウィンドウ
+      form: フォーム
+      form_count: フォーム（%{count}）
+      instructions: 記入上の注意
+      used_in: 使う Visit
+      group_repeating: 繰り返し（行を足して入力）
+      group_summary: "たたんだ行の要約: %{items}"
+      group_summary_default: "たたんだ行の要約: %{items}（指定なし。初めの 3 項目）"
+      item: 項目
+      label: ラベル
+      data_type: データ型
+      codelist: コードリスト
+      unit: 単位
+      range: 範囲
+      required: 必須
+      control: 入力方式
+      show_if: 表示条件
+      derivation: 自動計算
+      help: ヘルプ
+      identifiable: 個人特定
+      ai_exposure: AI への提供
+      sdv: SDV
+      retired: 使用終了
+      origin_ai: AI 生成
+      cutoff_date: カットオフの基準
+      cutoff_end: カットオフの終了の日付
+      cutoff_items: "対応する項目: %{items}"
+      cutoff_end_detail: カットオフより後なら出力で空にして、継続中の印（CUTONGO）を付けます
+      cutoff_end_set: "カットオフより後なら出力で空にして、継続中の印（CUTONGO）を付け、%{set} にします"
+      source: 出典
+      length: 桁数
+      digits: 小数桁
+      code: コード
+      decode: 表示
+      used_by: 使う項目
+      subjects:
+        box: 症例
+        form_name: 症例情報
+        intro: データの出力（csv/wide/SUBJECTS.csv）とダミーの出力の症例の表の列です。症例のデータではなく、列の形と値の出どころを示します。
+        rand_note: 「割付」の印の列は、割付のある試験の、キーオープンの後のデータの出力とダミーの出力（本当の割付ではない値。ラベルは「ダミーの…」）だけに入ります。
+        rand: 割付
+        length: 長さ %{n} バイト
+        length_auto: 長さは値から決める
+        source: 値の出どころ
+        sources:
+          STUDYID: 試験の OID（%{oid}）
+          SITEID: 症例の今の施設の施設番号
+          SUBJID: 症例番号
+          STATUS: 症例の状態のコード（screening・enrolled・randomized・treatment_ended・completed・discontinued・screen_failed）
+          TESTFL: テスト症例なら Y
+          ENRLDT_after_consent: EDC に症例を登録した日（SYS.ENRLDT。同意取得後に登録）
+          ENRLDT_after_eligibility: EDC に症例を登録した日（SYS.ENRLDT。適格性の確認後に登録）
+          ELIGDT_after_consent: 症例の画面で組み入れた日（適格性の確認）
+          ELIGDT_after_eligibility: 登録日と同じ（適格と判定して登録する試験）
+          RANDDT: 割付した日（SYS.RANDDT）
+          RANDDT_none: 空（割付のない試験）
+          TRTEDT_item: 治療終了のフォームの項目 %{item}（フォームの入力完了で入る）
+          TRTEDT_none: 空（spec の study.subjects.treatment_end がない）
+          ENDDT_item: 観察終了のフォームの項目 %{item}（フォームの入力完了で入る）。スクリーニング脱落は症例の画面で入れた日
+          ENDDT_screen: 症例の画面で完了・中止・スクリーニング脱落にしたときに入れた日
+          WDDT_item: 観察終了のフォームの項目 %{item}（中止のときだけ）。スクリーニング脱落は症例の画面で入れた日
+          WDDT_failed_only: スクリーニング脱落のときに症例の画面で入れた日（spec の observation_end.withdrawal_date がないため、中止では空）
+          WDDT_screen: 症例の画面で中止・スクリーニング脱落と同時に記録した同意撤回日
+          WDUSE: 同意撤回のときの撤回後のデータの扱い（retain・exclude。今の spec では %{value}）
+          EXCLFL: 撤回後のデータの扱いが exclude なら Y
+          ARMCD: 割り付けた群のコード（spec の割付の群）
+          ARM: 割り付けた群の名前（spec の割付の群。出力のラベルの言語）
+          ARMCD_fixed: 割り付けた群のコード（spec の割付の群）。割付のない群の症例は決まった群（キーオープンの前の出力にも入る）
+          ARM_fixed: 割り付けた群の名前（spec の割付の群。出力のラベルの言語）。割付のない群の症例は決まった群
+          RANDNO: 割付番号
+          STRAT: 割付のときの因子 %{item} の水準のコード
+          STRAT_rand: 割付 %{rand} の割付のときの因子 %{item} の水準のコード（ほかの割付の症例は空）
+          RANDDT_stage: "%{stage} 段目の割付（再割付）をした日（SYS.RANDDT%{stage}）。その段を割り付けていない症例は空"
+          ARMCD_stage: "%{stage} 段目に割り付けた群のコード（spec の %{stage} 段目の割付の群）"
+          ARM_stage: "%{stage} 段目に割り付けた群の名前（出力のラベルの言語）"
+          RANDNO_stage: "%{stage} 段目の割付番号"
+      common:
+        title: 共通の列（出力で自動）
+        count: "%{n} 列"
+        intro: 出力のデータセット %{datasets} に、項目の列のほかに自動で付く列です。NOTDONE から後は項目の列の後に並びます。
+        num: 数値
+        lengths: 長さ %{list}
+        length_each: "%{n} バイト（%{dataset}）"
+        separator: ・
+        only: （データセット %{datasets} だけ）
+        no_visits: なし
+        sources:
+          STUDYID: 試験の OID（%{oid}）
+          SITEID: 症例の今の施設の施設番号
+          SUBJID: 症例番号
+          EXCLFL: 症例の撤回後のデータの扱いが exclude なら Y（症例情報の EXCLFL と同じ）
+          VISIT: Visit の OID（このフォームを使う Visit は %{visits}）
+          VISITNUM: spec の Visit の visitnum
+          VISITREP: Visit の回（繰り返す Visit では何回目か）
+          IGSEQ: 繰り返すグループの行の番号
+          NOTDONE: 未実施にした項目の OID（カンマ区切り）
+          FORMSTAT: 入力の状態（complete・in_progress）。入力中のデータを含めた出力だけ
+          CUTONGO: カットオフの時点で継続中なら Y。カットオフを付けた出力で、終了の日付の項目があるデータセットに付く
+          CUTITEMS: カットオフで空にした・置き換えた項目の OID（カンマ区切り）。カットオフを付けた出力だけ
+      auto_codelist: 割付設計から自動（spec の randomization.arms。ここでは直せない）
+      ct: CDISC CT
+      check: チェック
+      category: 区分
+      target: 対象項目
+      condition: 前提条件
+      assert: 満たすべき条件
+      message: クエリ文
+      run_on: 実行
+      inactive: 無効
+      deviation: 逸脱として扱う
+      tests: テスト %{count} 件
+      none: ありません。
+      no_base: 最初の改訂のため、比べる前の改訂はありません。
+      form_itself: フォーム全体（名前・項目グループなど）
+      change_count: 変更（%{count} 件）
+      attr: 属性
+      before: 前
+      after: 後
+      protocol_version: 第 %{version} 版
+      repeats: 繰り返し（最大 %{max} 回）
+      window_text: "%{anchor} を起点に Day %{day}（−%{minus}〜＋%{plus} 日）"
+      window_interval: "、以降 %{days} 日ごと"
+      "yes": はい
+      "no": いいえ
+      blindings:
+        open: 非盲検
+        single_blind: 単盲検
+        double_blind: 二重盲検
+      event_types:
+        scheduled: 予定
+        unscheduled: 予定外
+        log: 随時記録
+        follow_up: 追跡
+      data_types:
+        text: 文字
+        integer: 整数
+        float: 数値（小数あり）
+        date: 日付
+        partial_date: 日付（一部不明を許す）
+        datetime: 日時
+        time: 時刻
+        single_choice: 単一選択
+        multi_choice: 複数選択
+      partial_dates:
+        day: 日付（日の不明を許す）
+        month_day: 日付（月日の不明を許す）
+      controls:
+        auto: 自動
+        text: 1 行
+        textarea: 複数行
+        radio: ラジオボタン
+        dropdown: プルダウン
+        checkbox: チェックボックス
+      ai_exposures:
+        pass: そのまま
+        mask: 伏せる
+        relative_date: 相対日
+        redact: 渡さない
+      categories:
+        range: 範囲
+        required: 必須
+        consistency: 整合性
+        cross_form: フォーム間
+        cross_visit: Visit 間
+        protocol: プロトコル
+        visit_window: Visit ウィンドウ
+      run_on_labels:
+        entry: 入力時
+        batch: 一括
+      system_values:
+        randdt: 割付日
+        enrldt: 登録日
+      attrs:
+        label: ラベル
+        help: ヘルプ
+        control: 入力方式
+        cdash: CDASH
+        sdtm: SDTM 注釈
+        not_submitted: 提出しない
+        source: 出典
+        origin: 生成元
+        identifiable: 個人特定
+        ai_exposure: AI への提供
+        sdv: SDV
+        range: 範囲
+        required: 必須
+        length: 桁数
+        significant_digits: 小数桁
+        allow_unknown: 不明を許す範囲
+        show_if: 表示条件
+        derivation: 自動計算
+        data_type: データ型
+        codelist: コードリスト
+        unit: 単位
+        item_group: 項目グループ
+        retired: 使用終了
+        name: 名前
+        instructions: 記入上の注意
+        domains: ドメイン
+        item_groups: 項目グループ
+        visitnum: VISITNUM
+        window: ウィンドウ
+        max_repeats: 最大の繰り返し
+        allow_after_end: 終了後の入力
+        type: 種別
+        repeating: 繰り返し
+        forms: フォーム
+        cdisc_ct: CDISC CT
+        items: 選択肢
+        condition: 前提条件
+        assert: 満たすべき条件
+        message: クエリ文
+        target: 対象項目
+        run_on: 実行
+        active: 有効
+        deviation: 逸脱
+        tests: テストケース
+        oid: OID
+        phase: 相
+        protocol: プロトコル
+        regulatory_category: 規制区分
+        blinding: 盲検化
+        languages: 言語
+        retention_years: 保存年数
+        code: コード
+        category: 区分
+        permissions: 権限
+        blinded: 盲検
+        site_scoped: 施設単位
+        roles: ロール
+        decode: 表示
+        submission_value: 提出値
+        ct_code: CT コード
+        layout: レイアウト
+        sample_rows: 見本の行数
+        summary_items: 要約の項目
+        order_of: "%{of}の並び"
+        member: "%{of} %{key}"
+        member_attr: "%{member} の%{attr}"
+      expr:
+        or: "%{a} または %{b}"
+        and: "%{a} かつ %{b}"
+        not: "(%{a}) ではない"
+        in: "%{a} が %{b} のいずれか"
+        where: "%{a}（%{b} の行）"
+        coded: "%{decode}（%{code}）"
+        "null": 空欄
+        "true": 真
+        "false": 偽
+        ref: "「%{label}」"
+        other_form: "%{form}・%{label}"
+        event: "（%{event}）"
+        functions:
+          is_blank: "%{a} が空欄"
+          is_present: "%{a} が入力済み"
+          abs: "%{a} の絶対値"
+          round: "%{a}（小数 %{b} 桁に丸める）"
+          pow: "%{a} の %{b} 乗"
+          days_between: "%{a} から %{b} までの日数"
+          age: "%{b} の時点の満年齢（生年月日 %{a}）"
+          count: "%{a} の件数"
+          sum: "%{a} の合計"
+          study_day: "%{a} の試験日（Day 1 = %{b}）"
+          in_window: "%{a} が Visit のウィンドウ内"
+          max_freq: "%{a} の同じ値の最大の件数"
+          is_unique: "%{a} に重複がない"
+          this: "この行の %{a}"
+  protocol_documents:
+    title: "%{oid} のプロトコル原本"
+    title_short: プロトコル原本
+    none: まだ原本がありません。
+    version: 版
+    kind: 種類
+    date: 日付
+    file: ファイル
+    scan: 検査
+    uploaded: 登録
+    kinds:
+      protocol: 本文
+      appendix: 別紙
+    scans:
+      pending: 検査待ち
+      clean: 検査済み
+      infected: 問題あり（使えません）
+    withdrawn: 取り下げ（%{date}。%{reason}）
+    withdraw_reason: 取り下げの理由（5 文字以上）
+    withdraw_submit: 取り下げる
+    upload_title: 原本の登録
+    upload_hint: Word（.docx）又は PDF、100 MB まで。登録した原本は消せません（誤登録は取り下げます）。
+    upload_submit: 登録する
+    upload:
+      kind_invalid: 種類を選んでください。
+      version_format: 版は英数字で始まり、英数字・「.」「_」「-」の 20 文字以内にしてください（例 2.0）。
+      name_invalid: ファイル名が正しくありません。
+      type_invalid: Word（.docx）又は PDF を選んでください。
+      empty: ファイルが空です。
+      too_large: ファイルが 100 MB を超えています。
+      content_mismatch: ファイルの中身が拡張子の形式（PDF・Word）と合いません。
+      date_invalid: 日付が正しくありません。
+      study_closed: 終了した試験には登録できません。
+      duplicate: 同じ版・種類・形式の原本がすでにあります。差し替えるときは、先に取り下げてください。
+      done: 原本を登録しました。
+    withdraw:
+      reason_length: 取り下げの理由は 5〜1000 文字にしてください。
+      already: すでに取り下げています。
+      done: 原本を取り下げました。
+  library:
+    title: CRF ライブラリ
+    intro: 承認済みのフォーム（フォーム・コードリスト・チェック）を試験の spec に組み込めます（MCP の library_list・library_get）。画面から試験に追加することはしません。
+    new_link: ライブラリに登録する
+    filter: 状態
+    all: すべて
+    statuses:
+      draft: 承認待ち
+      approved: 承認済み
+      rejected: 却下
+      retired: 使用終了
+    none: ライブラリのフォームはありません。
+    form_oid: フォーム OID
+    version: 版
+    name: 名前
+    status: 状態
+    registered_at: 登録
+    show_title: CRF ライブラリ %{label}
+    back: ライブラリの一覧へ
+    description: 説明
+    decided_at: 承認・却下
+    retired_at: 使用終了
+    content: 内容（spec YAML の断片）
+    decide_title: 承認・却下
+    decide_hint: 登録した人とは別の人が行います。却下には理由が必要です。電子署名はしません（記録だけ）。
+    approve: 承認する
+    reject: 却下する
+    comment: コメント（却下では必須）
+    decide_submit: 記録する
+    retire_title: 使用終了
+    retire_reason: 理由（5 文字以上）
+    retire_submit: 使用終了にする
+    new_title: CRF ライブラリへの登録
+    new_intro: フォーム 1 つ分の spec YAML の断片（forms に 1 つ、使うコードリスト、チェック）を登録します。origin と source は外して登録します。他のフォームや SYS.*・Visit を参照するチェックは含めません。
+    file: YAML ファイル
+    paste: 又は YAML を貼り付ける
+    register_submit: 登録する
+    register:
+      source_required: YAML の断片か、試験の版とフォームのどちらか一方を指定してください。
+      description_too_long: 説明は 2000 文字以内にしてください。
+      same_content: 同じ内容のフォームがすでに承認されています。
+      invalid_fragment: YAML の断片にエラーがあります。
+      form_not_found: 版にフォーム %{form} がありません。
+      fragment_shape: forms（1 つだけ）・codelists・edit_checks の形にしてください。
+      done: "%{label} を登録しました（承認待ち）。"
+      excluded: 含めなかったチェック（他のフォーム・SYS.*・Visit を参照）：%{checks}
+    decide:
+      not_draft: 承認待ちではありません。
+      own: 自分が登録したフォームは承認・却下できません。
+      approved: 承認しました。
+      rejected: 却下しました。
+    retire:
+      not_approved: 承認済みのものだけ使用終了にできます。
+      done: 使用終了にしました。

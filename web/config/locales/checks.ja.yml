@@ -1,0 +1,74 @@
+ja:
+  # エディットチェック（DS-06）
+  checks:
+    # システムクエリを自動で閉じるときのやりとりの本文（DS-06 6 章。監査証跡の理由にも残る）
+    auto_close:
+      resolved: 再評価でチェックに合ったため、自動で閉じました。
+      row_removed: 対象の行が削除されたため、自動で閉じました。
+      target_hidden: 対象の項目が表示条件で非表示になったため、自動で閉じました。
+      check_inactive: チェックが無効になったため、自動で閉じました。
+      check_removed: チェックが試験の定義からなくなったため、自動で閉じました。
+    batch_failed_mail:
+      subject: "[EDC] エディットチェックの全例バッチが失敗しました（%{study}）"
+      body: |
+        試験 %{study} のエディットチェックの全例バッチ（実行 %{run_id}）が途中で失敗しました。
+        済んだ症例の判定は有効です。チェックの実行状況の画面で内容を確かめ、必要なら手動で実行し直してください。
+
+        %{url}
+    errors:
+      trial_env: UAT の試行は本番環境では使えません。
+      running: 実行中又は待ちの全例バッチがあります。終わってから依頼してください。
+      no_version: 試験に UAT 版（本番では公開版）がないため、チェックを実行できません。
+      unknown_checks: "今の版にないチェックです: %{checks}"
+    trial:
+      title: UAT の試行
+      hint: 今の UAT 版の有効なチェックを、テスト症例（番号が TEST- で始まる症例。50 例まで）で評価し、テストデータの期待と照合します。クエリは出しません。公開の申請には、不一致 0 件の試行が要ります。
+      subjects: "評価するテスト症例: %{n} 例"
+      no_subjects: テスト症例がないため、流しても評価は 0 件になります（テスト症例は、AI 支援の uat_testdata_plan で作ります）。
+      submit: UAT の試行を流す
+      done: "UAT の試行（実行 %{id}）を流しました。評価 %{evaluated} 件・期待との不一致 %{mismatches} 件。"
+    runs:
+      title: エディットチェックの実行状況（%{oid}）
+      link: エディットチェックの実行状況
+      intro: 全例バッチは毎晩と、版の更新（判定が変わり得る変更）の直後に自動で実行します。クエリになるのは入力完了のフォームだけです。
+      request_title: 全例バッチを手動で実行する
+      request_hint: 施設・症例・チェックで絞れます（空欄はすべて）。施設番号・症例番号は「,」か空白で区切ります。チェックを絞ると、無効にしたチェックの判定は片付けません。
+      sites: 施設
+      subjects: 症例
+      checks: チェック
+      inactive: "（無効）"
+      request_submit: 実行を依頼する
+      request_done: 全例バッチ（実行 %{id}）を依頼しました。終わると件数が一覧に出ます。
+      list_title: 実行の記録（新しい順に 100 件）
+      none: まだありません。
+      kind: 種類
+      status: 状態
+      scope: 範囲
+      version: 版
+      requested: 依頼
+      duration: 所要時間
+      counts: 件数
+      all: すべて
+      seconds: "%{n} 秒"
+      count_text: 症例 %{done}/%{total}、評価 %{evaluated}、fail %{fails}、発行 %{issued}、自動クローズ %{closed}
+      skipped_locked: 、ロック中のため評価から外した評価単位 %{n}
+      mismatches: 期待との不一致 %{n}
+      kinds:
+        nightly: 毎晩
+        publish_recheck: 版の更新時
+        manual: 手動
+        uat_trial: UAT の試行
+      statuses:
+        queued: 待ち
+        running: 実行中
+        done: 完了
+        failed: 失敗
+      channels:
+        web: 画面
+        mcp: MCP
+        system: システム
+      summary_title: チェックごとの集計
+      check: チェック
+      fails: fail の判定
+      open_queries: 未解決のクエリ
+      data_correct: 「データは正しい」で閉じた件数

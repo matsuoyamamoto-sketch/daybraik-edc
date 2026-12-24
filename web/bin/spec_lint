@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# spec の検査（EdcSpec::Lint）を Rails なしで流し、結果を JSON Lines で出す。
+# Python 版との差分テスト（spec/tests/test_speclint_diff.py）が使う。
+#   bin/spec_lint <spec.yaml>...   → 1 行 1 ファイル {"path", "entries": [{level, where, msg}...]} 又は {"path", "yaml_error"}
+require "bundler/setup"
+require_relative "../lib/edc_spec"
+
+lint = EdcSpec.load_config(File.expand_path("..", __dir__)).lint
+$stdout.set_encoding("UTF-8")
+ARGV.each do |path|
+  text = File.read(path, encoding: "UTF-8")
+  begin
+    spec = SpecYaml.load(text)
+  rescue Psych::Exception => e
+    puts JSON.generate({ "path" => path, "yaml_error" => e.message })
+    next
+  end
+  r = lint.run(spec, text)
+  puts JSON.generate({ "path" => path, "entries" => r.errors + r.warnings + r.infos })
+end

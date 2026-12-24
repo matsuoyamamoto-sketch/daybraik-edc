@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <%# inertia: 画面の Head が題を置き換える（PageHeader） %>
+    <title inertia><%= t("app.name") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="application-name" content="<%= t("app.name") %>">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%# ロゴ（DaybrAIk。暫定、2026-12-12 のユーザーの決定）。元の画像と作り方は ../logo（README.md） %>
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <%# 画面（React・Mantine）。esbuild が app/assets/builds に作る（npm run build） %>
+    <%= stylesheet_link_tag "inertia" %>
+    <%= javascript_include_tag "inertia", type: "module", defer: true %>
+  </head>
+  <body>
+    <%= yield %>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+# OS・エディタ
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Office の一時ファイル（開いている間にできる）
+~$*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Ruby（Rails を足すときに Rails の標準の除外を加える）
+.bundle/
+vendor/bundle/
+*.gem
+
+# 秘密の情報（鍵・資格情報・環境変数）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+config/master.key
+config/credentials/*.key
+
+# Claude Code の個人の設定（共有の設定 .claude/settings.json・skills は入れる）
+.claude/settings.local.json
+
+# 生成物・実行ログ
+spec/output/
+studies/*/review/*.pdf
+studies/*/review/*.html
+studies/*/review/*.xlsx
+mcp/prototype/.local/
+tmp/
+log/

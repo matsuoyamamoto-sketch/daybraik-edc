@@ -1,0 +1,93 @@
+ja:
+  # 出力の記録（DS-12 4.8。2026-12-14 のユーザーの決定）: manifest.json を人が読める形にした PDF。言語は依頼のラベルの言語
+  exports:
+    record:
+      title: 出力の記録
+      lead: この記録は、同じ出力の manifest.json の中身を人が読める形にしたものです。ファイルが EDC の作ったものから変わっていないかは、最後の「確かめ方」で確かめられます。
+      header: "%{study}・出力 %{number}"
+      summary: 出力の概要
+      export_number: 出力番号
+      study: 試験
+      protocol_version: プロトコルの版
+      kind: 種類
+      study_version: 使った spec の版
+      spec_sha256: spec の SHA-256
+      snapshot_at: データの抽出時点
+      generated_at: 出力日時
+      time_zone: 日時の表示のタイムゾーン
+      exporter_value: "%{name}（%{login}）"
+      exporter: 出力者
+      tool: 作成したプログラム
+      time_with_utc: "%{local}（%{tz}）／ %{utc}（UTC）"
+      conditions: 条件
+      formats: 形式
+      label_lang: ラベルの言語
+      encoding: 文字コード
+      sites: 施設
+      identifiable: identifiable の項目の値
+      identifiable_yes: 含む（取り扱いに注意）
+      identifiable_no: 含まない（列を残して値を空にした）
+      identifiable_dummy: 作り物の値（ダミーデータのため伏せていない）
+      not_applicable: 該当なし（項目の値を出さない種類）
+      kri_basis: 基準日・猶予日数
+      kri_basis_value: "%{date}（抽出時点の出力者のタイムゾーンの日付）・%{days} 日"
+      unblinded: 割付群
+      unblinded_yes: 含む（非盲検）
+      unblinded_no: 含まない
+      unblinded_dummy: ダミーの群（本当の割付ではない）
+      unblinded_key_open: 含む（キーオープンの後。症例の CSV の ARMCD・ARM・RANDNO・STRAT）
+      key_open: キーオープン
+      key_open_value: "申請 %{requested}（%{requested_at}）・承認 %{approved}（%{approved_at}）"
+      cutoff: カットオフ日
+      in_progress: 入力中のデータ
+      in_progress_yes: 含む（FORMSTAT 列に入力の状態）
+      in_progress_no: 含まない（入力完了のフォームと行だけ）
+      none: なし
+      dummy_subjects: 症例数
+      dummy_sites: 施設数
+      dummy_missing: 欠測の割合
+      dummy_seed: シード値
+      percent: "%{value}%"
+      files: ファイル
+      files_note: 行数は CSV のデータの行の数（1 行目の列名を除く）です。manifest.json とこの PDF は、この一覧に入りません（manifest.json の SHA-256 は「確かめ方」にあります）。
+      file: ファイル
+      rows: 行数
+      bytes: バイト数
+      sha256: SHA-256
+      warnings: 警告
+      warnings_none: 警告はありません。
+      warning: 警告
+      target: 対象
+      count: 件数
+      meaning: 意味
+      warning_kinds:
+        csv_unmappable: 文字コード（Shift_JIS）で書けない字を「?」に置き換えた値の数です。元の値は EDC で確かめてください。
+        cutoff_no_date: 日付がないため、カットオフで外さずに含めた行の数です。
+        cutoff_partial: 部分日付で、カットオフの日の前か後か決められないため含めた行の数です。
+        cutoff_unmarked: 使った spec に基準の日付（cutoff_date）がないため、日付では切っていません。
+        sas_label_truncated: SAS のラベルの上限（256 バイト）を超えたため、文字の境界で切ったラベルの数です。全文は COLUMNS.csv にあります。
+        sas_unmappable: SAS の読込プログラムを文字コード（Shift_JIS）で書けない字を「?」に置き換えた数です。
+      warning_unknown: "警告の種類 %{kind}"
+      masked: 値を空にした項目（identifiable）
+      masked_none: 値を空にした項目はありません。
+      masked_included: この出力は identifiable の項目の値を含みます。
+      item: 項目
+      label: ラベル
+      cutoff_section: カットオフ
+      cutoff_date: カットオフ日
+      subjects_excluded: 外した症例（登録日がカットオフの日より後）
+      subjects_rolled_back: カットオフの時点に戻した症例
+      dataset: データセット
+      rows_excluded: 外した行
+      values_blanked: 空にした値
+      rows_ongoing: 継続中にした行
+      values_replaced: 置き換えた値
+      cutoff_no_changes: カットオフで直した行・値はありません。
+      verify: 確かめ方
+      manifest_sha256: manifest.json の SHA-256
+      verify_steps:
+        - 出力の manifest.json の SHA-256 を下のコマンドで計算し、上の値と同じかを確かめます。EDC にも、出力ごとにこの値を記録しています。
+        - 各ファイル（zip から取り出したもの）の SHA-256 も同じように計算し、「ファイル」の表の値と比べます。
+        - 1 つでも違えば、そのファイルは EDC が作ったものから変わっています。
+      verify_windows: Windows（コマンドプロンプト）
+      verify_unix: macOS・Linux（ターミナル）

@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+
+# ジョブを流すワーカー（Solid Queue。config/queue.yml）。本番・UAT の worker のサービスが動かす
+require_relative "../config/environment"
+require "solid_queue/cli"
+
+SolidQueue::Cli.start(ARGV)

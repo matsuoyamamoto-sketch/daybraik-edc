@@ -1,0 +1,524 @@
+{
+  "version": "0.1",
+  "limits": {
+    "list_page_max": 200,
+    "data_page_max": 100,
+    "plan_ttl_minutes": 30,
+    "spec_yaml_max_bytes": 2097152,
+    "bulk_rows_max": 500,
+    "query_drafts_max": 50,
+    "testdata_subjects_max": 50
+  },
+  "tools": {
+    "whoami": {
+      "group": "common",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": null,
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": false
+    },
+    "study_list": {
+      "group": "common",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "study.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": false
+    },
+    "study_get": {
+      "group": "common",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "study.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "spec_get": {
+      "group": "spec",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "study.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "spec_validate": {
+      "group": "spec",
+      "kind": "read",
+      "scope": "edc.build",
+      "permission": "spec.define",
+      "envs": {
+        "uat": "read",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "spec_plan": {
+      "group": "spec",
+      "kind": "plan",
+      "scope": "edc.build",
+      "permission": "spec.define",
+      "envs": {
+        "uat": "direct",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "spec_apply": {
+      "group": "spec",
+      "kind": "apply",
+      "scope": "edc.build",
+      "permission": "spec.define",
+      "envs": {
+        "uat": "direct",
+        "production": "none"
+      },
+      "plan": "spec_plan",
+      "destructive": true,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "spec_review_list": {
+      "group": "spec",
+      "kind": "read",
+      "scope": "edc.build",
+      "permission": "spec.define",
+      "envs": {
+        "uat": "read",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "library_list": {
+      "group": "spec",
+      "kind": "read",
+      "scope": "edc.build",
+      "permission": "spec.define",
+      "envs": {
+        "uat": "read",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "library_get": {
+      "group": "spec",
+      "kind": "read",
+      "scope": "edc.build",
+      "permission": "spec.define",
+      "envs": {
+        "uat": "read",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "protocol_get": {
+      "group": "common",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "study.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "uat_testdata_plan": {
+      "group": "uat",
+      "kind": "plan",
+      "scope": "edc.build",
+      "permission": "uat.test",
+      "envs": {
+        "uat": "direct",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "uat_testdata_apply": {
+      "group": "uat",
+      "kind": "apply",
+      "scope": "edc.build",
+      "permission": "uat.test",
+      "envs": {
+        "uat": "direct",
+        "production": "none"
+      },
+      "plan": "uat_testdata_plan",
+      "destructive": true,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "uat_check_run": {
+      "group": "uat",
+      "kind": "read",
+      "scope": "edc.build",
+      "permission": "uat.test",
+      "envs": {
+        "uat": "read",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "release_status": {
+      "group": "release",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "study.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "release_plan": {
+      "group": "release",
+      "kind": "plan",
+      "scope": "edc.build",
+      "permission": "release.request",
+      "envs": {
+        "uat": "direct",
+        "production": "none"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "release_apply": {
+      "group": "release",
+      "kind": "apply",
+      "scope": "edc.build",
+      "permission": "release.request",
+      "envs": {
+        "uat": "direct",
+        "production": "none"
+      },
+      "plan": "release_plan",
+      "destructive": false,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "site_list": {
+      "group": "admin",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "study.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "site_plan": {
+      "group": "admin",
+      "kind": "plan",
+      "scope": "edc.admin",
+      "permission": "site.manage",
+      "envs": {
+        "uat": "direct",
+        "production": "request"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "site_apply": {
+      "group": "admin",
+      "kind": "apply",
+      "scope": "edc.admin",
+      "permission": "site.manage",
+      "envs": {
+        "uat": "direct",
+        "production": "request"
+      },
+      "plan": "site_plan",
+      "destructive": false,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "role_list": {
+      "group": "admin",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "study.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "user_list": {
+      "group": "admin",
+      "kind": "read",
+      "scope": "edc.read",
+      "permission": "user.manage",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "user_plan": {
+      "group": "admin",
+      "kind": "plan",
+      "scope": "edc.admin",
+      "permission": "user.manage",
+      "envs": {
+        "uat": "direct",
+        "production": "request"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "user_apply": {
+      "group": "admin",
+      "kind": "apply",
+      "scope": "edc.admin",
+      "permission": "user.manage",
+      "envs": {
+        "uat": "direct",
+        "production": "request"
+      },
+      "plan": "user_plan",
+      "destructive": true,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "subject_list": {
+      "group": "data",
+      "kind": "read",
+      "scope": "edc.data",
+      "permission": "data.read_ai",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": true,
+      "study_scoped": true
+    },
+    "form_data_get": {
+      "group": "data",
+      "kind": "read",
+      "scope": "edc.data",
+      "permission": "data.read_ai",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": true,
+      "study_scoped": true
+    },
+    "data_listing": {
+      "group": "data",
+      "kind": "read",
+      "scope": "edc.data",
+      "permission": "data.read_ai",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": true,
+      "study_scoped": true
+    },
+    "deviation_list": {
+      "group": "data",
+      "kind": "read",
+      "scope": "edc.data",
+      "permission": "data.read_ai",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": true,
+      "study_scoped": true
+    },
+    "query_list": {
+      "group": "query",
+      "kind": "read",
+      "scope": "edc.query",
+      "permission": "query.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": true,
+      "study_scoped": true
+    },
+    "query_stats": {
+      "group": "query",
+      "kind": "read",
+      "scope": "edc.query",
+      "permission": "query.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "query_draft_plan": {
+      "group": "query",
+      "kind": "plan",
+      "scope": "edc.query",
+      "permission": "query.draft",
+      "envs": {
+        "uat": "draft",
+        "production": "draft"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "query_draft_apply": {
+      "group": "query",
+      "kind": "apply",
+      "scope": "edc.query",
+      "permission": "query.draft",
+      "envs": {
+        "uat": "draft",
+        "production": "draft"
+      },
+      "plan": "query_draft_plan",
+      "destructive": false,
+      "paged": null,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "query_draft_list": {
+      "group": "query",
+      "kind": "read",
+      "scope": "edc.query",
+      "permission": "query.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": true
+    },
+    "kri_get": {
+      "group": "kri",
+      "kind": "read",
+      "scope": "edc.data",
+      "permission": "kri.read",
+      "envs": {
+        "uat": "read",
+        "production": "read"
+      },
+      "plan": null,
+      "destructive": null,
+      "paged": true,
+      "filter_required": null,
+      "study_scoped": true
+    }
+  }
+}

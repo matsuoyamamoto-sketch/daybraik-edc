@@ -1,0 +1,106 @@
+# =====================================================================
+# MCP サーバ試作用の架空データ（テスト専用）
+#
+# - 実在の患者・職員の情報は含めない。日付・数値・症例番号はすべて架空。
+# - パスワードは試作のログイン確認用のテスト値。他のシステムで使わないこと。
+#   サーバは起動時に PBKDF2 でハッシュ化し、平文はメモリにも残さない。
+# - 試験定義は studies/EX-001/EX-001_spec.yaml を読む（項目の型・コードリスト・ai_exposure）。
+# =====================================================================
+env: uat
+
+# Claude Code 用に事前登録する OAuth クライアント（公開クライアント。シークレットなし、PKCE 必須）
+clients:
+  - client_id: edc-claude-code-uat
+    name: Claude Code（試作）
+    redirect_uris: ["http://localhost:53682/callback"]
+
+# 試験ロール → 権限（mcp/schema/tools.yaml の permissions）
+roles:
+  DM: [study.read, spec.define, uat.test, release.request, data.read_ai, query.read, query.draft, kri.read]
+  MONITOR: [study.read, query.read, kri.read]
+
+users:
+  - login: dm.test
+    name: テスト DM
+    password: "Proto-DM-2026!test"
+    scopes: [edc.read, edc.build, edc.admin, edc.data, edc.query]
+    roles: {EX-001: [DM]}
+  - login: monitor.test
+    name: テスト モニター
+    password: "Proto-MON-2026!test"
+    scopes: [edc.read, edc.query]
+    roles: {EX-001: [MONITOR]}
+
+studies:
+  - study: EX-001
+    spec: studies/EX-001/EX-001_spec.yaml     # リポジトリのルートからの相対パス
+    status: setup
+    sites: [S01, S02]
+    subjects:
+      # 割付済み: 起点 = 割付日（reference）
+      - subject: S01-001
+        site: S01
+        status: randomized
+        sys: {SYS.ENRLDT: "2027-04-05", SYS.RANDDT: "2027-04-12"}
+        records:
+          - {event: SCR, form: IC, status: complete, values: {DSSTDAT: "2027-03-30"}}
+          - {event: SCR, form: DM, status: complete,
+             values: {BRTHDAT: "1956-07", AGE: 70, SEX: M, MHPRSITE: LUNG, MHPRSITO: "", MHSTAGE: IV}}
+          - {event: SCR, form: VS, status: complete, sdv: done, signed: true, lock: frozen,
+             values: {VSDAT: "2027-04-01", WEIGHT: 62.5, SYSBP: 128, DIABP: 78, PULSE: 72}}
+          - {event: W4, form: VS, status: in_progress,
+             values: {VSDAT: "2027-05-10", WEIGHT: 61.8, SYSBP: 135, DIABP: 82, PULSE: null}}
+          - event: LOG
+            form: AE
+            status: in_progress
+            rows:
+              AE_MAIN:
+                - {AETERM: 悪心, AESTDAT: "2027-04-20", AEONGO: N, AEENDAT: "2027-04-25", AETOXGR: 1,
+                   AEREL: RELATED, AEACN: DOSE NOT CHANGED, AEOUT: RECOVERED/RESOLVED, AESER: N}
+                - {AETERM: "発熱性好中球減少症（2027/05/03 に主治医 03-1234-5678 へ報告）", AESTDAT: "2027-05",
+                   AEONGO: Y, AETOXGR: 3, AEREL: RELATED, AEACN: DRUG INTERRUPTED,
+                   AEOUT: RECOVERING/RESOLVING, AESER: Y}
+            values: {AESDTH: N, AESLIFE: N, AESHOSP: Y, AESDISAB: N, AESCONG: N, AESMIE: N}
+          - event: LOG
+            form: CM
+            status: complete
+            rows:
+              CM_MAIN:
+                - {CMTRT: オンダンセトロン, CMINDC: 悪心, CMSTDAT: "2027-04-20", CMONGO: N, CMENDAT: "2027-04-26"}
+        queries:
+          - {query_id: qry_00000000000000000000000001, event: W4, form: VS, item: PULSE}
+          - {query_id: qry_00000000000000000000000002, event: LOG, form: AE, item: AESTDAT, row: 2}
+
+      # スクリーニング脱落: 割付日がないため起点 = 同意取得日（fallback）
+      - subject: S01-002
+        site: S01
+        status: screen_failed
+        sys: {SYS.ENRLDT: "2027-04-16"}
+        records:
+          - {event: SCR, form: IC, status: complete, values: {DSSTDAT: "2027-04-15"}}
+          - {event: SCR, form: DM, status: complete,
+             values: {BRTHDAT: "1949", AGE: 77, SEX: F, MHPRSITE: STOMACH, MHSTAGE: RECURRENT}}
+          - event: SCR
+            form: IE
+            status: complete
+            values: {IEYN: N}
+            rows:
+              IE_UNMET:
+                - {IETESTCD: IN02}
+
+      # 同意日も未入力: 起点がなく、日付は返さない（none）
+      - subject: S02-001
+        site: S02
+        status: screening
+        sys: {}
+        records:
+          - {event: SCR, form: DM, status: in_progress, values: {BRTHDAT: "1962-11-08", SEX: F}}
+
+  # 権限のない試験（dm.test には見えない）
+  - study: REG-001
+    name: {ja: 試作用レジストリ, en: Prototype Registry}
+    regulatory_category: non_gcp
+    blinding: open
+    status: active
+    sites: [S01]
+    subjects: []

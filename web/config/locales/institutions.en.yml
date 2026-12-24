@@ -1,0 +1,91 @@
+# Institution directory (DS-04 chapter 21). Keep the keys the same as institutions.ja.yml (spec/config/locales_spec.rb)
+en:
+  institutions:
+    statuses:
+      staged: Awaiting replacement
+      applied: Current directory
+      superseded: Previous directory
+      discarded: Discarded
+    kinds:
+      hospital: Hospital
+      clinic: Clinic
+    sources:
+      code_list: Regional Bureaus of Health and Welfare, "List of medical institutions by code" (medical)
+      navii: Ministry of Health, Labour and Welfare, "Iryo Joho Net" open data (hospital and clinic facility tables)
+    attribution: Created by editing the following public data (Public Data License (Version 1.0)) for site name suggestions in the EDC (suspended institutions excluded; English names and kana only for institutions matched by name and address).
+    admin:
+      title: Institution directory
+      intro: When a site name is typed on the add-site screen, candidates for the site name, English name and institution code are suggested from this directory. The directory only suggests candidates; registered sites do not change when the directory is replaced. Create the directory CSV with tools/institutions/make_institutions.py (web/README.md).
+      current: Current directory
+      no_current: There is no directory yet (no candidates are suggested on the add-site screen).
+      staged_title: Imported directory (awaiting replacement)
+      staged_help: Check the differences from the current directory, then replace it or discard the import. Replacing replaces the whole directory.
+      upload_title: Import a directory CSV
+      upload_help: An import is not used right away. Check the differences from the current directory before replacing it.
+      columns: "Columns: %{columns}"
+      file: CSV file
+      upload: Import
+      apply: Replace with this directory
+      apply_title: Replace the institution directory?
+      apply_body: "The whole directory is replaced with the imported directory (%{count} entries, as of %{as_of}). The rows of the previous directory are deleted (the import records remain)."
+      discard: Discard
+      discard_title: Discard the imported directory?
+      discard_body: The rows of the imported directory are deleted (the import record remains). The current directory does not change.
+      history: Import records
+      no_history: There are no import records yet.
+      file_errors_title: "Errors in the file (%{count}; up to the first 20)"
+      line: "Line %{line}"
+      diff_title: Differences from the current directory
+      diff_added: Added
+      diff_removed: Removed
+      diff_changed: Changed
+      diff_samples: Examples (up to 10 in order of institution code)
+      diff_none: None
+      changed_from: "Before: %{name}"
+      fields:
+        status: Status
+        file_name: File name
+        file_sha256: SHA-256
+        row_count: Entries
+        hospital_count: Hospitals
+        name_en_count: With English name
+        code_as_of: Codes and names as of
+        name_en_as_of: English names and kana as of
+        staged: Imported by / at
+        decided: Replaced or discarded by / at
+        superseded_at: Became previous at
+        code: Institution code
+        name: Site name
+        kind: Type
+        address: Address
+      no_file: Choose a CSV file.
+      file_errors: The file was not imported because it has errors. Correct the items in the list below and import it again.
+      staged_exists: There is a directory awaiting replacement. Replace with it or discard it first.
+      not_staged: This directory is not awaiting replacement (someone else may have replaced or discarded it).
+      staged: "The directory was imported (%{count} entries). Check the differences from the current directory, then replace or discard."
+      applied: "The institution directory was replaced (%{count} entries)."
+      discarded: The imported directory was discarded.
+    search:
+      placeholder: Search by site name, kana, English name, institution code or address (2 characters or more)
+      hint: "Candidates are suggested from the institution directory (codes and names as of %{as_of}). Choosing one fills in the site name, English name and institution code (they can be edited afterwards)."
+      no_match: No institution in the directory matches (you can enter it as is).
+      failed: Candidates could not be loaded (you can enter it as is).
+      no_name_en: No English name
+    file:
+      too_large: "The file is too large (up to %{max} MB)."
+      not_utf8: The character encoding is not UTF-8 (use the CSV created by tools/institutions/make_institutions.py as is).
+      malformed: The CSV is not well formed (for example, an unclosed quotation mark).
+      header: "The column names in line 1 are wrong (in the order %{columns})."
+      too_many_rows: "There are too many rows (up to %{max})."
+      column_count: "There are %{count} columns (%{expected} expected)."
+      prefecture: "Prefecture code %{value} is not a 2-digit code from 01 to 47."
+      code: "Institution code %{value} is not a 10-digit medical code starting with the prefecture code (third digit 1)."
+      name_ja: The site name (name_ja) is missing or longer than 200 characters.
+      too_long: "%{column} is longer than %{max} characters."
+      kind: "Type %{value} must be hospital or clinic."
+      postal_code: "Postal code %{value} is not 7 digits."
+      date: "%{value} in %{column} is not a YYYY-MM-DD date."
+      name_en_as_of_required: Rows with an English name or kana need name_en_as_of (the date of the Iryo Joho Net data).
+      duplicate_code: "Institution code %{code} is the same as in line %{first}."
+      no_rows: There are no directory rows.
+      mixed_dates: "%{column} differs between rows (%{dates}). Use the same date in all rows."

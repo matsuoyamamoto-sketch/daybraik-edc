@@ -1,0 +1,39 @@
+en:
+  # KRIs (DS-12 chapter 10, 15-7): per-site summary values. The reference date is today and the grace period 7 days (decision 31)
+  kri:
+    title: KRIs
+    intro: Summary values per site (no subject-level values or dates). No colours or thresholds; compare with the study median. Click a column heading to sort.
+    basis: Reference date %{date} (today in your time zone), grace period %{days} days
+    site: Site
+    median: Study median
+    median_note: The study median is the median of the sites with subjects (sites without a value are left out). It is given only for the missing form rate, queries per 100, days to answer, deviations and overdue visits.
+    empty: This study has no sites.
+    csv: To get a CSV, request the kind "KRIs" on the exports screen.
+    csv_link: Open the exports screen
+    definitions: Definitions
+    metric: Indicator
+    definition: Definition
+    metrics:
+      subjects: Subjects
+      expected_forms: Expected forms
+      missing_forms: Missing forms
+      missing_form_rate: Missing rate
+      data_points: Data points
+      queries: Queries
+      queries_per_100: Queries / 100 data points
+      answered_queries: Answered queries
+      median_answer_days: Days to answer (median)
+      deviations: Deviations
+      overdue_visits: Overdue visits
+    help:
+      subjects: Subjects at the site (all statuses).
+      expected_forms: Forms in the spec for visits opened more than the grace period (%{days} days) ago (retired forms excluded).
+      missing_forms: Expected forms with no completed entry.
+      missing_form_rate: Missing forms ÷ expected forms (— when nothing is expected).
+      data_points: Values entered.
+      queries: Queries that were not cancelled.
+      queries_per_100: Queries per 100 data points.
+      answered_queries: Queries that were answered.
+      median_answer_days: Median days from issue to the first answer (answered queries).
+      deviations: Deviations.
+      overdue_visits: Scheduled visits whose window ended before the reference date and that have not been opened (subjects in screening, screen failures and subjects without the anchor date are left out).

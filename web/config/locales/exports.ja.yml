@@ -1,0 +1,156 @@
+ja:
+  # 出力（DS-12 7 章）: 出力の画面・依頼・ダウンロード（完了・失敗は画面だけで知らせる。決定 25）
+  exports:
+    title: 出力
+    lead: 種類・形式・条件を選んで依頼すると、裏で作って下の一覧に出します（ふつうは数秒です）。
+    new: 新しい出力
+    kind: 種類
+    kinds:
+      data: データ
+      dummy: ダミーデータ
+      audit_trail: 監査証跡
+      access_log: アクセスログ
+      queries: クエリの履歴
+      deviations: 逸脱の一覧
+      signatures: 署名の記録
+      kri: KRI
+      release_history: 版の履歴
+      crf_blank: CRF 見本
+      acrf: aCRF
+      rand_assignments: 割付群
+    kind_help:
+      data: 入力に使っている版のデータを、横持ち（データセットごと）・縦持ち（1 行 = 1 値）・症例・メタデータ（列のラベル・SAS の型・コードリスト）の CSV にして、1 つの zip にまとめます。抽出時点は作り始めた時刻で、zip のファイルはすべて同じ時点のデータです。
+      audit_trail: 監査証跡（作成・修正・削除のすべての記録）を、CSV（すべての列）と PDF（人が読む表）で出します。監査証跡の画面の「出力」から、今の絞り込みのまま依頼することもできます。
+      access_log: アクセスログ（ログイン・ダウンロード・読み取りなど）を CSV と PDF で出します。監査証跡の画面の「出力」から、今の絞り込みのまま依頼することもできます。
+      queries: クエリの履歴（やりとりを含み、取り消し・クローズしたものも）を出します。施設を限った付与では、その施設のクエリだけです。
+      deviations: 逸脱の一覧（今の判定つき）を出します。施設を限った付与では、その施設の逸脱だけです。
+      signatures: 電子署名の記録（氏名・日時・意味。無効にした署名を含む）を出します。施設を限った付与では、その施設の署名だけです。
+      release_history: 版の履歴と承認記録（UAT 版・公開版と、公開の承認の電子署名）を出します。
+      kri: 施設ごとの KRI（未入力率・クエリの割合・逸脱・期限超過の Visit などの集計値）と試験の中央値を CSV で出します。基準日は抽出時点の今日、猶予日数は 7 日です。画面はサイドバーの「KRI」です。
+      dummy: 入力に使っている版の spec から、データの出力と同じ形のダミーデータ（症例番号 DUMMY-001 から）を作ります。入力されたデータは使いません。値は範囲・選択肢・表示の条件・自動計算・Visit の予定に沿ってでたらめに作り、実施中の試験のように一部の症例は中止・スクリーニング脱落にします。解析プログラムの準備に使ってください。
+    dummy:
+      subjects: 症例数
+      site_count: 施設数
+      missing_rate: 欠測の割合（%）
+      range: "%{min}〜%{max}"
+      seed: シード値
+      seed_placeholder: 空なら自動で決めます
+      seed_help: 同じシード値なら同じデータになります（使った値は条件と manifest.json に残ります）。
+    record_help: CSV はすべての列、PDF は人が読む列の表（A4 横、5,000 行まで）です。
+    period: 期間
+    period_help: 空ならすべての期間です（出力者のタイムゾーンの日付）。
+    period_from: 開始日
+    period_to: 終了日
+    filters:
+      subject: 症例
+      form: フォーム
+      item: 項目
+      user: ユーザー
+      event: 出来事
+      from: 開始日
+      to: 終了日
+    filter_condition: "%{label} %{value}"
+    audit_export:
+      button: 出力
+      title: この絞り込みで出力する
+      help: 今の絞り込み（並びを除く）で依頼し、出力の一覧で受け取ります。
+      filters: 絞り込み
+      no_filters: なし（すべて）
+      submit: 依頼する
+    global_lead: 全体（試験に属さない記録）の監査証跡・アクセスログの出力です。監査証跡・アクセスログのタブの「出力」から、今の絞り込みで依頼します。
+    table:
+      global: 全体（試験に属さない記録）
+      header: "%{study}・出力 %{number}"
+      count: 行数
+      note: 日時は出力者のタイムゾーン（%{tz}）です。要求 ID などの機械のための列は CSV にあります。
+      empty: 該当する記録はありません。
+      filters: 絞り込み
+      no_filters: なし（すべて）
+      test_role: "テスト用の役 %{role}"
+      masked: （伏せた値）
+      login_attempted: "入力 ID %{login}"
+      counts: "回答 %{answers}・再オープン %{reopens}"
+      approval_meaning: 公開の承認（電子署名）
+      columns:
+        audit_trail: { seq: 番号, at: 日時, actor: 操作者, channel: 経路・発生源, action: 操作, target: 対象, old_value: 変更前, new_value: 変更後, reason: 理由 }
+        access_log: { id: 番号, at: 日時, event: 出来事, user: 利用者, channel: 経路・ツール, filters: 条件, returned: 返したもの, client_ip: 接続元 }
+        queries: { number: 番号, subject: 施設・症例, place: 場所, status: 状態・発生源, text: 文面, raised: 発行, closed: クローズ, messages: やりとり }
+        deviations: { subject: 施設・症例, place: 場所, check: チェック, message: 文面, query: クエリ, recorded: 記録, outcome: 今の判定 }
+        signatures: { subject: 施設・症例, target: 対象, meaning: 意味, signer: 署名者, signed_at: 署名日時, content_sha256: 内容のハッシュ, invalidated: 無効化 }
+        release_history: { version: 版, created: 作成, reason: 変更理由, package: パッケージ, requested: 申請者, authors: 作成者, approval: 承認, migrations: 移行 }
+    dummy_conditions: "症例 %{subjects}・施設 %{sites}・欠測 %{rate}%・シード値 %{seed}"
+    format: 形式
+    formats:
+      csv: CSV
+      sas: SAS
+      pdf: PDF
+    encoding: 文字コード
+    encodings:
+      utf8: UTF-8（BOM 付き）
+      cp932: Shift_JIS（cp932）
+    sas_help: SAS を選ぶと、CSV を読んで sas7bdat と選択肢の書式を作る読込プログラム（sas/read_<試験>.sas）を足します。出力の文字コードと同じ文字コードの SAS で実行してください。
+    encoding_help: Shift_JIS にない文字は「?」に置き換え、件数を manifest.json の警告に残します。
+    label_lang: ラベルの言語
+    langs:
+      ja: 日本語
+      en: 英語
+    sites: 施設
+    sites_placeholder: すべての施設
+    sites_all: すべての施設
+    sites_some: "施設 %{codes}"
+    cutoff: カットオフ日
+    cutoff_placeholder: 空ならカットオフなし
+    key_open_note: この試験はキーオープン済みです。データの出力の症例の CSV（SUBJECTS）に、本当の割付群・割付番号・割付因子の水準（ARMCD・ARM・RANDNO・STRAT）が入ります。取り扱いに注意してください。
+    cutoff_help: 臨床の日付（spec の基準の日付）がこの日以前の行・値だけを出します。後の終了の日付は空にして「カットオフの時点で継続中」の印（CUTONGO）を付けます。DB の値は変えません。
+    cutoff_condition: "カットオフ %{date}"
+    in_progress_condition: 入力中も含む
+    separator: "・"
+    in_progress: 入力中のデータも含める
+    in_progress_help: 既定は入力完了のフォームだけです（有害事象などの log の Visit のフォームは入力完了の行だけ）。含めると、横持ちに入力の状態の列 FORMSTAT が付きます。
+    identifiable: identifiable の項目（生年月日など）の値を含める
+    identifiable_help: 含めないときは、列を残して値を空にします。含めたことは依頼・完了・ダウンロードの記録に残ります。
+    submit: 出力を依頼する
+    requested: 出力を依頼しました（%{number}）。
+    list: 自分の依頼
+    list_help: ダウンロードできるのは依頼した本人だけで、完了から 7 日までです。ほかの人の出力の記録は監査証跡で見られます。
+    zip_help: zip はパスワード付き（AES-256）です（ダミーデータを除く）。7-Zip で開き、「パスワードを表示」のパスワードを入れてください。Windows の標準の機能では開けないことがあります。期限を過ぎるとパスワードも見られなくなります。
+    password:
+      show: パスワードを表示
+      hide: 隠す
+      copy: コピー
+      copied: コピーしました
+      note: 表示したことは記録に残ります。zip と同じ場所に置かず、メールで一緒に送らないでください。
+      failed: パスワードを表示できませんでした。画面を読み直して、もう一度試してください。
+    empty: まだ依頼はありません。
+    polling: 作成中の出力があります。画面は 5 秒ごとに読み直します（画面を閉じても作成は続きます）。
+    cols:
+      number: 出力番号
+      kind: 種類
+      conditions: 条件
+      requested_at: 依頼日時
+      status: 状態
+      snapshot_at: 抽出時点
+      expires_at: 期限
+      files: ファイル
+    statuses:
+      queued: 処理待ち
+      recording: 記録中
+      done: 完了
+      expired: 期限切れ
+      failed: 失敗
+    identifiable_badge: 値を含む
+    elapsed_sec: "依頼から %{s} 秒"
+    elapsed_min: "依頼から %{m} 分 %{s} 秒"
+    rows: "%{count} 行"
+    warnings: "警告 %{count} 件"
+    errors:
+      kind: その種類の出力はまだ依頼できません。
+      formats: その種類では選べない形式です。
+      options: 条件の形が違います。
+      identifiable: その種類の出力には identifiable の値を含められません。
+      cutoff: カットオフ日は 2026-06-30 の形の日付で入れてください。
+      dummy: 症例数は 1〜1000、施設数は 1〜20、欠測の割合は 0〜50、シード値は 0〜2147483647 の整数で入れてください。
+      file_missing: ファイルが見つかりません。新しく依頼してください。
+      kind_global: 全体（試験に属さない記録）で出せるのは監査証跡とアクセスログだけです。
+      filter: 絞り込みの値は %{max} 文字までです。
+      pdf_rows: "PDF は %{max} 行までです（この条件では %{count} 行）。期間などで絞るか、CSV で出力してください。"

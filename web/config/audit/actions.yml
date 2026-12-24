@@ -1,0 +1,153 @@
+# 監査証跡の操作（action）の一覧（DS-01 7.3）。アプリの正本。
+#   一覧にない操作は Audit.record がエラーにする。形式は <対象>.<動詞> の小文字（DB の検査制約 ae_action_format と同じ）。
+#   業務の操作は、各 DS の機能を作るときに足す（今は DS-01 の共通基盤と DS-02 の Identity）。
+actions:
+  # DS-01 7.3（共通基盤）
+  study.create: 試験の作成
+  study.update: 試験の基本情報の変更
+  user.create: 利用者の作成
+  user.update: 利用者の情報の変更（DS-02 13.1）
+  user.lock: ロック（連続失敗。システムの処理）
+  user.unlock: ロックの解除（管理者、又は 30 分後の自動解除）
+  user.disable: 無効化
+  user.enable: 再有効化
+  role.create: ロールの作成
+  role.update: ロールの変更
+  role.deactivate: ロールの使用終了
+  role_assignment.grant: ロールの付与（URS-USR-007）
+  role_assignment.revoke: ロールの付与の取り消し（URS-USR-007）
+  role_assignment.test_start: テスト用の役への切り替え（UAT・開発。DS-01 5.7。施設番号・ロール・役の行を作ったか）
+  role_assignment.test_end: テスト用の役をやめる（DS-01 5.7。施設番号・ロール）
+  audit.export: 監査証跡の外部保管
+  audit.export_branch: 復元で外れた外部保管の登録
+  audit.verify: 監査証跡の連鎖の検証
+  # DS-02 13.1（Identity）
+  user.invite: 招待
+  user.activate: 有効化（本人がパスワードと TOTP を登録）
+  user.identity_verify: 本人確認の記録
+  user.password_change: パスワードの変更
+  user.password_reset: パスワードの再設定
+  user.password_reset_sent: 再設定のメールの送信
+  user.mfa_enroll: 多要素認証の登録
+  user.mfa_reset: 多要素認証のリセット（管理者）
+  user.recovery_codes_regenerate: 復旧コードの作り直し
+  user.sessions_end: セッションの強制終了（管理者）
+  oauth_client.create: OAuth クライアントの登録
+  oauth_client.update: OAuth クライアントの変更
+  oauth_grant.revoke: OAuth の認可の失効（管理者）
+  # DS-03 13 章（StudyBuild）
+  spec_version.create: 試験定義の下書きの改訂の作成（取り込み・MCP の適用）
+  spec_review.record: AI 生成要素のレビューの記録（承認・差し戻し）
+  protocol_document.upload: プロトコル原本の登録
+  protocol_document.scan: プロトコル原本の検査結果の記録（形式とマルウェアの検査。システムの処理）
+  protocol_document.withdraw: プロトコル原本の取り下げ
+  protocol_document.receive: プロトコル原本の受け取り（本番。公開パッケージの原本の登録。システムの処理。DS-03 9 章・DS-11 6 章）
+  library_form.register: CRF ライブラリの登録
+  library_form.approve: CRF ライブラリの承認
+  library_form.reject: CRF ライブラリの却下
+  library_form.retire: CRF ライブラリの使用終了
+  # DS-04 5 章（施設）
+  study_site.add: 試験への施設の追加
+  study_site.update: 試験の施設の属性の変更
+  study_site.status_change: 試験の施設の状態の変更
+  study_site.delete: 試験の施設の削除（準備中で付与が一度もない施設。消す前の値と理由。DS-04 決定 11）
+  site_bulk.apply: 施設の一括登録の適用（件数・経路・ファイル名と SHA-256・plan ID・申請 ID）
+  user_bulk.apply: 利用者の一括の適用（件数・経路・plan ID・申請 ID。DS-02 9.2）
+  pending_invitation.create: 本人確認待ちの作成（AI の利用者の一括で、アカウントのない人。DS-02 9.2）
+  pending_invitation.invite: 本人確認待ちを本人確認して招待（アカウント・付与は user.invite・role_assignment.grant に残る）
+  pending_invitation.cancel: 本人確認待ちの取り消し
+  change_request.create: 申請の作成（本番の MCP の一括操作）
+  change_request.approve: 申請の承認（施設の一括は site.manage、ユーザーの一括は user.manage。申請した本人も可）
+  change_request.reject: 申請の却下
+  change_request.withdraw: 申請の取り下げ（申請者本人）
+  institution_import.stage: 医療機関の辞書の取り込み（入れ替え待ち。ファイル名・SHA-256・件数・基準日）
+  institution_import.apply: 医療機関の辞書の入れ替え（前の辞書・件数・増減）
+  institution_import.discard: 医療機関の辞書の取り込みの取り消し
+  # DS-05 12 章（症例・データ入力）。item_data.create・update、subject.transfer、subject.status_sync、subject.uat_purge、event_instance.close は DB が書く
+  subject.register: 症例の登録（症例番号・施設・初めの状態・登録日）
+  subject.status_change: 症例の状態の変更（変更前後の状態・日付・理由）
+  subject.status_sync: フォームからの症例の状態・日付の変更（治療終了・観察終了のフォームの入力完了・取り消し・修正。変更前後の状態・日付）
+  event_instance.open: イベント（Visit）を開く（回数・終了後の確認）
+  event_instance.close: イベント（Visit）を閉じて戻す（フォームのない Visit の行を消す。開いたときの記録を前の値に）
+  form_instance.create: フォームの記録の作成（定義の版）
+  form_instance.complete: 入力完了
+  form_instance.reopen: 入力完了の取り消し（入力中に戻す。理由）
+  item_group_row.remove: 繰り返しの行の削除（理由）
+  uat_testdata.apply: UAT のテストデータの投入（MCP。入れ直し・症例数・フォーム数・値の数・消したテスト症例の数・plan ID）
+  # DS-07（クエリ）。発行・やりとり（query.raise・query.answer など）は DB のトリガが書く
+  query.confirm_warnings: 手動クエリの文面の警告（相対日・盲検語）を確かめて発行した（警告の種類。DS-07 8 章）
+  # DS-09（割付）。割付（subject.randomize）・割付表（rand.list_upload・rand.list_retire）・緊急キーオープン（subject.emergency_unblind）・
+  # 割付のシミュレーション（rand.simulation_request・rand.simulation_finish。想定と結果だけで、実際の群はない）は
+  # DB の関数が書く（群は書かない）。非盲検の画面を開いたことは監査証跡ではなくアクセスログ（unblinded_view）
+
+# DB の関数・トリガが書く操作の表示の名前（監査証跡の画面。DS-12 8 章）。アプリは Audit.record で書けない（上の actions だけ）。
+# ddl/*.sql の 'action', '<操作>' がすべてどちらかにあることを spec/lib/audit_read_rule_spec.rb が確かめる
+db_actions:
+  item_data.create: 値の入力
+  item_data.update: 値の変更
+  subject.randomize: 割付
+  subject.randomize_restore: 失った割付の入れ直し
+  subject.emergency_unblind: 緊急キーオープン
+  subject.transfer: 症例の施設の移動
+  subject.uat_purge: UAT のテスト症例の削除
+  rand.list_upload: 割付表の登録
+  rand.list_retire: 割付表の使用終了
+  rand.simulation_request: 割付のシミュレーションの依頼
+  rand.simulation_finish: 割付のシミュレーションの完了
+  query.raise: クエリの発行
+  query.answer: クエリへの回答
+  query.requery: 再質問
+  query.close: クエリのクローズ
+  query.cancel: クエリの取り消し
+  query_draft.create: AI のクエリの下書きの作成
+  query_draft.approved: AI の下書きの承認
+  query_draft.edited_approved: AI の下書きを直して承認
+  query_draft.rejected: AI の下書きの却下
+  query_draft.expired: AI の下書きの期限切れ
+  check_run.request: 一括チェックの依頼
+  check_run.finish: 一括チェックの完了
+  signature.sign: 電子署名
+  signature.invalidate: 署名の無効化
+  sdv.record: SDV の記録
+  sdv.revoke: SDV の取り消し
+  data.unfreeze: フリーズの解除
+  data.unlock_request: ロックの解除の申請
+  data.unlock_approve: ロックの解除の承認
+  data.unlock_reject: ロックの解除の却下
+  study.key_open_request: キーオープンの申請（電子署名）
+  study.key_open_withdraw: キーオープンの申請の取り下げ
+  study.key_open_approve: キーオープンの承認（電子署名。取り消せない）
+  study.key_open_reject: キーオープンの却下
+  release.deploy_uat: UAT への展開
+  release.package_build: 公開のパッケージの作成
+  release.package_send: 公開のパッケージの送付
+  release.import: 公開のパッケージの取り込み
+  release.approve: 公開の承認
+  release.reject: 公開の却下
+  release.migrate_form: フォームの記録の版の付け替え
+  release.result_send: 結果の知らせの送付
+  release.package_result: 本番の結果の記録
+  export.request: 出力の依頼
+  export.complete: 出力の完了
+  export.fail: 出力の失敗
+  export.download_unblinded: 割付群の出力のダウンロード
+  study.activate: 試験の開始
+  study.close: 試験の終了
+  study.reopen: 試験の再開
+  study.lifecycle_request: 試験の状態の変更の申請
+  study.lifecycle_reject: 試験の状態の変更の却下
+  study.lifecycle_withdraw: 試験の状態の変更の取り下げ
+  archive.build: アーカイブの作成
+  archive.build_unblinded: アーカイブの作成（非盲検の部分）
+  archive.verify: アーカイブの検証
+  archive.fail: アーカイブの作成の失敗
+  archive.retry: アーカイブの作り直し
+  archive.object_lock: アーカイブの保管の固定
+  archive.finalize: アーカイブの確定
+  archive.download_unblinded: アーカイブ（非盲検）のダウンロード
+  archive.retention_notice: 保存期間の満了の通知
+  archive.retention_extend: 保存期間の延長
+  archive.dispose_approve: アーカイブの廃棄の承認
+  archive.dispose: アーカイブの廃棄
+  archive.purge_begin: DB からの削除の開始
+  archive.purge_finish: DB からの削除の完了

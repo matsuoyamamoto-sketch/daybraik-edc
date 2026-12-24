@@ -1,0 +1,255 @@
+ja:
+  # 公開（DS-11 5〜11 章）: リリースの画面・公開の申請の承認・取り込み・移行・メール。UAT 展開の文言は data_capture.ja.yml の release:
+  release:
+    separator: "、"
+    errors:
+      precondition: "公開の申請の前提条件を満たしていません（%{names}）。"
+      not_migratable: "公開版がある試験で、移行できない変更（不可）があります。新しい OID の要素を作り、古い要素を使用終了にしてから申請します。"
+      already_sent: "このパッケージは送付か結果を記録済みです。"
+      send_failed: "パッケージを本番の受け取り箱に置けませんでした。少し待ってから「送付し直す」を押してください。"
+      result: "結果は「公開された」か「却下・届かなかった」を選びます。"
+      confirm_package: "確かめのパッケージ ID が違います。本番の承認画面のパッケージ ID をそのまま入力してください。"
+      label_required: "本番の承認画面の版の番号を入力してください。"
+      not_confirmed: "本番の申請の画面で結果を確かめたことの印を付けてください（本番で承認か却下が決まる前には記録しません）。"
+      not_decided: "承認か却下が決まっていない申請です。"
+      result_send_failed: "UAT への結果の知らせを置けませんでした。少し待ってから「結果の知らせを送り直す」を押してください。"
+      label_mismatch: "本番の公開版の番号「%{label}」が、このパッケージの番号と違います。本番の申請の画面の「公開版の番号」（v1.0 の形）だけを入力してください。"
+      reject_comment: "却下・届かなかったときは、理由を 5 文字以上で入力してください。"
+      note: "リリースの説明は %{min}〜%{max} 文字で入力してください。"
+      stale: "計画の後に申請の内容（UAT 版・前提条件・変更）が変わりました。計画を作り直してください。"
+      comment_long: "コメントは 1000 文字までです。"
+      decided: "この申請は決定済みです。"
+      sod: "公開の申請者・定義の作成者は承認できません（職務分離）。別の承認者に依頼してください。"
+      codes:
+        SOD_VIOLATION: "公開の申請者・定義の作成者は承認できません（職務分離）。別の承認者に依頼してください。"
+        RELEASE_BASE_MISMATCH: "取り込みの後に本番の公開版が変わっています。この申請は却下し、UAT で作り直してください。"
+        RELEASE_ACCESS_CONFLICT: "全施設の付与があるロールを施設単位にできません。付与を取り消すか施設を指定し直してから承認してください。"
+    preconditions:
+      latest_uat:
+        name: "最新の UAT 版"
+        ok: "u%{uat_seq} を申請します"
+        ng: "UAT 版がありません（版の画面から UAT に展開します）"
+      has_changes:
+        name: "公開版からの変更"
+        ok: "公開版 %{base_label} から変更があります（最初の公開は対象外）"
+        ng: "公開版 %{base_label} と同じ中身です（変更を UAT に展開してから申請します）"
+      ai_reviewed:
+        name: "AI 支援要素のレビュー"
+        ok: "未レビューの要素はありません"
+        ng: "未レビューの AI 支援要素が %{unreviewed} 件あります（版の詳細の「AI の変更とレビュー」で確かめます）"
+      uat_trial:
+        name: "UAT の試行"
+        ok: "不一致 0 件（%{evaluated} 件を評価）"
+        empty: "注意: テスト症例（TEST-）がなく、何も評価していません（0 件）。申請はできますが、チェックは試されていません。"
+        ng: "最後の試行に不一致が %{mismatches} 件あります"
+        none: "この UAT 版の試行がありません（エディットチェックの画面で UAT の試行を流します）"
+      protocol_document:
+        name: "プロトコルの原本"
+        ok: "プロトコル %{protocol_version} の原本があります"
+        ng: "プロトコル %{protocol_version} の原本（検査済み）がありません"
+        sha256: "spec の原本の SHA-256（%{sha256}）が、登録したプロトコル %{protocol_version} の原本と違います"
+      no_pending_package:
+        name: "結果を記録していないパッケージ"
+        ok: "ありません"
+        ng: "パッケージ %{package} の本番の結果が届いていません（本番で承認・却下されると自動で記録されます）"
+      study_open:
+        name: "試験の状態"
+        ok: "%{status}"
+        ng: "試験の状態が %{status} のため申請できません"
+    results:
+      published: "公開された"
+      rejected: "却下・届かなかった"
+    held:
+      levels:
+        freeze: "フリーズ"
+        lock: "ロック"
+    package:
+      sent: "パッケージ %{package}（%{label}）を作り、本番の受け取り箱に送りました。本番で承認・却下されると、結果が自動で届いて記録されます。"
+      not_sent: "パッケージ %{package}（%{label}）を作りましたが、送付できませんでした。「送付し直す」を押してください。"
+      resent: "パッケージ %{package} を送りました。"
+    result:
+      published: "UAT 側の公開版 %{label} を記録しました。"
+      rejected: "却下・届かなかったことを記録しました。次のパッケージを作れます。"
+    approve:
+      done: "公開版 %{label} を承認しました。既存のフォームの付け替えを始めます。"
+    recompute:
+      reason: "%{label} の公開による自動計算のやり直し"
+      reason_unlock: "フリーズ・ロックの解除の後の自動計算のやり直し（公開の移行で行わなかったもの）"
+    import:
+      protocol_invalid: "パッケージのプロトコルの原本が manifest と合いません（%{reason}）"
+      protocol_replaced: "公開パッケージ %{package} の原本に置き換えました"
+      bad_signature: "署名を信頼する公開鍵で確かめられません"
+      folder_mismatch: "置き場所の試験とパッケージの試験 %{oid} が違います"
+      no_study: "試験 %{oid} がこの環境にありません。本番環境で試験を作って（管理者権限「試験の作成（本番環境）」）から、UAT で申請し直してください"
+      attribute_mismatch: "spec の%{name}（%{spec}）が、この環境の試験 %{oid}（%{study}）と違います。本番環境の試験は UAT の試験と同じ規制の区分・盲検化で作ります"
+      no_oid: "manifest.json から試験 OID を読めません"
+    # 本番の結果の知らせ（DS-11 9 章。2026-12-13）
+    result_notice:
+      import_failed: "本番で取り込めませんでした: %{message}"
+      sent: "UAT へ結果の知らせを送りました。"
+      title: "UAT への結果の知らせ"
+      sent_at: "送付 %{at}（置いた場所 %{key}）"
+      not_sent: "まだ送れていません。UAT は結果を待っています。"
+      resend: "結果の知らせを送り直す"
+    receive:
+      production: "本番では結果の知らせを受け取りません（UAT で受け取ります）"
+      bad_signature: "署名を本番の公開鍵で確かめられません"
+      folder_mismatch: "置き場所と結果の知らせの試験 %{oid}・パッケージ ID が違います"
+      no_study: "試験 %{oid} がこの環境にありません"
+      no_package: "パッケージ %{package} がこの環境にありません"
+      conflict: "パッケージ %{package} は「%{recorded}」と記録済みですが、本番の結果の知らせは「%{notice}」です。記録を確かめてください"
+    mail:
+      imported:
+        subject: "[EDC] 承認待ちの公開の申請（%{study} %{label}）"
+        body: |-
+          試験 %{study} の公開の申請（版 %{label}、パッケージ %{package}、申請者 %{requested_by}）を取り込みました（%{at}）。
+          内容と影響を確かめて、承認（電子署名）か却下をしてください。
+
+          %{url}
+      migrated:
+        subject: "[EDC] 公開版の切り替えが終わりました（%{study} %{label}）"
+        body: |-
+          試験 %{study} の公開版 %{label} への既存のフォームの付け替えが終わりました（%{at}。フォームの種類 %{oids}）。
+          自動計算をやり直していない（フリーズ・ロック中の）フォーム: %{held} 件。解除されるとシステムが自動でやり直します。
+
+          %{url}
+      import_failed:
+        subject: "[EDC] 公開のパッケージを取り込めませんでした"
+        body: |-
+          受け取り箱のパッケージを取り込めませんでした（%{at}）。申請は作っていません。
+          ファイル: %{key}
+          理由: %{message}
+      result_received:
+        subject: "[EDC] 本番の結果: %{result}（%{study} %{label}）"
+        body: |-
+          試験 %{study} の公開のパッケージ %{package}（%{label}）の本番の結果が届き、UAT に記録しました。
+          結果: %{result}（本番で決めた人 %{decided_by}、%{at}）
+          コメント: %{comment}
+
+          %{url}
+      result_failed:
+        subject: "[EDC] 本番の結果の知らせを記録できませんでした"
+        body: |-
+          結果の受け取り箱の知らせを記録できませんでした（%{at}）。リリースの画面で、届かないときの記録を確かめてください。
+          ファイル: %{key}
+          理由: %{message}
+    publish:
+      summary: "%{label}・%{package}・影響 %{forms} フォーム（%{subjects} 症例）"
+      requester: "%{login}（UAT。本番へは取り込み）"
+      trial: "%{finished_at} に評価 %{evaluated} 件・不一致 %{mismatches} 件"
+      reviews: "承認したレビュー %{count} 件（%{reviewers}）"
+      meaning: "承認: この版を本番に公開し、既存のフォームを新しい版に付け替えます"
+      target: "公開版 %{label}（パッケージ %{package}）"
+      access_role: "ロール %{code}: %{op}（有効な付与 %{grants} 件）"
+    # 画面（Releases/Show・ChangeRequests/Show の公開の欄）
+    page:
+      title: "%{oid} のリリース"
+      env: "環境: %{env}"
+      intro: "UAT で確かめた版を本番に公開する申請を作り、本番の受け取り箱に送ります。本番で承認されたら、その結果をここで記録します。"
+      intro_production: "UAT から届いた公開の申請は「申請」の画面で承認（電子署名）か却下をします。承認すると直ちに既存のフォームの付け替えが始まります。"
+      versions: "今の版"
+      draft: "下書き"
+      uat: "UAT 版"
+      published: "公開版"
+      none: "なし"
+      plan: "公開の申請の前提条件と変更"
+      expected: "公開版の番号 %{label}（基準 %{base}）"
+      counts: "変更 %{n} 件"
+      recheck: "自動計算・表示条件・チェックの判定が変わる変更があります。公開の後、自動計算をやり直し、全例のチェックを流します。"
+      breaking: "移行できない変更（不可）があるため申請できません。"
+      show_changes: "変更の一覧を見る"
+      build: "公開の申請"
+      note: "リリースの説明（5〜1000 文字。本番の公開版の変更理由になります）"
+      submit: "申請して送付する"
+      cannot_request: "前提条件をすべて満たすと申請できます。"
+      no_permission: "公開の申請には「UAT に展開する・本番公開を申請する」の権限が要ります。"
+      package: "送付したパッケージ"
+      package_no: "パッケージ ID"
+      expected_label: "公開版の番号"
+      requested_by: "申請者"
+      authors: "定義の作成者"
+      created_at: "作成"
+      sent_at: "送付"
+      not_sent: "まだ送付していません"
+      storage_key: "置いた場所"
+      manifest_sha256: "manifest の SHA-256"
+      key_id: "署名の鍵"
+      resend: "送付し直す"
+      waiting: "本番の結果を待っています。本番で承認（電子署名）か却下が決まると、自動で記録されてこの画面に出ます（この画面は 15 秒ごとに確かめます）。"
+      fallback: "本番から結果が届かないとき（手で記録する）"
+      record_title: "本番の結果を手で記録する"
+      record_hint: "本番の受け取り箱に届かなかったときや、本番の結果の知らせが届かないときだけ使います。本番で承認（電子署名）か却下が決まった後に、本番の申請の画面に出るパッケージ ID と版の番号を確かめて記録します。本番で決まる前には記録しないでください。記録は 1 回だけで、取り消せません。"
+      record_confirm_published: "本番の申請の画面で、このパッケージ ID の申請が承認されたこと（承認記録と公開版の番号）を確かめました"
+      record_confirm_rejected: "本番の申請の画面で却下されたこと、又は本番に届かなかった（取り込めなかった）ことを確かめました"
+      result: "結果"
+      confirm_package: "確かめのパッケージ ID（本番の画面のとおりに入力）"
+      label: "本番の公開版の番号"
+      comment: "コメント（却下・届かなかったときは 5 文字以上）"
+      record: "結果を記録する"
+      past: "結果を記録したパッケージ"
+      source: "記録の方法"
+      sources:
+        receipt: "本番の知らせ（本番で決めた人 %{decided_by}）"
+        receipt_failed: "本番の知らせ（本番で取り込めなかった）"
+        manual: "手で記録（%{by}）"
+      requests: "公開の申請"
+      no_requests: "公開の申請はありません。"
+      migration: "移行（%{label}）: %{done}/%{total} 種類のフォームが終わりました"
+      held: "自動計算をやり直していないフォーム（フリーズ・ロック中）"
+      held_hint: "フリーズ・ロックが解除されると、システムが自動でやり直します。"
+      held_count: "%{n} 件（症例の閲覧の権限がないため一覧は出しません）"
+      held_none: "ありません。"
+      history: "版の履歴と承認記録"
+      col_label: "版"
+      col_kind: "種類"
+      col_created: "日時"
+      col_reason: "変更理由"
+      col_package: "パッケージ"
+      col_requested_by: "申請者・作成者"
+      col_approver: "承認者"
+      col_migrations: "移行"
+      col_subject: "症例"
+      col_event: "Visit"
+      col_form: "フォーム"
+      col_level: "状態"
+      col_status: "状態"
+      col_requested_at: "取り込み"
+    publish_page:
+      title: "公開の申請の内容"
+      package: "パッケージ ID"
+      version_label: "公開版の番号"
+      base_label: "基準（今の公開版）"
+      uat: "UAT 版（下書き）"
+      protocol_version: "プロトコルの版"
+      requested_by: "申請者"
+      requested_at: "申請日時（UTC）"
+      authors: "定義の作成者"
+      note: "リリースの説明"
+      uat_trial: "UAT の試行"
+      reviews: "AI 支援要素のレビュー"
+      documents: "プロトコルの原本"
+      manifest_sha256: "manifest の SHA-256"
+      key_id: "署名を確かめた鍵"
+      imported_at: "取り込み"
+      changes: "変更の一覧"
+      impact: "フォームごとの影響"
+      impact_total: "変更のあるフォーム %{forms} 件（%{subjects} 症例）、うちフリーズ %{frozen} 件・ロック %{locked} 件（試験全体 %{all_forms} フォーム・%{all_subjects} 症例）"
+      col_form: "フォーム"
+      col_migration: "分類"
+      col_forms: "フォーム数"
+      col_subjects: "症例数"
+      col_frozen: "フリーズ"
+      col_locked: "ロック"
+      access: "ロールの変更"
+      warning: "承認すると直ちに全施設で既存のフォームの付け替えが始まり、終わるまでそのフォームは入力できません。フリーズ・ロック中のフォームは版だけ付け替え、自動計算は解除の後にやり直します。"
+      approve: "承認する（電子署名）"
+      sign_title: "公開の承認（電子署名）"
+      sign_submit: "署名して承認する"
+      sod: "あなたはこの申請の申請者か定義の作成者のため承認できません（職務分離）。却下はできます。"
+      approval: "承認の署名"
+      signer: "署名者"
+      signed_at: "署名日時"
+      meaning: "意味"
+      content_sha256: "内容のハッシュ"
+      approval_comment: "コメント"
+      migration: "移行: %{done}/%{total} 種類のフォームが終わりました"

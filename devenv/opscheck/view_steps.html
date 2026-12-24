@@ -1,0 +1,30 @@
+<h1>見る順番</h1>
+<p>本番の設定で動く UAT（<a href="https://uat.localhost:3200" target="_blank">uat.localhost:3200</a>）と本番環境（<a href="https://prod.localhost:3201" target="_blank">prod.localhost:3201</a>）です。
+データは架空の試験 OPS-001 で、v1.0 の公開・1 例の入力・割付・署名・出力 1 回まで済ませてあります。AWS の部分は、この PC の中のエミュレータです。</p>
+<p><b>最初に 1 回:</b> <a href="https://127.0.0.1:9297/" target="_blank">127.0.0.1:9297</a> を開き、証明書の警告で「詳細設定」→「アクセスする」を選びます（その後のエラーの表示は、そのまま閉じます）。
+S3 からのダウンロードに要ります。UAT と本番環境も、最初に開いたときに同じ警告が出ます。</p>
+<p>ログインの情報は「ログイン」に、S3 に置かれたものは「S3・KMS」に、届いたメールは「メール」に出ます。定期の実行は約 10 秒ごとに流れます。</p>
+<h2>1. 原本の登録と検査（UAT・DM）</h2>
+<ol><li>「プロトコル」で、版 1.1 と手元の PDF を選んで登録する。「検査待ち」になり、まだ開けない</li>
+<li>30 秒ほど待って読み直すと「検査済み」になり、ダウンロードできる。「S3・KMS」の edc-ops-uat-documents にファイルと検査の結果が出る（検査は、いつも「問題なし」を付ける代わりのもの）</li></ol>
+<h2>2. 出力（UAT か本番環境・DM）</h2>
+<ol><li>「出力」で依頼し、「完了」になるまで待つ（作るのは別のプログラムのワーカー）</li>
+<li>zip のリンクを押すと S3 から保存される。パスワードを画面で出し、7-Zip で開く</li></ol>
+<h2>3. UAT から本番環境への公開（DM と LEAD_DM）</h2>
+<ol><li>UAT・DM: 「CRF・試験設定」の最新の改訂 r1 を開き、「フォーム」のタブで項目の「編集」から表示名などを 1 か所直し、上の帯の「変更を確かめる」で適用する（r2 ができる）</li>
+<li>UAT・DM: r2 の「版の情報」のタブで UAT に展開する → 試験の画面のリンク「エディットチェックの実行状況」で「UAT の試行を流す」→「リリース」で説明を書いて申請する。テスト症例がないので、試行の行に注意の印が出る</li>
+<li>30 秒ほどで「メール」に、本番環境の LEAD_DM への知らせが届く。本番環境・LEAD_DM: 「申請」から開き、電子署名で承認する</li>
+<li>UAT の「リリース」に v1.1 が出る。「S3・KMS」の edc-ops-release-inbox と edc-ops-release-results に受け渡しのファイルが出る</li></ol>
+<h2>4. 試験の終了とアーカイブ（本番環境・DM と LEAD_DM。最後に）</h2>
+<ol><li>DM: 試験の画面の「フリーズ・ロック」→「ロックする」で試験をロックし、「キーオープン」で申請する → LEAD_DM: 承認する</li>
+<li>DM: 「終了とアーカイブ」で終了を申請する → LEAD_DM: 電子署名で承認する。しばらくしてアーカイブが「検証済み」になる</li>
+<li>「S3・KMS」の edc-ops-prod-archive の各ファイルに、Object Lock の「いつまで消せない」が出る</li></ol>
+<h2>5. MCP（UAT か本番環境・DM。いつでも）</h2>
+<ol><li>PC の準備（最初の 1 回）: PowerShell でリポジトリの <code>tools\claude_launcher</code> を開き、環境ごとに流す
+<pre>powershell -ExecutionPolicy Bypass -File .\install.ps1 -Name edc-uat -Url https://uat.localhost:3200/mcp
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Name edc-prod -Url https://prod.localhost:3201/mcp</pre></li>
+<li>この環境の証明書は自作なので、<code>~/.claude/settings.json</code> の <code>env</code> に <code>"NODE_EXTRA_CA_CERTS": "\\\\wsl.localhost\\Ubuntu\\home\\&lt;Linux の利用者名&gt;\\edc-ops\\tls.crt"</code> を足す（この PC の Claude Code のすべての通信で信頼されるので、見終わったら消す）</li>
+<li>画面の「Claude Code を開く」で作業フォルダを選んで開く（どのフォルダでもよい）。その環境の MCP だけがつながる</li>
+<li><code>/mcp</code> で環境の名前（edc-uat・edc-prod）を選び、DM でログインして「許可する」を押す。「whoami を呼んで」と頼んで確かめる。本番環境では、試験の設定を変える道具は出ない</li></ol>
+<h2>この環境では分からないこと</h2>
+<p>権限（IAM）の設定、本物のマルウェアの検査、実際のメールの配信、負荷、AWS での復元。</p>

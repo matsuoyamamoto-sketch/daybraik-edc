@@ -1,0 +1,437 @@
+# 割付（DS-09）の画面・メール・エラーの文言。英語は randomization.en.yml（項目をそろえる。spec/config/locales_spec.rb）
+ja:
+  randomization:
+    site_factor: 施設
+    design_label: 割付 %{id}（群 %{cohorts}）
+    design_label_stage: 割付 %{id}（%{stage} 段目）
+    arm_factor: "%{stage} 段目の群"
+    methods:
+      permuted_block: 置換ブロック法
+      stratified_block: 層別ブロック法
+      minimization: 最小化法
+      list: 割付表方式
+    card:
+      title: 割付
+      title_stage: "%{stage} 段目の割付（再割付）"
+      method: 方式
+      allocation_no: 割付番号
+      allocated_on: 割付日
+      allocated_by: 割り付けた人
+      stratum: 層
+      factors: 割付時の因子
+      factor: 因子
+      value: 値
+      level: 水準
+      arm: 群（非盲検試験）
+      readiness: 前提条件
+      all_ok: すべて ✓
+      ready: 前提条件をすべて満たしています。
+      not_ready: 前提条件をすべて満たすと割り付けられます。
+      allocate: 割り付ける
+      details: 割付の内容
+      allocated: 割付済み
+      allocated_summary: 割付番号 %{no}・割付日 %{on}
+      open_form: フォームへ
+      no_permission: 割り付けるのは、症例の施設で割付の権限を持つ人（責任医師・分担医師など）です。
+      unblind: 緊急キーオープン
+      unblindings: 緊急キーオープンの記録
+      design: 割付
+      cohort: 群
+      no_randomization: この症例の群（%{cohort}）には割付がありません。
+      fixed_arm: "決まった群: %{arm}（割付なし。出力の ARMCD・ARM に入ります）"
+      no_fixed_arm: 決まった群は spec にありません（出力の ARMCD・ARM は空）。
+      not_target: この症例は %{stage} 段目の割付の対象ではありません。
+      ambiguous: この症例は %{stage} 段目の 2 つ以上の割付の対象に当たるため、割り付けられません。DM に連絡してください。
+      unblind_all: 緊急キーオープンは、症例のすべての段の割付を開示します。
+    confirm:
+      title: 割付の確認
+      body: 症例 %{subject_no} を割り付けます。
+      irreversible: 割付は取り消せません。割付日は今日（施設の日付）になります。
+      cancel: やめる
+      submit: 割り付ける
+    readiness:
+      cohort: 群（%{item}）が決まった
+      cohort_ng: 群の項目（%{item}）のフォームを入力完了にしてください（群が決まるまで、どの割付かが決まりません）
+      test_subject: テスト症例ではない
+      test_subject_ng: テスト症例は割り付けません（UAT のテスト症例の割付日は MCP のテストデータで与えます）
+      status: 組み入れ済み（適格性の確認済み）
+      status_ng: 症例の状態が「%{status}」です（組み入れ済みの症例だけ割り付けられます）
+      status_stage: 割付済み（治療終了の前）
+      status_stage_ng: 症例の状態が「%{status}」です（割付済みで治療終了の前の症例だけ再割付できます）
+      target: "%{stage} 段目の割付の対象"
+      target_ng: "%{item} のフォームを入力完了にしてください（%{stage} 段目の割付の対象かどうかが決まりません）"
+      site: 施設が入力を受け付けている
+      site_ng: 施設の状態により割り付けられません
+      eligibility: 適格性のフォーム（%{form}）が入力完了
+      eligibility_ng: 適格性のフォーム（%{form}）が入力完了ではありません
+      trigger: 割付の Visit（%{event}）を開いた
+      trigger_ng: 割付の Visit（%{event}）を開いてください
+      factor: "%{factor} の値と水準が決まった"
+      factor_ng: "%{factor}: %{problem}"
+      problems:
+        no_form: フォームの記録がありません
+        not_complete: フォームが入力完了ではありません
+        no_value: 値がありません（未入力又は未実施）
+        no_level: 値に合う水準がちょうど 1 つではありません（spec の誤り。DM に連絡してください）
+    allocate:
+      done: 症例 %{subject_no} を割り付けました（割付番号 %{allocation_no}、割付日 %{date}）。
+    errors:
+      RANDOMIZATION_NOT_CONFIGURED: この試験には割付がありません。
+      RANDOMIZATION_DESIGN_INVALID: 割付の設計（spec）に誤りがあります。DM に連絡してください。
+      RANDOMIZATION_DESIGN_CHANGED: 最初の割付の後に割付の設計が変わっているため、割付を止めています。DM に連絡してください。
+      ALREADY_RANDOMIZED: この症例は割付済みです。
+      NOT_ELIGIBLE: 組み入れ済み（適格性の確認済み）の症例だけ割り付けられます。
+      ELIGIBILITY_INCOMPLETE: 適格性のフォームを入力完了にしてください。
+      TRIGGER_EVENT_MISSING: 割付の Visit を開いてください。
+      FACTOR_INCOMPLETE: 層別因子の値を入力し、そのフォームを入力完了にしてください。
+      FACTOR_LEVEL_UNDETERMINED: 層別因子の値に合う水準がちょうど 1 つではありません（spec の誤り）。DM に連絡してください。
+      RANDOMIZATION_LIST_EXHAUSTED: 割付表の行が尽きました。割付責任者（非盲検）に連絡してください。
+      RANDOMIZATION_NOT_LIST: 割付表方式の試験ではありません。
+      SITE_NOT_ACTIVE: 施設の状態により割り付けられません。
+      NOT_RANDOMIZED: この症例は割り付けられていません。
+      COHORT_INCOMPLETE: 群の項目のフォームを入力完了にしてください（群が決まるまで割り付けられません）。
+      COHORT_NOT_RANDOMIZED: この症例の群には割付がありません。
+      TARGET_INCOMPLETE: 再割付の対象の項目のフォームを入力完了にしてください（対象が決まるまで割り付けられません）。
+      NOT_RAND_TARGET: この症例は次の段の割付の対象ではありません。
+      RAND_TARGET_AMBIGUOUS: この症例は次の段の 2 つ以上の割付の対象に当たるため、割り付けられません。DM に連絡してください。
+      RANDOMIZATION_NOT_FOUND: その割付は spec にありません。
+    unblind:
+      title: 緊急キーオープン
+      warning: 群を開示します。開示は記録され、試験の管理者と割付責任者（非盲検）に通知されます（メールに群・症例番号・理由は書きません）。
+      subject: 症例 %{subject_no}（割付番号 %{allocation_no}）
+      reason: 理由
+      reason_hint: "5 文字以上。例: 重篤な有害事象の治療方針を決めるため"
+      login: ログイン ID
+      password: パスワード
+      reauth_first: 署名のため、ログイン ID とパスワードを入れてください。
+      reauth: 署名のため、パスワードを入れてください。
+      submit: 開示する
+      cancel: やめる
+      close: 閉じる
+      result: 群
+      result_stage: "%{stage} 段目の群（割付番号 %{allocation_no}）"
+      result_note: 群はこのダイアログにだけ表示します。閉じると消え、もう一度見るには開示をやり直します（記録が増えます）。
+      reason_length: 理由は 5〜1000 文字で書いてください。
+      failed: 開示できませんでした。
+      locked: アカウントがロックされ、ログアウトしました。管理者に連絡してください。
+      record: "%{at}　%{by}　理由: %{reason}"
+    mismatches:
+      title: 層別因子の不一致
+      intro: 割付の後に CRF の値が直り、割付時の値と違う症例です。割付と割付時の水準は変えません（ITT）。逸脱として記録するときは CSV を使ってください。
+      empty: 不一致はありません。
+      download: CSV で出力
+      open_form: フォーム
+      level_changed: 水準が変わった
+      level_same: 水準は同じ
+      intro_cohort: 群ごとの割付では、群の項目の値が直った症例も出します（水準の列は割付。割付は変えません）。
+      intro_stage: 再割付（2 段目から）では、対象の条件の項目の値が直った症例も出します（水準の列は割付。今の値で条件を満たさなければ空。割付は変えません）。
+      rand_changed: 割付が違う
+      rand_same: 割付は同じ
+      columns:
+        site: 施設
+        subject_no: 症例
+        allocation_no: 割付番号
+        rand_id: 割付
+        item: 因子
+        rand_value: 割付時の値
+        rand_level: 割付時の水準
+        current_value: 今の値
+        current_level: 今の水準
+        level_changed: 水準
+      csv:
+        site: 施設
+        subject_no: 症例番号
+        allocation_no: 割付番号
+        rand_id: 割付
+        item: 因子
+        item_label: 因子の名前
+        rand_value: 割付時の値
+        rand_level: 割付時の水準
+        current_value: 今の値
+        current_level: 今の水準
+        level_changed: 水準が変わった
+        current_version: 今の値の版
+    mail:
+      unblind:
+        subject: "[EDC] %{study} で緊急キーオープンが行われました"
+        body: |-
+          試験 %{study} で緊急キーオープンが行われました。
+          施設: %{site}
+          日時: %{at}
+          実行者: %{by}
+
+          %{check}
+
+          （群・症例番号・理由はこのメールに書きません）
+        check_open: |-
+          症例と理由は EDC で確かめてください:
+          %{url}
+        check_ask: |-
+          症例と理由は、症例の画面を見られる人（試験の管理者など）に確かめてください。
+          確かめるときも、群は伝えないでください。
+      verify:
+        subject: "[EDC] %{study} の割付のリプレイ検証: 確認が要ります"
+        body: |-
+          試験 %{study} の割付のリプレイ検証（%{kind}）の結果は「%{result}」でした。
+          日時: %{at}
+
+          %{check}
+
+          （群はこのメールに書きません）
+        check_open: |-
+          結果と報告は EDC の割付（非盲検）の画面で確かめてください:
+          %{url}
+        check_ask: |-
+          報告は、割付責任者（非盲検）に確かめてもらってください。
+          報告には群が出るため、報告そのものや群は受け取らないでください。
+    unblinded:
+      banner: 非盲検 — 群が表示されています。画面の共有や、盲検の担当者がいる場での表示に注意してください。
+      title: 割付（非盲検）
+      select: 割付
+      tabs:
+        allocations: 割付の一覧
+        lists: 割付表
+        verifications: リプレイ検証
+        simulations: シミュレーション
+        exports: 出力
+      allocations:
+        intro: 試験の割付の順に、群・層を示します。この画面を開いたことはアクセスログに残ります。
+        empty: まだ割付はありません。
+        totals: 群ごとの割付数
+        by_stratum: 層ごとの割付数
+        designs: 設計が途中で変わっています（UAT の設計の変更）。数は設計ごとに数えます。
+        columns:
+          seq: 順
+          allocation_no: 割付番号
+          subject_no: 症例
+          site: 施設
+          allocated_on: 割付日
+          stratum: 層
+          arm: 群
+          design: 設計
+          total: 計
+    exports:
+      intro: 割付群（施設・症例・割付番号・割付日・層・水準・群）を CSV で出力します。依頼した本人だけが、この画面から完了の 7 日後までダウンロードでき、ダウンロードはアクセスログと監査証跡に残ります。
+      new: 割付群の出力の依頼
+      note: 割り付けた全症例を出します（施設は選べません）。群の名前は spec の日本語の欄の文字のままです。盲検の出力の画面の一覧には出ず、そこからはダウンロードできません。
+    lists:
+      intro: 割付表方式（list）の試験の割付表です。層ごとに「登録した順 → 表の中の順番」で使います。
+      not_list: この試験の割付の方式は割付表方式ではありません（%{method}）。
+      empty: まだ割付表はありません。
+      remaining: 層ごとの残りの行数（使用中の表）
+      columns:
+        id: 表
+        rows: 行数
+        used: 使った行
+        uploaded: 登録
+        reason: 理由
+        sha256: SHA-256
+        status: 状態
+        stratum: 層
+        total: 行数
+        remaining: 残り
+      active: 使用中
+      retired_label: "使用中止（%{at} %{by}: %{reason}）"
+      upload_title: 割付表の登録
+      upload_hint: CSV（UTF-8・Shift_JIS）か Excel（.xlsx）。列は stratum（層の名前）・seq（層の中の順番）・arm（群のコード）・rand_no（割付番号。任意）。
+      file: ファイル
+      reason: 理由（5 文字以上）
+      preview: 確認する
+      register: 登録する
+      preview_summary: "%{file}（%{format}、%{rows} 行）"
+      rand_no_yes: 割付番号あり
+      unknown_level: "層の %{item} の水準 %{level} は spec の水準・選択肢にありません。"
+      changed_file: 確認した後にファイルが変わりました。もう一度確認してください。
+      file_errors: ファイルに誤りがあります。
+      no_file: ファイルを選んでください。
+      uploaded: 割付表 %{id} を登録しました（%{rows} 行）。
+      retire: 使用中止
+      retire_title: 割付表 %{id} の使用中止
+      retire_hint: まだ 1 行も使っていない表だけを使用中止にできます。
+      retire_reason: 理由（5 文字以上）
+      retired: 割付表 %{id} を使用中止にしました。
+      cancel: やめる
+      request_failed: 送信できませんでした。通信を確かめて、もう一度試してください。
+      import:
+        too_large: ファイルは %{max} までです。
+        empty: ファイルが空です。
+        extension: ファイルは .csv か .xlsx にしてください（.xls・.xlsm は受け付けません）。
+        encoding: 文字コードが読めません。UTF-8 か Shift_JIS（CP932）で保存してください。
+        malformed: CSV の形が正しくありません（%{detail}）。
+        not_xlsx: Excel（.xlsx）として読めません。
+        zip_entries: xlsx の中の要素が多すぎます（%{max} まで）。
+        zip_expanded: xlsx の展開後の大きさが %{max} を超えます。
+        macro: マクロを含むファイルは受け付けません。
+        no_sheet: 読めるシートがありません。
+        formula_header: 見出しに数式は使えません。
+        cell_path: "%{line} 行目（%{column}）"
+        line_path: "%{line} 行目"
+        extra_cells: 見出しのない列に値があります。
+        formula: 数式のセルは使えません。値を入力してください。
+        text_cell: 文字列のセルで入力してください（数値のセルでは 01 が 1 になるため）。
+        string_cell: 文字列のセルで入力してください。
+        integer_cell: 整数を入力してください。
+        unknown_columns: "知らない列があります: %{columns}"
+        duplicate_columns: "列が重複しています: %{columns}"
+        required_columns: "必須の列がありません: %{columns}"
+        too_many_rows: 行は %{max} 行までです（%{count} 行あります）。
+        seq_format: seq は 1 以上の整数にしてください。
+    verifications:
+      intro: 割付の記録（乱数値・水準）と spec の設計だけから、レビュー済みの R で割付を再計算して比べます。毎晩 2:00（日本時間）に自動で行い、中間・最終解析の前などはここから実行します。
+      run: 今すぐ検証する
+      running: 検証しています…
+      empty: まだ検証の記録はありません。
+      columns:
+        run_at: 日時
+        kind: 種類
+        run_by: 実行者
+        allocations: 割付数
+        result: 結果
+        first_mismatch_seq: 最初に違った割付順
+        report: 報告
+      open_report: 報告を見る
+      back: リプレイ検証へ戻る
+      report_title: リプレイ検証の報告（%{at}）
+      no_report: 報告はありません。
+    # 割付のシミュレーション（DS-09 11 章、URS-RND-011。段階 22）
+    simulations:
+      intro: 版の割付の設計と、想定（症例数・施設数・因子の水準の割合）から、割付を何回もくり返し、群間のバランスと予測可能性を R で調べて妥当性レポート（表と図）を作ります。実際の割付・群は使いません。毎回、1 回目の割付をレビュー済みのリプレイ検証の R で再計算し、同じ規則で割り付けたことを確かめます。依頼は監査証跡に残ります。
+      new: シミュレーションの依頼
+      version: 版
+      version_hint: 割付表方式の版は対象外です。既定は入力に使っている版です。
+      method: 方式
+      subjects: 症例数
+      sites: 施設数
+      sites_hint: 症例は施設に同じ確率で入ります。
+      reps: くり返しの回数
+      seed: シード値
+      seed_new: 別の値にする
+      work: 症例数 × くり返しの回数は %{max} までです。
+      factors: 因子の水準の割合（%）
+      factors_hint: 各因子の水準に入る症例の割合です。合計を 100 にします（小数第 1 位まで）。
+      factor_site: 施設数で均等（施設ごと）
+      site_groups: 施設は施設数の中で、水準の割合で分けます（割合は施設の数の比）。
+      sum: 合計 %{sum}%
+      no_factors: 因子のない設計です（割合は入れません）。
+      submit: 依頼する
+      list_method: この版の割付は割付表方式のため、シミュレーションの対象外です。
+      no_versions: この割付のある版がありません。
+      empty: まだシミュレーションはありません。
+      requested: シミュレーション %{id} を依頼しました。終わると報告を開けます。
+      polling: 実行中のシミュレーションがあります。5 秒ごとに読み直します。
+      open_report: 報告を開く
+      columns:
+        id: 番号
+        requested_at: 依頼日時
+        requested_by: 依頼者
+        version: 版
+        conditions: 想定
+        status: 状態
+        rule_check: 規則の突き合わせ
+        report: 報告
+      conditions: "%{subjects} 例・%{sites} 施設・%{reps} 回・シード値 %{seed}"
+      statuses:
+        queued: 実行中
+        done: 完了
+        failed: 失敗
+      rule_checks:
+        match: 一致
+        mismatch: 不一致
+        error: 失敗
+      errors:
+        version: 版を選んでください（この割付のある版）。
+        list_method: 割付表方式の割付はシミュレーションの対象外です。
+        subjects: 症例数は %{min}〜%{max} の整数にしてください。
+        sites: 施設数は %{min}〜%{max} の整数にしてください。
+        reps: くり返しの回数は %{min}〜%{max} の整数にしてください。
+        seed: シード値は %{min}〜%{max} の整数にしてください。
+        work: 症例数 × くり返しの回数は %{max} 以下にしてください。
+        percent: 「%{item}」の割合は 0〜100（小数第 1 位まで）にしてください。
+        percent_sum: 「%{item}」の割合の合計を 100 にしてください。
+        no_levels: 「%{item}」の水準が spec から分かりません（水準のない自由入力の因子はシミュレーションできません）。
+        site_groups: 施設の因子の水準は %{groups} つあるため、施設数を %{groups} 以上にしてください。
+    verify:
+      results:
+        match: 一致
+        mismatch: 不一致
+        error: 失敗
+      kinds:
+        nightly: 毎晩
+        manual: 手動
+      done:
+        match: 割付 %{allocations} 件を再計算し、すべて一致しました。
+        mismatch: 再計算が記録と一致しませんでした（最初に違った割付順 %{seq}）。報告を確かめてください。
+        error: 検証を実行できませんでした。報告を確かめてください。
+    # キーオープン（DS-09 決定 21・8.1。2026-12-14・15 のユーザーの決定）。サイドバーの「キーオープン」の画面とメール
+    key_open:
+      title: キーオープン
+      intro: 試験の終わりに、全症例の割付群をデータの出力に開きます。試験単位のロックの間に申請（電子署名）し、別の人が承認（電子署名）します。承認すると取り消せません。画面は盲検のままで、割付群はデータの出力（症例の CSV の ARMCD・ARM・RANDNO・STRAT 列）にだけ入ります。
+      states:
+        not_locked: 試験単位のロックが要ります
+        ready: 申請できます
+        pending: 承認待ち
+        done: キーオープン済み
+      not_locked: 試験全体をロックしてから申請します（フリーズではなく、ロック）。試験単位のロックは「フリーズとロック」の画面でかけます。
+      go_locks: フリーズとロックの画面へ
+      no_allocations: この試験にはまだ割付がありません。
+      done_note: 承認済みです。今後のデータの出力（データ）の症例の CSV に割付群の列が入ります。取り消せません。
+      lock_released: 申請の後に試験単位のロックが解除されたため、この申請は承認できません。申請した人が取り下げて、ロックの後に申請し直してください。
+      allocations: "割付 %{n} 例"
+      reason: 申請の理由
+      reason_placeholder: 例）データベースを固定し、最終解析を始めるため
+      comment: コメント
+      request: 署名して申請する
+      approve: 署名して承認する
+      reject: 却下する
+      withdraw: 申請を取り下げる
+      withdraw_confirm: この申請を取り下げます。よろしいですか？
+      own_request: 自分の申請（別の人が承認します）
+      waiting: 承認する人の決定を待っています
+      sign_title_request: キーオープンの申請（電子署名）
+      sign_title_approve: キーオープンの承認（電子署名）
+      sign_target: "試験 %{study} の全症例（割付 %{n} 例）"
+      warning: 承認すると取り消せません。承認の後のデータの出力に、全症例の割付群が入ります。
+      reject_title: キーオープンの申請を却下する
+      requested_by: 申請
+      decided_by: 決定
+      signatures: 電子署名
+      history: 前の申請
+      statuses:
+        pending: 承認待ち
+        approved: 承認
+        rejected: 却下
+        withdrawn: 取り下げ
+      requested: キーオープンを申請しました。承認できる人にメールで知らせました。
+      approved: キーオープンを承認しました。今後のデータの出力に割付群が入ります。
+      rejected: キーオープンの申請を却下しました。
+      withdrawn: キーオープンの申請を取り下げました。
+      after_lock_release: キーオープンの後の解除です。解除しても、キーオープンは取り消されません（解除の記録に「キーオープンの後」と残ります）。
+      errors:
+        reason: 申請の理由（2〜1000 文字）を入力してください。
+        comment: コメント（2〜1000 文字）を入力してください。
+        own_request: 自分の申請は承認・却下できません。
+        not_own: 申請を取り下げられるのは申請した本人だけです。
+        KEY_OPEN_NOT_LOCKED: 試験単位のロックが効いていないか、申請の後に解除されています。ロックの後に申請し直してください。
+        KEY_OPEN_NO_ALLOCATIONS: この試験にはまだ割付がありません。
+        KEY_OPEN_DONE: キーオープン済みです。
+        KEY_OPEN_PENDING: 承認待ちの申請があります。
+        KEY_OPEN_STATE: この申請は承認待ちではありません。画面を読み直してください。
+      mail:
+        requested:
+          subject: "[EDC] キーオープンの申請があります（%{study}）"
+          body: |-
+            試験 %{study} で、キーオープン（全症例の割付群をデータの出力に開くこと）の申請がありました。
+            申請した人: %{by}
+            申請の日時: %{at}
+
+            キーオープンの画面で内容を確かめ、承認（電子署名）又は却下してください。承認すると取り消せません。
+            %{url}
+        decided:
+          subject: "[EDC] キーオープンの申請が%{decision}されました（%{study}）"
+          body: |-
+            試験 %{study} のキーオープンの申請が%{decision}されました。
+            決定した人: %{by}
+            決定の日時: %{at}
+
+            キーオープンの画面で確かめてください。
+            %{url}

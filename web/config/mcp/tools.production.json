@@ -1,0 +1,4365 @@
+{
+  "version": "0.1",
+  "env": "production",
+  "tools": [
+    {
+      "name": "whoami",
+      "title": "接続確認",
+      "description": "接続先の環境（uat / production）、利用者、トークンのスコープを返す。作業の最初に呼んで、どの環境に接続しているかを確認する。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "env",
+          "user",
+          "scopes"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "env": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "uat",
+              "production"
+            ],
+            "description": "接続先の環境（dev は開発用。ツールの公開は uat と同じ）"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "login": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "server_version": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "study_list",
+      "title": "試験一覧",
+      "description": "利用者が権限を持つ試験の一覧。試験 OID、名称、規制区分、盲検性、状態、利用者のロールを返す。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "active",
+              "closed",
+              "archived",
+              "disposed"
+            ],
+            "description": "準備中・実施中・終了・アーカイブ済み・廃棄済み（DS-13）"
+          },
+          "regulatory_category": {
+            "type": "string",
+            "enum": [
+              "gcp",
+              "non_gcp"
+            ]
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "study",
+                "name",
+                "status"
+              ],
+              "properties": {
+                "study": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+                  "description": "試験 OID"
+                },
+                "name": {
+                  "type": "object",
+                  "required": [
+                    "ja"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ja": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "regulatory_category": {
+                  "type": "string",
+                  "enum": [
+                    "gcp",
+                    "non_gcp"
+                  ]
+                },
+                "blinding": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "single_blind",
+                    "double_blind"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "setup",
+                    "active",
+                    "closed",
+                    "archived",
+                    "disposed"
+                  ]
+                },
+                "my_roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]{1,29}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "study_get",
+      "title": "試験の基本情報",
+      "description": "試験の基本情報、定義の版（下書き・UAT・公開）、利用者のこの試験での権限、AI 設定（相対日の起点）を返す。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "study",
+          "versions",
+          "my_permissions"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "name": {
+            "type": "object",
+            "required": [
+              "ja"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "ja": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              }
+            }
+          },
+          "protocol": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          },
+          "regulatory_category": {
+            "type": "string",
+            "enum": [
+              "gcp",
+              "non_gcp"
+            ]
+          },
+          "blinding": {
+            "type": "string",
+            "enum": [
+              "open",
+              "single_blind",
+              "double_blind"
+            ]
+          },
+          "versions": {
+            "type": "object",
+            "properties": {
+              "draft_revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "uat_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "ai": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "reference_date": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{1,7}\\.[A-Z][A-Z0-9_]{0,31}$",
+                "description": "SYS.RANDDT / SYS.ENRLDT / FORM.ITEM"
+              },
+              "reference_fallback": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]{1,7}\\.[A-Z][A-Z0-9_]{0,31}$",
+                    "description": "FORM.ITEM"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "my_permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "spec_get",
+      "title": "試験定義の取得",
+      "description": "試験定義（spec YAML）を取得する。version に draft（下書き最新）/ uat / published か版番号を指定。sections で一部だけ取得できる。割付は設計情報のみで、割付表・シードは含まれない。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "version"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(draft|uat|published|r[0-9]+|v[0-9]+\\.[0-9]+)$",
+            "description": "draft / uat / published / r12（下書きの改訂番号）/ v1.0（公開版）"
+          },
+          "sections": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "study",
+                "codelists",
+                "events",
+                "forms",
+                "edit_checks",
+                "randomization"
+              ]
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "version",
+          "sha256",
+          "spec_yaml"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "version": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "spec_yaml": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "protocol_get",
+      "title": "プロトコル原本の取得",
+      "description": "試験に登録済みのプロトコル原本（使用可＝検査済み・取り下げなし）の版・種類・SHA-256 と、原本ごとのダウンロード URL を返す\n（DS-03 9 章）。version を省略すると、いちばん新しく登録した本文の版。URL は 5 分・1 回かぎりで、ログインなしで取り出せる\n（5 分は取り出し始めるまでの期限。取り出しはアクセスログに残る。落とし直すときはこのツールをもう一度呼ぶ）。\nUAT では CRF のドラフトを取り出した原本から作り、spec の study.protocol に version と本文の sha256 を書く（EDC が登録した\n原本と照らす）。本番では公開パッケージで受け取った本文を返す（クエリの下書きでプロトコルを確かめるときなど）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z][0-9A-Za-z._-]{0,19}$",
+            "description": "プロトコルの版（例: 2.0）。省略時はいちばん新しく登録した本文の版"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "study",
+          "version",
+          "documents",
+          "versions"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "version": {
+            "type": "string"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "version",
+                "kind",
+                "file_name",
+                "content_type",
+                "bytes",
+                "sha256",
+                "download_url",
+                "expires_at"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "protocol",
+                    "appendix"
+                  ],
+                  "description": "本文 / 別紙"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "content_type": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "uploaded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "download_url": {
+                  "type": "string",
+                  "description": "5 分・1 回かぎり。ログインなしの GET で原本を返す"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "versions": {
+            "type": "array",
+            "description": "登録済みの使用可の版（新しく登録した順。URL は付けない）",
+            "items": {
+              "type": "object",
+              "required": [
+                "version",
+                "kinds",
+                "uploaded_at"
+              ],
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "protocol",
+                      "appendix"
+                    ]
+                  }
+                },
+                "uploaded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "release_status",
+      "title": "リリース状況",
+      "description": "下書き・UAT・公開の各版、レビュー記録（AI 生成要素の人によるレビュー）、UAT 試行の結果、公開申請と承認（電子署名）の状況を返す。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "draft",
+          "uat",
+          "published",
+          "requests"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "draft": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "integer"
+              },
+              "ai_elements_unreviewed": {
+                "type": "integer"
+              },
+              "reviews": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reviewer": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "result": {
+                      "type": "string",
+                      "enum": [
+                        "approved",
+                        "changes_requested"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "uat": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "from_revision": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "last_check_run": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "mismatches": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "published": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "signed_by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "publish"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "rejected",
+                    "withdrawn"
+                  ]
+                },
+                "requested_by": {
+                  "type": "string"
+                },
+                "approver": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "site_list",
+      "title": "施設一覧",
+      "description": "試験の施設一覧（施設番号、名称、状態、症例数）。状態は pending=準備中、enrolling=登録中、enrollment_closed=登録終了、closed=終了、cancelled=中止（準備中に戻せる）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "enrolling",
+              "enrollment_closed",
+              "closed",
+              "cancelled"
+            ],
+            "description": "準備中・登録中・登録終了・終了・中止（DS-04 4 章。中止は準備中に戻せる）"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "site",
+                "name",
+                "status"
+              ],
+              "properties": {
+                "site": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+                  "description": "試験の施設番号（DS-04 3.2）"
+                },
+                "name": {
+                  "type": "object",
+                  "required": [
+                    "ja"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ja": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "enrolling",
+                    "enrollment_closed",
+                    "closed",
+                    "cancelled"
+                  ],
+                  "description": "準備中・登録中・登録終了・終了・中止（DS-04 4 章。中止は準備中に戻せる）"
+                },
+                "subjects": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "site_plan",
+      "title": "施設の一括登録・更新の計画",
+      "description": "試験の施設の追加・更新・状態の変更を行の一覧で受け取り、件数と変更内容の要約を返す（DS-04 6 章）。\n施設は試験ごとに持つ（試験横断の施設マスタはない）。施設番号（site）が試験にあれば更新（施設名・医療機関コードも変えられる）、\nなければ追加（name.ja が必須）。site を省いた行は追加で、3 桁の連番（001 から）を付ける（付けた番号は changes に出る）。\n医療機関コードを省いた新しい施設には S で始まる番号（S＋6 桁）を付ける。S で始まる数字の医療機関コードは書けない。\n省いた項目は変えない。一覧にない施設は変えない。状態の変更は遷移と条件（登録中は審査委員会の承認・実施医療機関の長の許可の確認と\n責任医師、GCP は契約の確認も）を確認する。確認の印は書類（TMF・ISF）で確かめたことの記録で、日付は持たない。\n準備中の施設を使わないときは cancelled（中止。症例 0 例）にし、中止した施設は pending に戻せる（中止の間はほかの項目を変えられない）。\nchange_reason は AI の操作の記録と本番の申請のため常に必須（画面では登録再開・終了・中止・中止から戻すときだけ求める）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "rows",
+          "change_reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "change_reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "site": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+                  "description": "施設番号。省くと新しい施設で、3 桁の連番を付ける"
+                },
+                "institution_code": {
+                  "type": "string",
+                  "pattern": "^[0-9A-Za-z][0-9A-Za-z-]{0,19}$",
+                  "description": "医療機関コード等（試験の中で一意）"
+                },
+                "name": {
+                  "type": "object",
+                  "required": [
+                    "ja"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ja": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "施設名。新しい施設では必須"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "enrolling",
+                    "enrollment_closed",
+                    "closed",
+                    "cancelled"
+                  ],
+                  "description": "準備中・登録中・登録終了・終了・中止（DS-04 4 章。中止は準備中に戻せる）"
+                },
+                "irb_approved": {
+                  "type": "boolean",
+                  "description": "審査委員会（GCP は IRB、非 GCP は倫理審査委員会）の承認を書類で確かめたか。登録中にするときは true"
+                },
+                "head_approved": {
+                  "type": "boolean",
+                  "description": "実施医療機関の長（非 GCP は研究機関の長）の許可を書類で確かめたか。登録中にするときは true"
+                },
+                "contract_signed": {
+                  "type": "boolean",
+                  "description": "契約を書類で確かめたか。GCP で登録中にするときは true"
+                },
+                "timezone": {
+                  "type": "string",
+                  "default": "Asia/Tokyo",
+                  "description": "IANA の時刻帯"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "plan",
+          "summary",
+          "changes"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "plan": {
+            "type": "object",
+            "required": [
+              "plan_id",
+              "plan_digest",
+              "expires_in_minutes",
+              "applicable",
+              "validation"
+            ],
+            "properties": {
+              "plan_id": {
+                "type": "string",
+                "pattern": "^pln_[0-9A-Z]{26}$"
+              },
+              "plan_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "description": "plan の内容のハッシュ。apply で同じ値を渡す"
+              },
+              "expires_in_minutes": {
+                "type": "integer"
+              },
+              "applicable": {
+                "type": "boolean",
+                "description": "false なら apply できない（エラーあり・前提条件未達）"
+              },
+              "validation": {
+                "type": "object",
+                "required": [
+                  "errors",
+                  "warnings"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "errors": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "severity",
+                        "path",
+                        "message"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning",
+                            "info"
+                          ]
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "warnings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "severity",
+                        "path",
+                        "message"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning",
+                            "info"
+                          ]
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "tests": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "total": {
+                        "type": "integer"
+                      },
+                      "passed": {
+                        "type": "integer"
+                      },
+                      "failed": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "check": {
+                              "type": "string",
+                              "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$"
+                            },
+                            "case": {
+                              "type": "integer"
+                            },
+                            "expected": {
+                              "type": "string"
+                            },
+                            "actual": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "request",
+                  "draft"
+                ],
+                "description": "この環境で apply したときの効果"
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "add": {
+                "type": "integer",
+                "description": "試験への施設の追加"
+              },
+              "change": {
+                "type": "integer",
+                "description": "属性の変更"
+              },
+              "status": {
+                "type": "integer",
+                "description": "状態の変更"
+              },
+              "unchanged": {
+                "type": "integer"
+              }
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "op",
+                "path",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "add",
+                    "change",
+                    "remove"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "description": "例: forms/AE/items/AETERM"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "breaking": {
+                  "type": "boolean",
+                  "description": "既存データに影響する変更（型変更・項目削除・コード削除など）"
+                },
+                "affected_values": {
+                  "type": "integer",
+                  "description": "影響を受ける既存データ件数（UAT）"
+                },
+                "migration": {
+                  "type": "string",
+                  "enum": [
+                    "relabel",
+                    "constraint",
+                    "recheck",
+                    "add",
+                    "retire",
+                    "not_allowed"
+                  ],
+                  "description": "公開版を更新するときの扱い（DS-03 6.2）。公開版がない試験では付かない。not_allowed があれば plan はエラー（新しい OID の要素を作り、古い要素を retired にする）"
+                }
+              }
+            },
+            "maxItems": 500
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "site_apply",
+      "title": "施設の一括登録・更新を適用",
+      "description": "site_plan の結果を適用する。UAT は即時反映。本番は承認待ちの申請を作り、画面で承認されたときに反映する。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "plan_id",
+          "plan_digest"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "plan_id": {
+            "type": "string",
+            "pattern": "^pln_[0-9A-Z]{26}$"
+          },
+          "plan_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "plan の内容のハッシュ。apply で同じ値を渡す"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "effect",
+          "ref",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "request",
+              "draft"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "description": "作成・更新したものの ID（版番号、申請番号、下書き番号など）"
+          },
+          "approval_url": {
+            "type": "string",
+            "description": "effect が request / draft のとき、承認する画面の URL。spec_apply では、作った改訂の AI 支援要素をレビューする画面（版の詳細の「AI の変更とレビュー」）"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "role_list",
+      "title": "ロールと権限",
+      "description": "試験のロールと、各ロールの権限・盲検区分を返す。ユーザーの権限付与の前に確認する。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "roles"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "permissions",
+                "blinded"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{1,29}$"
+                },
+                "name": {
+                  "type": "object",
+                  "required": [
+                    "ja"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ja": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "permissions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "blinded": {
+                  "type": "boolean"
+                },
+                "site_scoped": {
+                  "type": "boolean",
+                  "description": "施設を指定して付与するロールか"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "user_list",
+      "title": "ユーザーと権限の一覧",
+      "description": "試験に権限を持つユーザーの一覧（施設、ロール、有効・無効）。権限の棚卸しにも使う。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+            "description": "試験の施設番号（DS-04 3.2）"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,29}$"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "login",
+                "role",
+                "active"
+              ],
+              "properties": {
+                "login": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "site": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "role": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{1,29}$"
+                },
+                "active": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "user_plan",
+      "title": "ユーザーの一括招待・権限付与の計画",
+      "description": "ユーザーの招待、ロールの付与・取り消しを行の一覧で受け取り、件数と内容を返す。登録済みのユーザーは付与・取り消し、登録のない人（name が必須）は本人確認待ち（invite）になる。施設を限った利用者の管理（責任医師など）では使えない（画面で招待する）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "rows",
+          "change_reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "change_reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "required": [
+                "action",
+                "email",
+                "role"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "grant",
+                    "revoke"
+                  ]
+                },
+                "email": {
+                  "type": "string",
+                  "format": "email"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "role": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{1,29}$"
+                },
+                "site": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+                  "description": "施設単位のロールでは必須"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "plan",
+          "summary",
+          "changes"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "plan": {
+            "type": "object",
+            "required": [
+              "plan_id",
+              "plan_digest",
+              "expires_in_minutes",
+              "applicable",
+              "validation"
+            ],
+            "properties": {
+              "plan_id": {
+                "type": "string",
+                "pattern": "^pln_[0-9A-Z]{26}$"
+              },
+              "plan_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "description": "plan の内容のハッシュ。apply で同じ値を渡す"
+              },
+              "expires_in_minutes": {
+                "type": "integer"
+              },
+              "applicable": {
+                "type": "boolean",
+                "description": "false なら apply できない（エラーあり・前提条件未達）"
+              },
+              "validation": {
+                "type": "object",
+                "required": [
+                  "errors",
+                  "warnings"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "errors": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "severity",
+                        "path",
+                        "message"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning",
+                            "info"
+                          ]
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "warnings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "severity",
+                        "path",
+                        "message"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning",
+                            "info"
+                          ]
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "tests": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "total": {
+                        "type": "integer"
+                      },
+                      "passed": {
+                        "type": "integer"
+                      },
+                      "failed": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "check": {
+                              "type": "string",
+                              "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$"
+                            },
+                            "case": {
+                              "type": "integer"
+                            },
+                            "expected": {
+                              "type": "string"
+                            },
+                            "actual": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "request",
+                  "draft"
+                ],
+                "description": "この環境で apply したときの効果"
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "invite": {
+                "type": "integer"
+              },
+              "grant": {
+                "type": "integer"
+              },
+              "revoke": {
+                "type": "integer"
+              },
+              "unchanged": {
+                "type": "integer"
+              }
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "op",
+                "path",
+                "summary"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "add",
+                    "change",
+                    "remove"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "description": "例: forms/AE/items/AETERM"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "breaking": {
+                  "type": "boolean",
+                  "description": "既存データに影響する変更（型変更・項目削除・コード削除など）"
+                },
+                "affected_values": {
+                  "type": "integer",
+                  "description": "影響を受ける既存データ件数（UAT）"
+                },
+                "migration": {
+                  "type": "string",
+                  "enum": [
+                    "relabel",
+                    "constraint",
+                    "recheck",
+                    "add",
+                    "retire",
+                    "not_allowed"
+                  ],
+                  "description": "公開版を更新するときの扱い（DS-03 6.2）。公開版がない試験では付かない。not_allowed があれば plan はエラー（新しい OID の要素を作り、古い要素を retired にする）"
+                }
+              }
+            },
+            "maxItems": 500
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "user_apply",
+      "title": "ユーザーの一括招待・権限付与を適用",
+      "description": "user_plan の結果を適用する。UAT は即時反映。本番は承認待ちの申請を作り、利用者を管理できる人（申請した本人も可）が画面で確かめたときに反映する（URS-USR-004）。どちらも新しい人はアカウントを作らず本人確認待ちに入り、人が試験の利用者の画面で本人確認を記録したときに招待のメールが送られる（AI は本人確認を記録できない）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "plan_id",
+          "plan_digest"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "plan_id": {
+            "type": "string",
+            "pattern": "^pln_[0-9A-Z]{26}$"
+          },
+          "plan_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "plan の内容のハッシュ。apply で同じ値を渡す"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "effect",
+          "ref",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "request",
+              "draft"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "description": "作成・更新したものの ID（版番号、申請番号、下書き番号など）"
+          },
+          "approval_url": {
+            "type": "string",
+            "description": "effect が request / draft のとき、承認する画面の URL。spec_apply では、作った改訂の AI 支援要素をレビューする画面（版の詳細の「AI の変更とレビュー」）"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "subject_list",
+      "title": "症例一覧",
+      "description": "症例の一覧（仮名化 ID、施設、状態、相対日の起点の種類、入力済み・未入力フォーム数、未解決クエリ数、症例のフリーズ・ロックと署名、署名・SDV が残るフォーム数）。施設か状態の指定が必須。割付群は返さない。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "site"
+            ]
+          },
+          {
+            "required": [
+              "status"
+            ]
+          }
+        ],
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+            "description": "試験の施設番号（DS-04 3.2）"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "screening",
+              "enrolled",
+              "randomized",
+              "treatment_ended",
+              "discontinued",
+              "completed",
+              "screen_failed"
+            ]
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "subject",
+                "site",
+                "status",
+                "day_basis"
+              ],
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+                  "description": "症例番号（仮名化 ID）"
+                },
+                "site": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+                  "description": "試験の施設番号（DS-04 3.2）"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "day_basis": {
+                  "type": "string",
+                  "enum": [
+                    "reference",
+                    "fallback",
+                    "none"
+                  ],
+                  "description": "相対日の起点に何を使ったか（reference = study.ai.reference_date、fallback = reference_fallback、none = どちらもなく日付は返さない）"
+                },
+                "last_event": {
+                  "type": "object",
+                  "properties": {
+                    "event": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                    },
+                    "repeat": {
+                      "type": "integer"
+                    },
+                    "dy": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "forms_entered": {
+                  "type": "integer"
+                },
+                "forms_missing": {
+                  "type": "integer"
+                },
+                "open_queries": {
+                  "type": "integer"
+                },
+                "data_excluded": {
+                  "type": "boolean",
+                  "description": "同意撤回で撤回前のデータを使わない症例（DS-05 7 章）。true ならデータ読み取りツールはこの症例の値を返さない"
+                },
+                "lock": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "frozen",
+                    "locked"
+                  ],
+                  "description": "症例の単位（又は試験の単位）で効いているフリーズ・ロック（DS-10 6.1）"
+                },
+                "signed": {
+                  "type": "boolean",
+                  "description": "症例の単位の有効な署名がある（署名の単位が症例の試験。DS-10 4 章）"
+                },
+                "forms_unsigned": {
+                  "type": "integer",
+                  "description": "署名が要るのに有効な署名がないフォームの数（DS-10 4.2）"
+                },
+                "forms_sdv_pending": {
+                  "type": "integer",
+                  "description": "SDV の対象の項目が残っているフォームの数（DS-10 5.3）"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "form_data_get",
+      "title": "症例のフォームデータ",
+      "description": "1 症例のフォームデータを、AI 用に変換して返す（URS-MCP-007）。\n日付は相対日（dy。Day 1 が起点で Day 0 はない）、部分日付は範囲（dy_min〜dy_max）、identifiable 項目は masked、自由記載は ai_exposure に従い redacted か、日付・番号を伏せた本文。\nフォームごとに入力状態（status）、フリーズ・ロック（lock）、有効な署名の有無（signed）、SDV の状態（sdv）と未解決クエリを付ける。値ごとの状態は持たない。\nlock が locked のフォームにはクエリを出せない（下書きは form_locked で除外される）。frozen では値は変わらないがクエリは出せる。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "subject"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+            "description": "症例番号（仮名化 ID）"
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+            },
+            "maxItems": 20
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+            },
+            "maxItems": 50
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "subject",
+          "day_basis",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+            "description": "症例番号（仮名化 ID）"
+          },
+          "day_basis": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "fallback",
+              "none"
+            ],
+            "description": "相対日の起点に何を使ったか（reference = study.ai.reference_date、fallback = reference_fallback、none = どちらもなく日付は返さない）"
+          },
+          "data_excluded": {
+            "type": "boolean",
+            "description": "同意撤回で撤回前のデータを使わない症例（DS-05 7 章）。true なら items は空"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "description": "フォームの記録（event・repeat・form ごとに 1 件）",
+            "items": {
+              "type": "object",
+              "required": [
+                "event",
+                "form",
+                "status",
+                "lock",
+                "signed",
+                "sdv",
+                "values"
+              ],
+              "properties": {
+                "event": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                },
+                "repeat": {
+                  "type": "integer"
+                },
+                "form": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "not_started",
+                    "in_progress",
+                    "complete"
+                  ],
+                  "description": "入力状態（DS-05 6.1）"
+                },
+                "lock": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "frozen",
+                    "locked"
+                  ],
+                  "description": "このフォームに効いているフリーズ・ロック（フォーム・症例・試験の単位のうち強いもの。DS-10 6.1）"
+                },
+                "signed": {
+                  "type": "boolean",
+                  "description": "このフォームを含む有効な署名（フォーム又は症例の単位。値の変更で無効になったものを除く）がある（DS-10 4 章）"
+                },
+                "sdv": {
+                  "type": "string",
+                  "enum": [
+                    "not_required",
+                    "pending",
+                    "done"
+                  ],
+                  "description": "SDV の状態（DS-10 5.3。対象の項目がなければ not_required、すべて SDV 済みなら done）"
+                },
+                "values": {
+                  "type": "object",
+                  "description": "繰り返しでない項目 {ITEM: AiValue}",
+                  "additionalProperties": {
+                    "description": "仮名化・相対日変換後の値",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "description": "数値以外でそのまま返す値（pass の自由記載・時刻 HH:MM）"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "code",
+                          "decode"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "code": {
+                            "type": [
+                              "string",
+                              "number"
+                            ]
+                          },
+                          "decode": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "code",
+                            "decode"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "code": {
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            },
+                            "decode": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "description": "multi_choice"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "dy"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "dy": {
+                            "type": "integer",
+                            "not": {
+                              "const": 0
+                            }
+                          },
+                          "time": {
+                            "type": "string",
+                            "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+                          }
+                        },
+                        "description": "相対日（Day 1 が起点、Day 0 はない）。datetime は time 付き"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "dy_min",
+                          "dy_max",
+                          "precision"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "dy_min": {
+                            "type": "integer"
+                          },
+                          "dy_max": {
+                            "type": "integer"
+                          },
+                          "precision": {
+                            "type": "string",
+                            "enum": [
+                              "month",
+                              "year"
+                            ]
+                          }
+                        },
+                        "description": "部分日付。ありうる相対日の範囲"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "unknown"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "unknown": {
+                            "const": true
+                          }
+                        },
+                        "description": "日付が全部不明（UN/UNK/UNKN）"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "not_done"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "not_done": {
+                            "const": true
+                          }
+                        },
+                        "description": "未実施（ND。施設が「実施していない」と記録した項目。DS-05 6.2）"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "masked"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "masked": {
+                            "const": true
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "identifiable",
+                              "ai_exposure",
+                              "no_anchor",
+                              "blinded"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "redacted",
+                          "present"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "redacted": {
+                            "const": true
+                          },
+                          "present": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "rows": {
+                  "type": "object",
+                  "description": "繰り返しグループ {GROUP: [{row: 行番号, status: 行の入力状態, values: {ITEM: AiValue}}, ...]}（削除した行は返さない。行番号は詰めない。status は行ごとに入力完了にする log の Visit のフォームだけ）",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "row",
+                        "values"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "row": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "in_progress",
+                            "complete"
+                          ],
+                          "description": "行の入力状態（log の Visit のフォームだけ。フォームの status はすべての行が complete のとき complete。DS-05 決定 12）"
+                        },
+                        "values": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "description": "仮名化・相対日変換後の値",
+                            "oneOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string",
+                                "description": "数値以外でそのまま返す値（pass の自由記載・時刻 HH:MM）"
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "code",
+                                  "decode"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "code": {
+                                    "type": [
+                                      "string",
+                                      "number"
+                                    ]
+                                  },
+                                  "decode": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "code",
+                                    "decode"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "code": {
+                                      "type": [
+                                        "string",
+                                        "number"
+                                      ]
+                                    },
+                                    "decode": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "description": "multi_choice"
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "dy"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "dy": {
+                                    "type": "integer",
+                                    "not": {
+                                      "const": 0
+                                    }
+                                  },
+                                  "time": {
+                                    "type": "string",
+                                    "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+                                  }
+                                },
+                                "description": "相対日（Day 1 が起点、Day 0 はない）。datetime は time 付き"
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "dy_min",
+                                  "dy_max",
+                                  "precision"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "dy_min": {
+                                    "type": "integer"
+                                  },
+                                  "dy_max": {
+                                    "type": "integer"
+                                  },
+                                  "precision": {
+                                    "type": "string",
+                                    "enum": [
+                                      "month",
+                                      "year"
+                                    ]
+                                  }
+                                },
+                                "description": "部分日付。ありうる相対日の範囲"
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "unknown"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "unknown": {
+                                    "const": true
+                                  }
+                                },
+                                "description": "日付が全部不明（UN/UNK/UNKN）"
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "not_done"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "not_done": {
+                                    "const": true
+                                  }
+                                },
+                                "description": "未実施（ND。施設が「実施していない」と記録した項目。DS-05 6.2）"
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "masked"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "masked": {
+                                    "const": true
+                                  },
+                                  "reason": {
+                                    "type": "string",
+                                    "enum": [
+                                      "identifiable",
+                                      "ai_exposure",
+                                      "no_anchor",
+                                      "blinded"
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "object",
+                                "required": [
+                                  "redacted",
+                                  "present"
+                                ],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "redacted": {
+                                    "const": true
+                                  },
+                                  "present": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "open_queries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "item": {
+                        "type": "string",
+                        "pattern": "^[A-Z][A-Z0-9_]{0,31}$"
+                      },
+                      "row": {
+                        "type": "integer"
+                      },
+                      "query_id": {
+                        "type": "string",
+                        "pattern": "^qry_[0-9A-Z]{26}$",
+                        "description": "クエリの番号（DS-07）"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "data_listing",
+      "title": "項目の横断リスト",
+      "description": "1 フォームの項目を症例横断で一覧にする（値は form_data_get と同じ規則で変換）。繰り返しグループの項目は行ごとに 1 件（row に行番号）。\nwhere に EC-DSL の条件を書くと、サーバの評価エンジンで行を絞り込める（例: \"AE.AETOXGR >= 3\"）。site / subjects / events のいずれかの指定が必須。\nwhere で参照できるのは、このフォームの、値をそのまま返す数値・選択肢・時刻の項目だけ（日付・自由記載・伏せる項目・ほかのフォーム・SYS.* は使えない。伏せた値や実日付を条件で探れないようにするため）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "form"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "site"
+            ]
+          },
+          {
+            "required": [
+              "subjects"
+            ]
+          },
+          {
+            "required": [
+              "events"
+            ]
+          }
+        ],
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "form": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,31}$"
+            },
+            "maxItems": 30
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+            "description": "試験の施設番号（DS-04 3.2）"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "症例番号（仮名化 ID）"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "where": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "EC-DSL の条件式（このフォームの数値・選択肢・時刻の項目だけ）"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "subject",
+                "event",
+                "values"
+              ],
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+                  "description": "症例番号（仮名化 ID）"
+                },
+                "day_basis": {
+                  "type": "string",
+                  "enum": [
+                    "reference",
+                    "fallback",
+                    "none"
+                  ],
+                  "description": "相対日の起点に何を使ったか（reference = study.ai.reference_date、fallback = reference_fallback、none = どちらもなく日付は返さない）"
+                },
+                "event": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                },
+                "repeat": {
+                  "type": "integer"
+                },
+                "row": {
+                  "type": "integer",
+                  "description": "繰り返しグループの行番号（項目に繰り返しグループのものがあるとき）"
+                },
+                "values": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "description": "仮名化・相対日変換後の値",
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "description": "数値以外でそのまま返す値（pass の自由記載・時刻 HH:MM）"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "code",
+                          "decode"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "code": {
+                            "type": [
+                              "string",
+                              "number"
+                            ]
+                          },
+                          "decode": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "code",
+                            "decode"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "code": {
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            },
+                            "decode": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "description": "multi_choice"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "dy"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "dy": {
+                            "type": "integer",
+                            "not": {
+                              "const": 0
+                            }
+                          },
+                          "time": {
+                            "type": "string",
+                            "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+                          }
+                        },
+                        "description": "相対日（Day 1 が起点、Day 0 はない）。datetime は time 付き"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "dy_min",
+                          "dy_max",
+                          "precision"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "dy_min": {
+                            "type": "integer"
+                          },
+                          "dy_max": {
+                            "type": "integer"
+                          },
+                          "precision": {
+                            "type": "string",
+                            "enum": [
+                              "month",
+                              "year"
+                            ]
+                          }
+                        },
+                        "description": "部分日付。ありうる相対日の範囲"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "unknown"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "unknown": {
+                            "const": true
+                          }
+                        },
+                        "description": "日付が全部不明（UN/UNK/UNKN）"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "not_done"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "not_done": {
+                            "const": true
+                          }
+                        },
+                        "description": "未実施（ND。施設が「実施していない」と記録した項目。DS-05 6.2）"
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "masked"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "masked": {
+                            "const": true
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "identifiable",
+                              "ai_exposure",
+                              "no_anchor",
+                              "blinded"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "redacted",
+                          "present"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "redacted": {
+                            "const": true
+                          },
+                          "present": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "deviation_list",
+      "title": "逸脱一覧",
+      "description": "逸脱一覧（Visit ウィンドウ外など、deviation: true のチェックでデータを変えずにクエリを閉じたもの）。日付は相対日で返す。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "site"
+            ]
+          },
+          {
+            "required": [
+              "subjects"
+            ]
+          },
+          {
+            "required": [
+              "checks"
+            ]
+          }
+        ],
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+            "description": "試験の施設番号（DS-04 3.2）"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "症例番号（仮名化 ID）"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "subject",
+                "check",
+                "event"
+              ],
+              "properties": {
+                "subject": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+                  "description": "症例番号（仮名化 ID）"
+                },
+                "site": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+                  "description": "試験の施設番号（DS-04 3.2）"
+                },
+                "check": {
+                  "type": "string",
+                  "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$"
+                },
+                "event": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                },
+                "repeat": {
+                  "type": "integer"
+                },
+                "value": {
+                  "description": "仮名化・相対日変換後の値",
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "description": "数値以外でそのまま返す値（pass の自由記載・時刻 HH:MM）"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "decode"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "code": {
+                          "type": [
+                            "string",
+                            "number"
+                          ]
+                        },
+                        "decode": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "code",
+                          "decode"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "code": {
+                            "type": [
+                              "string",
+                              "number"
+                            ]
+                          },
+                          "decode": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "description": "multi_choice"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "dy"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "dy": {
+                          "type": "integer",
+                          "not": {
+                            "const": 0
+                          }
+                        },
+                        "time": {
+                          "type": "string",
+                          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+                        }
+                      },
+                      "description": "相対日（Day 1 が起点、Day 0 はない）。datetime は time 付き"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "dy_min",
+                        "dy_max",
+                        "precision"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "dy_min": {
+                          "type": "integer"
+                        },
+                        "dy_max": {
+                          "type": "integer"
+                        },
+                        "precision": {
+                          "type": "string",
+                          "enum": [
+                            "month",
+                            "year"
+                          ]
+                        }
+                      },
+                      "description": "部分日付。ありうる相対日の範囲"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "unknown"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "unknown": {
+                          "const": true
+                        }
+                      },
+                      "description": "日付が全部不明（UN/UNK/UNKN）"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "not_done"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "not_done": {
+                          "const": true
+                        }
+                      },
+                      "description": "未実施（ND。施設が「実施していない」と記録した項目。DS-05 6.2）"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "masked"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "masked": {
+                          "const": true
+                        },
+                        "reason": {
+                          "type": "string",
+                          "enum": [
+                            "identifiable",
+                            "ai_exposure",
+                            "no_anchor",
+                            "blinded"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "redacted",
+                        "present"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "redacted": {
+                          "const": true
+                        },
+                        "present": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "window": {
+                  "type": "object",
+                  "description": "その回（repeat）の Visit の許容範囲を、AI の起点の相対日で。範囲の起点は Visit ごとの window.anchor の日付（割付日・登録日・日付の項目。DS-05 7.2）。起点の日がまだない・ウィンドウのない Visit では返さない",
+                  "properties": {
+                    "dy_min": {
+                      "type": "integer"
+                    },
+                    "dy_max": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "query_list",
+      "title": "クエリ一覧",
+      "description": "クエリの一覧（対象データ、文面、状態、発行元、経過日数）。施設の回答文は日付・番号を伏せて返す。日時は返さず経過日数で返す。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "site"
+            ]
+          },
+          {
+            "required": [
+              "subjects"
+            ]
+          },
+          {
+            "required": [
+              "status"
+            ]
+          }
+        ],
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+            "description": "試験の施設番号（DS-04 3.2）"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "症例番号（仮名化 ID）"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "open",
+                "answered",
+                "closed",
+                "cancelled"
+              ]
+            },
+            "minItems": 1
+          },
+          "origin": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "system",
+                "dm",
+                "monitor",
+                "ai_draft"
+              ]
+            }
+          },
+          "form": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+          },
+          "min_age_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "query_id",
+                "target",
+                "status",
+                "origin",
+                "text"
+              ],
+              "properties": {
+                "query_id": {
+                  "type": "string",
+                  "pattern": "^qry_[0-9A-Z]{26}$",
+                  "description": "クエリの番号（DS-07）"
+                },
+                "target": {
+                  "type": "object",
+                  "required": [
+                    "subject",
+                    "event",
+                    "form",
+                    "item"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+                      "description": "症例番号（仮名化 ID）"
+                    },
+                    "event": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                    },
+                    "repeat": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "default": 1
+                    },
+                    "form": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+                    },
+                    "item": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,31}$"
+                    },
+                    "row": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "繰り返しグループの行番号（form_data_get の rows・data_listing の row と同じ。削除した行の番号は詰めない）"
+                    }
+                  }
+                },
+                "check": {
+                  "type": "string",
+                  "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "answered",
+                    "closed",
+                    "cancelled"
+                  ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "system",
+                    "dm",
+                    "monitor",
+                    "ai_draft"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "responses": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "by_role": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "age_days": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "age_days": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "query_stats",
+      "title": "クエリの集計",
+      "description": "未解決クエリ等の件数を、施設・フォーム・チェック・状態・経過日数の区分で集計する。症例単位のデータは返さない。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "group_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "group_by": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "enum": [
+                "site",
+                "form",
+                "check",
+                "status",
+                "origin",
+                "age_bucket"
+              ]
+            }
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "open",
+                "answered",
+                "closed",
+                "cancelled"
+              ]
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "rows"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keys": {
+                  "type": "object"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "query_draft_plan",
+      "title": "クエリ下書きの作成計画",
+      "description": "AI が作ったクエリの下書きを受け取り、対象データの存在、根拠データが今も同じ値か、同じ項目に未解決クエリがないかを確認して要約を返す。\n各下書きには判断理由（reason）と根拠データ（evidence）が必須（URS-QRY-004）。\n施設向けの文面（text）では、日付を「発現日」「転帰日」など項目名で示す。実日付も Day n も書かない（書くと除外される）。Day n は DM 向けの reason にだけ書く。\n盲検試験では、群・割付に触れる語（プラセボ、実薬、群名など）を書かない（URS-QRY-007）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "drafts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "drafts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "target",
+                "text",
+                "reason",
+                "evidence"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "target": {
+                  "type": "object",
+                  "required": [
+                    "subject",
+                    "event",
+                    "form",
+                    "item"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+                      "description": "症例番号（仮名化 ID）"
+                    },
+                    "event": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                    },
+                    "repeat": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "default": 1
+                    },
+                    "form": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+                    },
+                    "item": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,31}$"
+                    },
+                    "row": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "繰り返しグループの行番号（form_data_get の rows・data_listing の row と同じ。削除した行の番号は詰めない）"
+                    }
+                  }
+                },
+                "text": {
+                  "type": "object",
+                  "required": [
+                    "ja"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ja": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "施設に送るクエリ文の案。日付は項目名で示し、実日付・Day n は書かない"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 2000,
+                  "description": "DM 向けの判断理由"
+                },
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "point",
+                      "value_seen"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "point": {
+                        "type": "object",
+                        "required": [
+                          "subject",
+                          "event",
+                          "form",
+                          "item"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+                            "description": "症例番号（仮名化 ID）"
+                          },
+                          "event": {
+                            "type": "string",
+                            "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                          },
+                          "repeat": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                          },
+                          "form": {
+                            "type": "string",
+                            "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+                          },
+                          "item": {
+                            "type": "string",
+                            "pattern": "^[A-Z][A-Z0-9_]{0,31}$"
+                          },
+                          "row": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "繰り返しグループの行番号（form_data_get の rows・data_listing の row と同じ。削除した行の番号は詰めない）"
+                          }
+                        }
+                      },
+                      "value_seen": {
+                        "description": "読み取ったときの値（変換後）",
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string",
+                            "description": "数値以外でそのまま返す値（pass の自由記載・時刻 HH:MM）"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "code",
+                              "decode"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "code": {
+                                "type": [
+                                  "string",
+                                  "number"
+                                ]
+                              },
+                              "decode": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "code",
+                                "decode"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "type": [
+                                    "string",
+                                    "number"
+                                  ]
+                                },
+                                "decode": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "description": "multi_choice"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "dy"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "dy": {
+                                "type": "integer",
+                                "not": {
+                                  "const": 0
+                                }
+                              },
+                              "time": {
+                                "type": "string",
+                                "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+                              }
+                            },
+                            "description": "相対日（Day 1 が起点、Day 0 はない）。datetime は time 付き"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "dy_min",
+                              "dy_max",
+                              "precision"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "dy_min": {
+                                "type": "integer"
+                              },
+                              "dy_max": {
+                                "type": "integer"
+                              },
+                              "precision": {
+                                "type": "string",
+                                "enum": [
+                                  "month",
+                                  "year"
+                                ]
+                              }
+                            },
+                            "description": "部分日付。ありうる相対日の範囲"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "unknown"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "unknown": {
+                                "const": true
+                              }
+                            },
+                            "description": "日付が全部不明（UN/UNK/UNKN）"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "not_done"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "not_done": {
+                                "const": true
+                              }
+                            },
+                            "description": "未実施（ND。施設が「実施していない」と記録した項目。DS-05 6.2）"
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "masked"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "masked": {
+                                "const": true
+                              },
+                              "reason": {
+                                "type": "string",
+                                "enum": [
+                                  "identifiable",
+                                  "ai_exposure",
+                                  "no_anchor",
+                                  "blinded"
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "redacted",
+                              "present"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "redacted": {
+                                "const": true
+                              },
+                              "present": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "related_check": {
+                  "type": "string",
+                  "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "normal",
+                    "low"
+                  ],
+                  "default": "normal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "plan",
+          "summary",
+          "excluded"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "plan": {
+            "type": "object",
+            "required": [
+              "plan_id",
+              "plan_digest",
+              "expires_in_minutes",
+              "applicable",
+              "validation"
+            ],
+            "properties": {
+              "plan_id": {
+                "type": "string",
+                "pattern": "^pln_[0-9A-Z]{26}$"
+              },
+              "plan_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "description": "plan の内容のハッシュ。apply で同じ値を渡す"
+              },
+              "expires_in_minutes": {
+                "type": "integer"
+              },
+              "applicable": {
+                "type": "boolean",
+                "description": "false なら apply できない（エラーあり・前提条件未達）"
+              },
+              "validation": {
+                "type": "object",
+                "required": [
+                  "errors",
+                  "warnings"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "errors": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "severity",
+                        "path",
+                        "message"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning",
+                            "info"
+                          ]
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "warnings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "severity",
+                        "path",
+                        "message"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning",
+                            "info"
+                          ]
+                        },
+                        "path": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "tests": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "total": {
+                        "type": "integer"
+                      },
+                      "passed": {
+                        "type": "integer"
+                      },
+                      "failed": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "check": {
+                              "type": "string",
+                              "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$"
+                            },
+                            "case": {
+                              "type": "integer"
+                            },
+                            "expected": {
+                              "type": "string"
+                            },
+                            "actual": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "direct",
+                  "request",
+                  "draft"
+                ],
+                "description": "この環境で apply したときの効果"
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "accepted": {
+                "type": "integer"
+              },
+              "excluded": {
+                "type": "integer"
+              },
+              "by_form": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "excluded": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "index",
+                "reason"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "drafts の何番目か（0 始まり）"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "target_not_found",
+                    "evidence_changed",
+                    "open_query_exists",
+                    "real_date_in_text",
+                    "day_in_text",
+                    "blinded_term",
+                    "form_locked"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "query_draft_apply",
+      "title": "クエリ下書きを登録",
+      "description": "query_draft_plan で受け付けた下書きを、DM の承認待ちキューに登録する。施設へはまだ送られない。発行は DM が画面で承認（必要なら修正）したときに行われる。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study",
+          "plan_id",
+          "plan_digest"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "plan_id": {
+            "type": "string",
+            "pattern": "^pln_[0-9A-Z]{26}$"
+          },
+          "plan_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "plan の内容のハッシュ。apply で同じ値を渡す"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "effect",
+          "ref",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "request",
+              "draft"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "description": "作成・更新したものの ID（版番号、申請番号、下書き番号など）"
+          },
+          "approval_url": {
+            "type": "string",
+            "description": "effect が request / draft のとき、承認する画面の URL。spec_apply では、作った改訂の AI 支援要素をレビューする画面（版の詳細の「AI の変更とレビュー」）"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "query_draft_list",
+      "title": "クエリ下書きの状況",
+      "description": "AI 下書きの承認状況（承認待ち・承認・修正して承認・却下と却下理由）。AI 支援の性能監視（採用率）にも使う（URS-QRY-005）。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "edited_approved",
+                "rejected",
+                "expired"
+              ]
+            }
+          },
+          "mine_only": {
+            "type": "boolean",
+            "default": true
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor",
+          "stats"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "stats": {
+            "type": "object",
+            "description": "状態の絞り込みの前の件数（mine_only は効く）と採用率（DS-07 7.3。URS-QRY-005 の性能監視）",
+            "properties": {
+              "pending": {
+                "type": "integer"
+              },
+              "approved": {
+                "type": "integer"
+              },
+              "edited_approved": {
+                "type": "integer"
+              },
+              "rejected": {
+                "type": "integer"
+              },
+              "expired": {
+                "type": "integer"
+              },
+              "adoption_rate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "（approved + edited_approved）÷（approved + edited_approved + rejected）。決定済みがなければ null"
+              },
+              "oldest_pending_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "承認待ちの最も古い下書きの経過日数。承認待ちがなければ null"
+              }
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "draft_id",
+                "target",
+                "status"
+              ],
+              "properties": {
+                "draft_id": {
+                  "type": "string",
+                  "pattern": "^qdr_[0-9A-Z]{26}$",
+                  "description": "AI 下書きの番号（DS-07）"
+                },
+                "target": {
+                  "type": "object",
+                  "required": [
+                    "subject",
+                    "event",
+                    "form",
+                    "item"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "subject": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+                      "description": "症例番号（仮名化 ID）"
+                    },
+                    "event": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,19}$"
+                    },
+                    "repeat": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "default": 1
+                    },
+                    "form": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{1,7}$"
+                    },
+                    "item": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9_]{0,31}$"
+                    },
+                    "row": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "繰り返しグループの行番号（form_data_get の rows・data_listing の row と同じ。削除した行の番号は詰めない）"
+                    }
+                  }
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "edited_approved",
+                    "rejected",
+                    "expired"
+                  ]
+                },
+                "reject_reason": {
+                  "type": "string"
+                },
+                "expire_reason": {
+                  "type": "string",
+                  "enum": [
+                    "evidence_changed",
+                    "target_not_found",
+                    "site_closed"
+                  ],
+                  "description": "期限切れの理由（根拠の値が変わった・対象の行が削除された・施設が終了した。DS-07 7.2）"
+                },
+                "query_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^qry_[0-9A-Z]{26}$",
+                      "description": "クエリの番号（DS-07）"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "承認されて発行されたクエリの ID"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "kri_get",
+      "title": "施設別 KRI",
+      "description": "施設ごとの KRI（症例数、未入力率、データ 100 件あたりのクエリ数、回答までの日数の中央値、逸脱数、期限超過 Visit 数）。集計値のみで、症例単位のデータは返さない。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "study"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{1,19}$",
+            "description": "試験 OID"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+              "description": "試験の施設番号（DS-04 3.2）"
+            },
+            "maxItems": 300
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "前回応答の next_cursor"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^req_[0-9A-Z]{26}$",
+            "description": "監査証跡との照合用 ID"
+          },
+          "study_median": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "site"
+              ],
+              "properties": {
+                "site": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+                  "description": "試験の施設番号（DS-04 3.2）"
+                },
+                "subjects": {
+                  "type": "integer"
+                },
+                "missing_form_rate": {
+                  "type": "number"
+                },
+                "queries_per_100": {
+                  "type": "number"
+                },
+                "median_answer_days": {
+                  "type": "number"
+                },
+                "deviations": {
+                  "type": "integer"
+                },
+                "overdue_visits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

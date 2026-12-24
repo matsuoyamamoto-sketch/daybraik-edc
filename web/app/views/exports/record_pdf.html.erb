@@ -1,0 +1,180 @@
+<%# 出力の記録（DS-12 4.8）: manifest.json を人が読める形にした PDF。Exports::RecordPdf が I18n の言語を決めて描く。値はすべてエスケープする -%>
+<%- r = ->(key, **opts) { t("exports.record.#{key}", **opts) } -%>
+<%- opts = m["options"] || {} -%>
+<%- dummy = m["kind"] == "dummy" -%>
+<%- kind_def = Exports::Request::KINDS[m["kind"]] || {} -%>
+<%- record = Exports::Request::RECORDS.include?(m["kind"]) || m["kind"] == "kri" -%>
+<%- study = m.dig("study", "oid").presence || t("exports.table.global") -%>
+<%- num = ->(v) { number_with_delimiter(v.to_i) } -%>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+<head>
+<meta charset="utf-8">
+<title><%= r.(:title) %> <%= m["export_number"] %></title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 16mm 14mm 16mm 14mm;
+    @top-left { content: "<%= css.(r.(:header, study:, number: m["export_number"])) %>"; font-size: 7.5pt; color: #555; }
+    @top-right { content: "<%= css.(r.(:title)) %>"; font-size: 7.5pt; color: #555; }
+    @bottom-center { content: counter(page) " / " counter(pages); font-size: 7.5pt; color: #555; }
+  }
+  body { font-size: 9pt; color: #111; line-height: 1.45; margin: 0; }
+  h1 { font-size: 15pt; margin: 0 0 4pt; }
+  h2 { font-size: 11pt; margin: 14pt 0 5pt; padding-bottom: 2pt; border-bottom: 1px solid #999; break-after: avoid; }
+  p.lead { margin: 0 0 8pt; color: #333; }
+  p.note { margin: 3pt 0 0; font-size: 8pt; color: #444; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #bbb; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
+  thead th { background: #eee; white-space: nowrap; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  table.kv th { width: 32%; background: #f4f4f4; font-weight: normal; }
+  td.num { text-align: right; white-space: nowrap; }
+  .hash { font-family: "DejaVu Sans Mono", monospace; font-size: 7.5pt; word-break: break-all; }
+  .cmd { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; white-space: nowrap; }
+  ol { margin: 4pt 0 0; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+</style>
+</head>
+<body>
+<h1><%= r.(:title) %></h1>
+<p class="lead"><%= r.(:lead) %></p>
+
+<h2><%= r.(:summary) %></h2>
+<table class="kv">
+  <tr><th><%= r.(:export_number) %></th><td><%= m["export_number"] %></td></tr>
+  <tr><th><%= r.(:study) %></th><td><%= study %></td></tr>
+  <tr><th><%= r.(:protocol_version) %></th><td><%= m.dig("study", "protocol_version").presence || "—" %></td></tr>
+  <tr><th><%= r.(:kind) %></th><td><%= t("exports.kinds.#{m['kind']}", default: m["kind"].to_s) %></td></tr>
+  <tr><th><%= r.(:study_version) %></th><td><%= m.dig("study_version", "label").presence || "—" %></td></tr>
+  <tr><th><%= r.(:spec_sha256) %></th><td class="hash"><%= m.dig("study_version", "spec_sha256").presence || "—" %></td></tr>
+  <tr><th><%= r.(:snapshot_at) %></th><td><%= fmt.time(m["snapshot_at"]) %></td></tr>
+  <tr><th><%= r.(:generated_at) %></th><td><%= fmt.time(m["generated_at"]) %></td></tr>
+  <tr><th><%= r.(:time_zone) %></th><td><%= fmt.tz %></td></tr>
+  <tr><th><%= r.(:exporter) %></th><td><%= r.(:exporter_value, name: m.dig("exporter", "name"), login: m.dig("exporter", "login")) %></td></tr>
+  <tr><th><%= r.(:tool) %></th><td><%= m.dig("tool", "name") %> <%= m.dig("tool", "version") %></td></tr>
+</table>
+
+<h2><%= r.(:conditions) %></h2>
+<table class="kv">
+  <tr><th><%= r.(:formats) %></th><td><%= Array(m["formats"]).map { t("exports.formats.#{_1}", default: _1.to_s) }.join(t("exports.separator")) %></td></tr>
+  <%- if opts["label_lang"] -%>
+  <tr><th><%= r.(:label_lang) %></th><td><%= t("exports.langs.#{opts['label_lang']}", default: opts["label_lang"].to_s) %></td></tr>
+  <%- end -%>
+  <%- if opts["encoding"] -%>
+  <tr><th><%= r.(:encoding) %></th><td><%= t("exports.encodings.#{opts['encoding']}", default: opts["encoding"].to_s) %></td></tr>
+  <%- end -%>
+  <%- if dummy -%>
+  <tr><th><%= r.(:dummy_subjects) %></th><td><%= opts["subjects"] %></td></tr>
+  <tr><th><%= r.(:dummy_sites) %></th><td><%= opts["site_count"] %></td></tr>
+  <tr><th><%= r.(:dummy_missing) %></th><td><%= r.(:percent, value: opts["missing_rate"]) %></td></tr>
+  <tr><th><%= r.(:dummy_seed) %></th><td><%= opts["seed"] %></td></tr>
+  <%- elsif record -%>
+  <%- Exports::TablePdf.conditions(m["kind"], opts, m["sites"], kri: m["kri"]).each do |label, value| -%>
+  <tr><th><%= label %></th><td><%= value %></td></tr>
+  <%- end -%>
+  <%- elsif m["kind"] == "rand_assignments" -%>
+  <tr><th><%= r.(:sites) %></th><td><%= t("exports.sites_all") %></td></tr>
+  <%- else -%>
+  <tr><th><%= r.(:sites) %></th><td><%= m["sites"].present? ? m["sites"].join(", ") : t("exports.sites_all") %></td></tr>
+  <tr><th><%= r.(:cutoff) %></th><td><%= opts["cutoff"].presence || r.(:none) %></td></tr>
+  <tr><th><%= r.(:in_progress) %></th><td><%= opts["include_in_progress"] == true ? r.(:in_progress_yes) : r.(:in_progress_no) %></td></tr>
+  <%- end -%>
+  <tr><th><%= r.(:identifiable) %></th>
+      <td><%= dummy ? r.(:identifiable_dummy) : (!kind_def[:identifiable] ? r.(:not_applicable) : (m["include_identifiable"] ? r.(:identifiable_yes) : r.(:identifiable_no))) %></td></tr>
+  <tr><th><%= r.(:unblinded) %></th>
+      <td><%= m["unblinded"] ? r.(:unblinded_yes) : (dummy ? r.(:unblinded_dummy) : (m["key_open"] ? r.(:unblinded_key_open) : r.(:unblinded_no))) %></td></tr>
+  <%- if (ko = m["key_open"]) -%>
+  <tr><th><%= r.(:key_open) %></th>
+      <td><%= r.(:key_open_value, requested: r.(:exporter_value, name: ko.dig("requested", "name"), login: ko.dig("requested", "login")),
+                                  requested_at: fmt.time(ko.dig("requested", "at")),
+                                  approved: r.(:exporter_value, name: ko.dig("approved", "name"), login: ko.dig("approved", "login")),
+                                  approved_at: fmt.time(ko.dig("approved", "at"))) %></td></tr>
+  <%- end -%>
+</table>
+
+<h2><%= r.(:files) %></h2>
+<table>
+  <thead><tr><th><%= r.(:file) %></th><th><%= r.(:rows) %></th><th><%= r.(:bytes) %></th><th><%= r.(:sha256) %></th></tr></thead>
+  <tbody>
+  <%- Array(m["files"]).each do |f| -%>
+    <tr><td><%= f["path"] %></td><td class="num"><%= num.(f["rows"]) %></td><td class="num"><%= num.(f["bytes"]) %></td><td class="hash"><%= f["sha256"] %></td></tr>
+  <%- end -%>
+  </tbody>
+</table>
+<p class="note"><%= r.(:files_note) %></p>
+
+<h2><%= r.(:warnings) %></h2>
+<%- if Array(m["warnings"]).empty? -%>
+<p><%= r.(:warnings_none) %></p>
+<%- else -%>
+<table>
+  <thead><tr><th><%= r.(:warning) %></th><th><%= r.(:target) %></th><th><%= r.(:count) %></th><th><%= r.(:meaning) %></th></tr></thead>
+  <tbody>
+  <%- m["warnings"].each do |w| -%>
+    <tr>
+      <td><%= w["kind"] %></td>
+      <td><%= [w["file"], w["column"], w["dataset"]].compact_blank.join(" ").presence || "—" %></td>
+      <td class="num"><%= w["count"].to_i.positive? ? num.(w["count"]) : "—" %></td>
+      <td><%= t("exports.record.warning_kinds.#{w['kind']}", default: r.(:warning_unknown, kind: w["kind"].to_s)) %></td>
+    </tr>
+  <%- end -%>
+  </tbody>
+</table>
+<%- end -%>
+
+<h2><%= r.(:masked) %></h2>
+<%- if dummy -%>
+<p><%= r.(:identifiable_dummy) %></p>
+<%- elsif m["include_identifiable"] -%>
+<p><%= r.(:masked_included) %></p>
+<%- elsif Array(m["masked_items"]).empty? -%>
+<p><%= r.(:masked_none) %></p>
+<%- else -%>
+<table>
+  <thead><tr><th><%= r.(:item) %></th><th><%= r.(:label) %></th></tr></thead>
+  <tbody>
+  <%- m["masked_items"].each do |key| -%>
+    <tr><td><%= key %></td><td><%= labels[key].presence || "—" %></td></tr>
+  <%- end -%>
+  </tbody>
+</table>
+<%- end -%>
+
+<%- if (cut = m["cutoff"]) -%>
+<h2><%= r.(:cutoff_section) %></h2>
+<table class="kv">
+  <tr><th><%= r.(:cutoff_date) %></th><td><%= cut["date"] %></td></tr>
+  <tr><th><%= r.(:subjects_excluded) %></th><td><%= num.(cut["subjects_excluded"]) %></td></tr>
+  <tr><th><%= r.(:subjects_rolled_back) %></th><td><%= num.(cut["subjects_rolled_back"]) %></td></tr>
+</table>
+<%- if Array(cut["datasets"]).empty? -%>
+<p class="note"><%= r.(:cutoff_no_changes) %></p>
+<%- else -%>
+<table style="margin-top: 6pt">
+  <thead><tr><th><%= r.(:dataset) %></th><th><%= r.(:rows_excluded) %></th><th><%= r.(:values_blanked) %></th><th><%= r.(:rows_ongoing) %></th><th><%= r.(:values_replaced) %></th></tr></thead>
+  <tbody>
+  <%- cut["datasets"].each do |d| -%>
+    <tr><td><%= d["dataset"] %></td><td class="num"><%= num.(d["rows_excluded"]) %></td><td class="num"><%= num.(d["values_blanked"]) %></td><td class="num"><%= num.(d["rows_ongoing"]) %></td><td class="num"><%= num.(d["values_replaced"]) %></td></tr>
+  <%- end -%>
+  </tbody>
+</table>
+<%- end -%>
+<%- end -%>
+
+<h2><%= r.(:verify) %></h2>
+<table class="kv">
+  <tr><th><%= r.(:manifest_sha256) %></th><td class="hash"><%= manifest_sha256 %></td></tr>
+</table>
+<ol>
+  <%- Array(r.(:verify_steps)).each do |step| -%>
+  <li><%= step %></li>
+  <%- end -%>
+</ol>
+<table class="kv">
+  <tr><th><%= r.(:verify_windows) %></th><td class="cmd">certutil -hashfile manifest.json SHA256</td></tr>
+  <tr><th><%= r.(:verify_unix) %></th><td class="cmd">shasum -a 256 manifest.json</td></tr>
+</table>
+</body>
+</html>

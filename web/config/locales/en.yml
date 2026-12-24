@@ -1,0 +1,586 @@
+en:
+  app:
+    name: "DaybrAIk"
+    text:
+      dot: ", "
+      comma: ", "
+      paren: " (%{text})"
+  identity:
+    login_title: "Sign in"
+    login_id: "Login ID"
+    submit_login: "Sign in"
+    otp_title: "Verification code"
+    otp_hint: "Enter the 6-digit code shown in your authenticator app."
+    otp_code: "Code"
+    submit_otp: "Verify"
+    logout: "Sign out"
+    invalid_credentials: "The login ID or password is incorrect."
+    invalid_otp: "The verification code is incorrect."
+    login_restart: "Please sign in again from the login ID and password."
+    auto_unlock_reason: "Automatic unlock (30 minutes after lock)"
+    inactivity_reason: "Not used for %{days} days (automatic)"
+    password_policy:
+      rules: "%{min}-%{max} characters with at least %{classes} of: upper case, lower case, digits, symbols. Do not include your login ID, email or name; common passwords and your last %{history} passwords are not allowed."
+      length: "The password must be %{min}-%{max} characters."
+      characters: "Use only ASCII letters, digits, symbols and spaces."
+      classes: "Use at least %{classes} of: upper case, lower case, digits, symbols."
+      personal: "The password must not contain your login ID, email or name."
+      common: "This password is too common."
+      reused: "You cannot reuse any of your last %{history} passwords."
+      min_age: "You cannot change the password again within %{hours} hours."
+    password:
+      label: "Password"
+      current: "Current password"
+      new: "New password"
+      confirmation: "New password (again)"
+      confirmation_mismatch: "The new password and its confirmation do not match."
+      current_invalid: "The current password is incorrect."
+      change_title: "Change password"
+      change_submit: "Change"
+      change_link: "Change password"
+      changed: "Your password was changed. Sessions elsewhere were ended."
+      expired: "Your password has expired. Change it to continue."
+    mfa:
+      already_enrolled: "Multi-factor authentication is already set up."
+      not_enrolled: "Multi-factor authentication is not set up."
+      recovery_hint: "If you do not have your device, you can enter a recovery code (XXXXX-XXXXX)."
+      enroll_title: "Set up multi-factor authentication"
+      reenroll_intro: "Your multi-factor authentication was reset. Register your authenticator app again."
+      step_app: "Install an authenticator app (Google Authenticator, Microsoft Authenticator, etc.) on your phone."
+      step_scan: "Scan this QR code with the app."
+      manual_entry: "If you cannot scan it, enter this key manually:"
+      step_code: "Enter the 6-digit code shown in the app."
+      submit_enroll: "Register"
+      codes_title: "Recovery codes"
+      codes_once: "This page is shown only once. Print the codes or write them down and keep them safe."
+      codes_usage: "Use them instead of a verification code if you lose your device. There are %{count} codes; each works once."
+      codes_continue: "I have saved them. Continue"
+      codes_low: "Only %{remaining} recovery codes are left. Generate new ones."
+      recovery_used: "You signed in with a recovery code. %{remaining} codes are left."
+      recovery_used_low: "You signed in with a recovery code. Only %{remaining} codes are left. Generate new ones on the account page."
+      regenerate_link: "Generate new recovery codes"
+      regenerate_title: "Generate new recovery codes"
+      regenerate_intro: "Generating new codes makes all current recovery codes unusable."
+      regenerate_submit: "Generate"
+    reauth:
+      invalid_id_password: "The login ID or password is incorrect."
+      invalid_password: "The password is incorrect."
+    reset:
+      title: "Reset password"
+      forgot_link: "Forgot your password?"
+      intro: "Enter your login ID or email address. If an account exists, we will email a reset link (valid for 1 hour)."
+      identifier: "Login ID or email address"
+      request_submit: "Send"
+      requested: "If an account exists, a reset link has been sent by email."
+      verify_intro: "To confirm it is you, enter the 6-digit code from your authenticator app or a recovery code."
+      submit: "Reset"
+      completed: "Your password was reset. Sign in with the new password."
+      invalid_link: "This link cannot be used (expired, already used, or the account is locked). Request a new reset."
+    invite:
+      invited: "Invited %{email}. An invitation email was sent."
+      granted: "%{email} already has an account; the role was granted."
+      resent: "The invitation email was sent again (the previous link no longer works)."
+      invalid_link: "This invitation link cannot be used (expired, used or replaced). Ask the person who invited you to send it again."
+      accept_title: "Activate your account"
+      accept_intro: "Welcome to EDC, %{name}. Your login ID is %{login}. Choose a password and set up multi-factor authentication."
+      step_password: "1. Choose a password"
+      password_submit: "Next"
+      step_mfa: "2. Set up multi-factor authentication"
+      errors:
+        email_format: "The email address is invalid."
+        login_format: "This email address cannot be used as a login ID (letters, digits and . _ @ - only, up to 64 characters)."
+        name_required: "Enter the name."
+        locale: "Choose the language."
+        verification_method: "Choose how the identity was verified."
+        verification_note: "Describe the verification when the method is Other."
+        already_registered: "This email already has an account. Select the admin privileges to grant, if any."
+        disabled_account: "A disabled account exists for this email. An administrator must re-enable it first."
+        login_taken: "The login ID for this email is already in use. Contact an administrator."
+        login_retired: "The login ID for this email was used before by another user and cannot be reused. Contact an administrator."
+        not_invited: "The user is not in the invited state."
+        not_verified: "The identity verification is not recorded."
+    bootstrap:
+      no_role: "The standard admin privilege USER_ADMIN does not exist in this environment."
+      admin_exists: "A user administrator already exists (%{logins}). Grant admin privileges on the user administration screen."
+    admin:
+      self_not_allowed: "You cannot do this to your own account."
+      errors:
+        not_locked: "The account is not locked."
+        already_disabled: "The account is already disabled."
+        not_disabled: "The account is not disabled."
+        not_active: "The account is not active."
+        locked: "The account is locked. Unlock it first."
+        reset_limit: "Reset emails are limited to 3 per hour."
+        grant_not_active: "The connection is not active (already revoked)."
+        no_change: "Nothing has changed."
+        email_taken: "This email address is used by another user."
+        login_taken: "The login ID for this email address is used by another user."
+        login_retired: "The login ID for this email address was used before by another user and cannot be reused."
+      done:
+        unlock: "The account was unlocked."
+        disable: "The account was disabled."
+        enable: "The account was re-enabled."
+        reset_mfa: "Multi-factor authentication was reset. The user registers again at the next sign-in."
+        end_sessions: "The sessions were ended."
+        send_password_reset: "A reset link was sent to the user."
+        revoke_oauth: "The connection (OAuth authorization) was revoked."
+        profile: "The user details were changed. The user was notified."
+        profile_moved: "The user details were changed. The login ID is now %{login}. Both the old and new addresses were notified."
+        profile_moved_invited: "The user details were changed. The login ID is now %{login}. The previous invitation link no longer works, and a new invitation was sent to the new address."
+      profile:
+        errors:
+          name_required: "Enter the name."
+          name_too_long: "The name can have up to %{max} characters."
+          email_format: "The email address is not valid."
+          login_format: "This email address does not fit the login ID format (letters, digits and . _ @ - only, up to 64 characters)."
+    ended:
+      logout: "You have signed out."
+      idle_timeout: "You were signed out after 30 minutes of inactivity."
+      absolute_timeout: "Your session reached 12 hours. Please sign in again."
+      superseded: "Your session ended because you signed in elsewhere."
+      password_changed: "Your session ended because the password was changed."
+      mfa_reset: "Your session ended because multi-factor authentication was reset."
+      locked: "Your session ended because the account was locked."
+      disabled: "Your session ended because the account was disabled."
+      admin: "An administrator ended your session."
+  home:
+    title: "Studies"
+    no_studies: "You are not assigned to any study."
+    oid: "Study ID"
+    name: "Study name"
+    status: "Status"
+    review_title: "Signatures / SDV / locks / publication"
+    review:
+      signatures: "To sign %{n}"
+      sdv: "SDV to do %{n}"
+      unlock: "Unlock requests %{n}"
+      key_open: "Key opening to approve %{n}"
+      lifecycle: "Study closure/reopening to approve %{n}"
+      publish: "Publication approvals %{n}"
+      identity_pending: "Awaiting identity verification %{n}"
+  account:
+    title: "Account"
+    email: "Email"
+    password_expires: "Password expires"
+    recovery_remaining: "Recovery codes left"
+    name: "Name"
+    name_ja: "Name"
+    name_en: "Name (Latin letters)"
+    name_edit: "Change your name"
+    name_hint: "You can change your name yourself. To change the email address (and the login ID), ask a user administrator."
+    name_save: "Save"
+    name_updated: "Your name was changed."
+    # Display settings (language and time zone. DS-02 3.1. Step 20-6)
+    locale: "Language"
+    time_zone: "Time zone"
+    time_zone_option: "%{name} (UTC%{offset})"
+    display_edit: "Display settings"
+    display_hint: "Choose the language of the screens and emails, and the time zone for showing dates and times. Times are recorded in UTC and shown in the time zone you choose here."
+    display_save: "Save"
+    display_updated: "Your display settings were changed."
+    errors:
+      locale: "Choose Japanese or English for the language."
+      time_zone: "Choose a time zone from the list."
+  members:
+    link: "Users and invitations"
+    title: "Users of %{oid}"
+    name: "Name"
+    status: "Status"
+    role: "Role"
+    site: "Site"
+    all_sites: "(all sites)"
+    site_limited: "Your user management permission is limited to sites, so only the grants of site-level roles (principal investigator, sub-investigator, CRC, etc.) at those sites are shown, invited and revoked."
+    resend: "Resend invitation"
+    invite_title: "Invite a user"
+    invite_intro: "The email address becomes the login ID. If the email already has an account, only the role is granted."
+    email: "Email"
+    name_ja: "Name"
+    name_en: "Name (Latin letters)"
+    locale: "Language"
+    verification: "Identity verification (required)"
+    verification_hint: "Before creating an account that can sign electronically, verify the person's identity and record how (21 CFR 11.100(b))."
+    verification_note: "Verification note"
+    reason: "Reason"
+    invite_submit: "Invite"
+    revoke: "Revoke"
+    revoke_hint: "Reason for revoking"
+    revoked: "The role assignment was revoked."
+    pending:
+      title: "Awaiting identity verification"
+      intro: "People without an account yet, left by an AI bulk operation (MCP user_apply; in production, after the request is approved). Confirm each person's identity, record how, and invite them (an invitation email is sent and the role is granted). You can correct the name and language. If no longer needed, cancel with a reason."
+      source: "AI reason and creation"
+      invite: "Verify identity and invite"
+      invite_title: "Verify identity and invite %{email}"
+      cancel: "Cancel"
+      cancel_hint: "Reason for cancelling"
+      cancelled: "The pending invitation was cancelled."
+      decided: "Someone else has already invited or cancelled this pending invitation."
+      origins:
+        mcp: "MCP"
+        web: "request approval"
+    statuses:
+      invited: "Invited"
+      active: "Active"
+      disabled: "Disabled"
+    methods:
+      staff_directory: "Staff directory / HR records"
+      photo_id: "Photo ID"
+      institution_letter: "Letter from the head of the institution"
+      other: "Other (describe in the note)"
+  admin:
+    users:
+      title: "User administration"
+      search: "Login ID, email or name"
+      search_submit: "Search"
+      locked: "Lock"
+      locked_until: "Locked (unlocks automatically at %{time})"
+      last_login: "Last sign-in"
+      flag_yes: "Yes"
+      flag_no: "No"
+      mfa: "Multi-factor authentication"
+      reenroll_required: "register again at next sign-in"
+      sessions: "Active sessions"
+      assignments: "Study roles"
+      no_assignments: "No study roles."
+      global_roles: "Admin privileges"
+      global_roles_hint: "Roles with permissions outside any study (user administration, study creation, etc.). Granting or removing one requires a reason, is recorded in the audit trail, and is emailed to the user and the other user administrators."
+      no_global_roles: "No admin privileges."
+      granted_at: "granted %{time}"
+      global_role: "Admin privileges to grant"
+      grant: "Grant"
+      revoke: "Remove"
+      global_granted: "The admin privilege was granted."
+      global_revoked: "The admin privilege was removed."
+      resend: "Resend invitation"
+      invite_title: "Invite a user"
+      invite_roles_hint: "Leave empty for people who only work on studies."
+      invite_intro: "Invite a person who does not work on a study (a user administrator, a global audit reader, etc.), or the DM and LEAD_DM of a study to be created. The email address becomes the login ID. If the email already has an account, only the selected admin privileges are granted. The DM and LEAD_DM roles are granted when the study is created; other study roles are granted from the study's Users and invitations."
+      operations: "Operations"
+      reason_required: "Every operation requires a reason."
+      reset_mfa_hint: "Use when the user lost both the device and the recovery codes. Verify the identity and record how."
+      ops:
+        unlock: "Unlock"
+        disable: "Disable"
+        enable: "Re-enable"
+        end_sessions: "End sessions"
+        send_password_reset: "Send reset link"
+        reset_mfa: "Reset multi-factor authentication"
+      profile:
+        title: "Change user details"
+        hint: "Changing the email address also changes the login ID to the new address (lowercase). The previous login ID stops working and is never given to anyone else. Both the old and new addresses are notified. For an invited user, the invitation is sent again to the new address. Users can change only their own name, on the account page."
+        self: "Change your own name on the account page (ask another user administrator to change your email address)."
+        submit: "Change"
+        confirm_title: "Change the email address and login ID?"
+        confirm_body: "The login ID changes from %{old} to %{new}. The previous login ID can no longer be used to sign in and is never given to anyone else. Both the old and new addresses are notified."
+        confirm_ok: "Change"
+      previous_logins: "Previous login IDs"
+      previous_login: "%{login} (until %{time})"
+  access:
+    # 画面で権限を並べる区分の名前と、権限の短い説明（config/access/permissions.yml の group。試験の画面のロールの表）
+    permission_groups:
+      data: "Data"
+      query: "Queries"
+      sign: "Signatures and locks"
+      export: "Exports"
+      rand: "Randomization"
+      build: "Study build and release"
+      manage: "Study operations"
+      global: "System-wide"
+    permissions:
+      study:
+        read: "View study information and definition"
+        lifecycle: "Request study close, reopen or archive"
+        lifecycle_approve: "Approve study close, reopen or archive (e-signature)"
+        create: "Create studies"
+      data:
+        view: "View clinical data"
+        entry: "Register subjects and enter data"
+        read_ai: "Read pseudonymized data via AI (MCP)"
+      sdv:
+        record: "Record SDV"
+      kri:
+        read: "View site KRIs"
+      query:
+        read: "View queries"
+        raise: "Raise and close queries"
+        answer: "Answer queries"
+        draft: "Draft queries with AI"
+        approve_draft: "Approve or reject AI drafts"
+      form:
+        sign: "Sign electronically"
+        lock: "Lock forms and request unlocks"
+        unlock_approve: "Approve unlocks"
+      export:
+        blinded: "Export (blinded)"
+        identifiable: "Export with identifiable values"
+      rand:
+        allocate: "Randomize subjects"
+        unblinded_view: "View allocations (unblinded)"
+        emergency_unblind: "Emergency unblinding"
+        list_upload: "Upload randomization lists"
+        key_open_request: "Request the key opening (unblind all subjects in data exports; e-signature)"
+        key_open_approve: "Approve the key opening (e-signature)"
+      spec:
+        define: "Create and change the study definition"
+        review: "Review AI-generated definitions"
+      uat:
+        test: "Try test data and checks in UAT, and switch to a test role"
+      check:
+        run: "Run checks on all subjects manually"
+      release:
+        request: "Deploy to UAT, request production release"
+        approve: "Approve production release (e-signature)"
+      site:
+        manage: "Register and change study sites, and move subjects between sites"
+      user:
+        manage: "Invite members and grant roles"
+        admin: "Manage accounts"
+      alert:
+        receive: "Receive study manager notices (MCP read warnings, randomization notices)"
+      audit:
+        read: "View and export the audit trail"
+        read_global: "View global audit trail and access logs"
+      library:
+        manage: "Manage the CRF library"
+      institution:
+        manage: "Import and replace the institution directory (site name suggestions)"
+      archive:
+        manage: "Manage archives"
+        approve: "Approve archive disposal or extension (e-signature)"
+    grant:
+      role_not_in_study: "This role does not belong to the study."
+      already_granted: "The role is already granted."
+      study_closed: "Roles cannot be granted in a closed study."
+      role_inactive: "A retired role cannot be granted."
+      site_required: "A site-level role must be granted for a site."
+      study_wide_role: "Role %{role} has permissions that do not work when limited to a site (%{permissions}), so it cannot be granted for a site. Grant it for all sites."
+      and_more: "%{count} more"
+      permission_name: "%{name}"
+      system_user: "Roles cannot be granted to the system user."
+      user_disabled: "Roles cannot be granted to a disabled account."
+      sod_violation: "Segregation of duties rule violated (%{reasons})."
+      site_manager_only: "A user management permission limited to sites can grant only site-level roles at those sites."
+      site_role_exclusive: "Site-level roles (such as PI, SUBI and CRC) and study-wide roles cannot be granted to the same person, except view-only roles such as the Study Office (segregation of duties)."
+    revoke:
+      already_revoked: "The role has already been revoked."
+      last_manager: "This is the last person who can manage users in this study, so the role cannot be revoked. Grant user management to someone else first."
+    test_role:
+      choose: "Select a site and a role."
+      invalid_choice: "You can choose only a UAT site (T01 to T03) and an active site-level role."
+      started: "Switched to the test role (%{role} at site %{site})."
+      ended: "Stopped the test role and returned to your usual permissions."
+    global:
+      no_roles: "Select the admin privileges to grant."
+      not_grantable: "This is not a standard admin privilege that can be granted in this environment."
+      last_admin: "This is the last user administrator, so the role cannot be removed. Grant the user administrator role to someone else first."
+  errors:
+    codes:
+      UNAUTHENTICATED: "Please sign in."
+      PERMISSION_DENIED: "You do not have permission for this operation."
+      NOT_FOUND: "Not found."
+      INVALID_INPUT: "The input is invalid."
+      REASON_REQUIRED: "Enter the reason for the change."
+      STATE_CONFLICT: "This operation is not allowed in the current state."
+      STALE_OBJECT: "Someone else updated this first. Please reload."
+      SOD_VIOLATION: "Segregation of duties rule violated."
+      REAUTH_REQUIRED: "Please authenticate again to sign."
+      RATE_LIMITED: "Too many attempts. Please wait and try again."
+      INTERNAL: "A system error occurred."
+  identity_mailer:
+    disabled_reasons:
+      admin: "An administrator disabled it."
+      inactivity: "It was disabled automatically after 90 days without use."
+    invitation:
+      subject: "[EDC] Invitation to EDC"
+      body: |
+        Dear %{name},
+
+        You have been invited to EDC. Your login ID is %{login}.
+        Use the link below to set your password and multi-factor authentication (valid until %{expires_at}, single use).
+
+        %{url}
+
+        If you did not expect this email, please ignore it.
+    password_reset:
+      subject: "[EDC] Password reset"
+      body: |
+        Dear %{name},
+
+        We received a request to reset your password. Use the link below (valid until %{expires_at}, single use).
+        You will also need a code from your authenticator app or a recovery code.
+
+        %{url}
+
+        If you did not request this, please ignore this email (your password is unchanged).
+    password_changed:
+      subject: "[EDC] Your password was changed"
+      body: |
+        Dear %{name},
+
+        Your EDC password was changed at %{at}.
+        If this was not you, contact an administrator immediately.
+    password_expiring:
+      subject: "[EDC] Your password will expire soon"
+      body: |
+        Dear %{name},
+
+        Your EDC password expires on %{expires_at}. Please change it before then.
+
+        %{url}
+    account_locked:
+      subject: "[EDC] Your account was locked"
+      body: |
+        Dear %{name},
+
+        Your EDC account (%{login}) was locked after repeated failed sign-in attempts.
+        It will be unlocked automatically at your next sign-in after %{unlock_at}.
+        If this was not you, contact an administrator immediately.
+    account_locked_admin:
+      subject: "[EDC] A user account was locked"
+      body: |
+        To the user administrators,
+
+        The account of %{user_name} (%{login}) was locked at %{locked_at} after repeated failed sign-in attempts.
+        Please check whether the attempts were suspicious.
+
+        %{login_url}
+    account_unlocked:
+      subject: "[EDC] Your account was unlocked"
+      body: |
+        Dear %{name},
+
+        An administrator unlocked your EDC account.
+
+        %{login_url}
+    account_disabled:
+      subject: "[EDC] Your account was disabled"
+      body: |
+        Dear %{name},
+
+        Your EDC account was disabled. %{reason}
+        If you still need access, contact an administrator.
+    account_enabled:
+      subject: "[EDC] Your account was re-enabled"
+      body: |
+        Dear %{name},
+
+        An administrator re-enabled your EDC account.
+
+        %{login_url}
+    profile_changed:
+      subject: "[EDC] Your user details were changed"
+      body: |
+        Dear %{name},
+
+        At %{at}, a user administrator changed the name on your EDC account (%{login}). Your name is now "%{name}".
+        If you did not expect this, contact a user administrator.
+
+        %{login_url}
+    email_changed_old:
+      subject: "[EDC] Your email address was changed"
+      body: |
+        Dear %{name},
+
+        At %{at}, a user administrator changed the email address of your EDC account (%{login}).
+        The login ID changed to the new email address as well, and the previous login ID (%{login}) can no longer be used to sign in.
+        Further notices will be sent to the new address.
+
+        If you did not expect this, contact a user administrator immediately.
+    email_changed_new:
+      subject: "[EDC] Your email address and login ID were changed"
+      body: |
+        Dear %{name},
+
+        At %{at}, a user administrator changed the email address of your EDC account to this address.
+        The login ID changed as well: sign in with %{login} from now on (the previous login ID %{old_login} no longer works).
+        Your password and multi-factor authentication are unchanged. The authenticator app still shows the previous login ID, and it keeps working.
+
+        If you did not expect this, contact a user administrator immediately.
+
+        %{login_url}
+    recovery_code_used:
+      subject: "[EDC] A recovery code was used"
+      body: |
+        Dear %{name},
+
+        A recovery code was used to sign in to EDC at %{at}. %{remaining} recovery codes are left.
+        If this was not you, contact an administrator immediately.
+    mfa_reset:
+      subject: "[EDC] Multi-factor authentication was reset"
+      body: |
+        Dear %{name},
+
+        An administrator reset your EDC multi-factor authentication. Register your authenticator app again at your next sign-in.
+        If you did not expect this, contact an administrator immediately.
+
+        %{login_url}
+    oauth_connected:
+      subject: "[EDC] An app was connected to EDC"
+      body: |
+        Dear %{name},
+
+        At %{at}, %{client} connected to EDC with your account (OAuth authorization).
+        If you do not recognize this, revoke the connection on the page below, change your password, and contact the user administrators.
+
+        %{url}
+    token_reuse_detected:
+      subject: "[EDC] Reuse of a connection token was detected"
+      body: |
+        Dear %{name},
+
+        At %{at}, an authorization code or refresh token that had already been used was presented again. Because it may have leaked,
+        the connection (OAuth authorization) was revoked. To continue, connect again from Claude Code or another client.
+        If you do not recognize this, change your password and contact the user administrators.
+
+        %{url}
+    token_reuse_detected_admin:
+      subject: "[EDC] Reuse of a connection token was detected (to the user administrators)"
+      body: |
+        To the user administrators,
+
+        At %{at}, reuse of an already used token was detected on a connection of %{user_name} (%{login}), and the connection was revoked.
+        It may have leaked. Please check the access log (token_reuse_detected).
+
+        %{login_url}
+    global_role_ops:
+      grant: "granted"
+      revoke: "removed"
+    global_role_grant:
+      subject: "[EDC] An admin privilege was granted to you"
+      body: |
+        Dear %{name},
+
+        A user administrator (%{actor}) granted the following admin privileges to your account (%{login}).
+        %{roles}
+        Reason: %{reason}
+
+        If you did not expect this, please contact a user administrator.
+
+        %{login_url}
+    global_role_revoke:
+      subject: "[EDC] An admin privilege was removed from you"
+      body: |
+        Dear %{name},
+
+        A user administrator (%{actor}) removed the following admin privileges from your account (%{login}).
+        %{roles}
+        Reason: %{reason}
+
+        If you did not expect this, please contact a user administrator.
+
+        %{login_url}
+    global_role_admin:
+      subject: "[EDC] An admin privilege was changed (to the user administrators)"
+      body: |
+        To the user administrators,
+
+        %{actor} %{op} the following admin privileges of %{user_name} (%{login}).
+        %{roles}
+        Reason: %{reason}
+
+        %{login_url}
+  time:
+    formats:
+      long: "%Y-%m-%d %H:%M %Z"
+      # Audit trail and access log (to the second. DS-12 8.1)
+      seconds: "%Y-%m-%d %H:%M:%S %Z"

@@ -1,0 +1,74 @@
+en:
+  # Edit checks (DS-06)
+  checks:
+    # Message body when a system query is closed automatically (DS-06 chapter 6; also the audit trail reason)
+    auto_close:
+      resolved: Closed automatically because the check passed on re-evaluation.
+      row_removed: Closed automatically because the target row was removed.
+      target_hidden: Closed automatically because the target item is hidden by its display condition.
+      check_inactive: Closed automatically because the check was deactivated.
+      check_removed: Closed automatically because the check was removed from the study definition.
+    batch_failed_mail:
+      subject: "[EDC] The edit check batch failed (%{study})"
+      body: |
+        The edit check batch (run %{run_id}) of study %{study} failed before it finished.
+        The results of the subjects already evaluated are valid. Check the edit check runs page and run it again if needed.
+
+        %{url}
+    errors:
+      trial_env: The UAT trial is not available in production.
+      running: A batch is already queued or running. Request again after it finishes.
+      no_version: The study has no UAT version (published version in production), so checks cannot be run.
+      unknown_checks: "These checks are not in the current version: %{checks}"
+    trial:
+      title: UAT trial
+      hint: Evaluates the active checks of the current UAT version on the test subjects (numbers starting with TEST-, up to 50) and compares them with the expected results of the test data. No queries are issued. A publication request needs a trial with no mismatches.
+      subjects: "Test subjects to evaluate: %{n}"
+      no_subjects: There are no test subjects, so nothing will be evaluated (test subjects are created with the AI tool uat_testdata_plan).
+      submit: Run the UAT trial
+      done: "UAT trial (run %{id}) finished. Evaluated %{evaluated}, mismatches %{mismatches}."
+    runs:
+      title: Edit check runs (%{oid})
+      link: Edit check runs
+      intro: The batch runs every night and right after a version update that can change outcomes. Only completed forms get queries.
+      request_title: Run the batch manually
+      request_hint: Narrow by site, subject and check (blank means all). Separate site and subject numbers with "," or spaces. When checks are narrowed, results of deactivated checks are not cleared.
+      sites: Sites
+      subjects: Subjects
+      checks: Checks
+      inactive: " (inactive)"
+      request_submit: Request a run
+      request_done: The batch (run %{id}) was requested. The counts appear in the list when it finishes.
+      list_title: Runs (latest 100)
+      none: None yet.
+      kind: Kind
+      status: Status
+      scope: Scope
+      version: Version
+      requested: Requested
+      duration: Duration
+      counts: Counts
+      all: All
+      seconds: "%{n} s"
+      count_text: subjects %{done}/%{total}, evaluated %{evaluated}, fail %{fails}, raised %{issued}, auto-closed %{closed}
+      skipped_locked: ", skipped (locked) %{n}"
+      mismatches: "mismatches with expectations: %{n}"
+      kinds:
+        nightly: Nightly
+        publish_recheck: Version update
+        manual: Manual
+        uat_trial: UAT trial
+      statuses:
+        queued: Queued
+        running: Running
+        done: Done
+        failed: Failed
+      channels:
+        web: Web
+        mcp: MCP
+        system: System
+      summary_title: Summary by check
+      check: Check
+      fails: Fail results
+      open_queries: Open queries
+      data_correct: Closed as data correct

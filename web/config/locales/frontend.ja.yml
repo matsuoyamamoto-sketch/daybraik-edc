@@ -1,0 +1,353 @@
+ja:
+  # 画面（React・Mantine）の文言。InertiaController が shared の messages で画面に渡す（置き換えは %{name}）
+  frontend:
+    nav:
+      general: 全体
+      study: 試験
+      subjects: 症例
+      queries: クエリ
+      signatures: 署名
+      sdv: SDV
+      locks: フリーズとロック
+      key_open: キーオープン
+      lifecycle: 終了とアーカイブ
+      rand_mismatches: 層別因子の不一致
+      rand_unblinded: 割付（非盲検）
+      versions: CRF・試験設定
+      release: リリース
+      sites: 施設
+      requests: 申請
+      protocols: プロトコル
+      members: メンバー
+      home: ホーム
+      account: アカウント
+      connections: MCP の接続
+      admin_users: ユーザー管理
+      kri: KRI
+      exports: 出力
+      audit: 監査証跡
+      global_audit: 監査証跡（全体）
+      institutions: 医療機関の辞書
+      archives: アーカイブ
+      # サイドバーの見出し（段階 24-2）
+      groups:
+        data: 試験とデータ
+        review: 確認と承認
+        randomization: 割付
+        setup: 準備と運用
+        reports: 出力と監査
+      collapse: サイドバーをたたむ
+      expand: サイドバーを広げる
+    layout:
+      logout: ログアウト
+      user_menu: 利用者のメニュー
+      login_id: ログイン ID %{login}
+      source_code: ソースコード
+      password_expiring: パスワードの有効期限が近づいています（%{date}）。アカウントの画面で変更してください。
+    test_role:
+      button: テスト用の役
+      title: テスト用の役に切り替える
+      help: UAT 用の施設で、施設の担当者のロールに切り替えて操作を試します。切り替えている間はその役の権限だけで操作し、記録はあなたの名前に「テスト用の役」の印を付けて残ります。
+      site: 施設
+      role: ロール
+      switch: この役に切り替える
+      banner: "テスト用の役で操作しています: 施設 %{site}（%{site_name}）の %{role}（%{role_name}）。いまはこの役の権限だけで操作し、記録には「テスト用の役」の印が付きます。"
+      end: テスト用の役をやめる
+      mark: テスト用の役
+    environment:
+      dev: 開発
+      uat: UAT
+      production: 本番
+    session:
+      idle_title: まもなく自動でログアウトします
+      idle_body: 操作がないため、あと %{remaining} でログアウトします。続けるときは「延長する」を押してください。
+      extend: 延長する
+      extend_failed: 延長できませんでした。もう一度押すか、ログインし直してください。
+    unsaved:
+      title: 保存していない入力があります
+      body: このまま移ると、保存していない入力は失われます。
+      leave: 保存せずに移る
+      stay: この画面に残る
+    claude_code:
+      open: Claude Code を開く
+      title: Claude Code を開く
+      intro: この PC の Claude Code を、新しいターミナルで開きます。Claude Code は、あなたの MCP の接続で EDC を使います。依頼文は渡さないので、Claude Code で書いてください。
+      browser: 「開く」を押しても何も起きないときは、この PC の準備がまだです。初めて開くときは、ブラウザが開いてよいかを確かめるので、許可してください。
+      folder: 作業フォルダ（任意）
+      folder_help: Claude Code を起動するフォルダの絶対パス。空欄ならホームフォルダで開きます。前回のフォルダを、この PC のブラウザに覚えておきます。
+      folder_help_study: Claude Code を起動するフォルダの絶対パス。空欄ならホームフォルダで開きます。この試験で前回使ったフォルダを、この PC のブラウザに覚えておきます。
+      folder_invalid: 絶対パス（例 C:\Users\name\work）で入れてください。ネットワークのパス（\\ で始まるもの）と「..」は使えません。
+      launch: 開く
+      launch_plain: 起動用プログラムを使わずに開く
+    mcp_server:
+      title: この環境の MCP
+      separate: 「開く」で開いた Claude Code には、この環境の %{name} だけがつながります。ログインと許可は環境ごとです（ほかの環境の許可では使えません）。初めてのときは、Claude Code の /mcp で %{name} を選んで許可してください。
+      setup_help: この PC の準備（最初の 1 回だけ。Windows）。管理者から受け取った起動用プログラム（claude_launcher）のフォルダを PowerShell で開き、次のコマンドを流します。
+      add_help: 起動用プログラムを使わないときは、作業フォルダをターミナルで開いて次のコマンドを流し（登録はそのフォルダだけで使えます）、「起動用プログラムを使わずに開く」で同じフォルダを開きます。
+      copy: コピー
+      copied: コピーしました
+    common:
+      ok: OK
+      cancel: キャンセル
+      close: 閉じる
+      reason: 理由
+      none: "-"
+      all: すべて
+      apply: 絞り込む
+      reset: 解除
+      required: 必須
+      test: テスト
+      toggle_password: パスワードの表示・非表示
+      # 並べるときの区切りと括弧（英語は ", " と半角の括弧。2026-12-21。サーバの文は app.text・ListText）
+      dot: "・"
+      comma: "、"
+      paren: "（%{text}）"
+      dot_wide: " ・ " # 前後に空白のある区切り（症例・Visit・フォームの並びなど）
+      paren_open: "（"
+      paren_close: "）"
+    statuses:
+      screening: スクリーニング中
+      enrolled: 組み入れ
+      randomized: 割付済み
+      treatment_ended: 治療終了（観察中）
+      completed: 完了
+      discontinued: 中止
+      screen_failed: スクリーニング脱落
+    visit_status:
+      complete: 完了
+      partial: 入力中
+      empty: 未入力
+      query: クエリあり
+      rand_wait: 割付待ち
+      not_opened: 開いていない
+    # Visit の予定（DS-05 7.2）。起点の日を Day 1 にした許容範囲と、許容範囲の終わり＋入力の猶予日数の入力期限
+    schedule:
+      status:
+        done: 入力完了
+        undetermined: 予定日未定
+        planned: 予定
+        soon: もうすぐ
+        open: 実施できる
+        awaiting: 入力待ち
+        overdue: 期限切れ
+      target: 予定日 %{target}（許容範囲 %{start}〜%{end}）
+      due: 入力期限 %{due}
+      repeat: 第 %{n} 回
+      hint_item: 「%{anchor}」を入れると予定が出ます
+      hint_system: "%{anchor}が決まると予定が出ます"
+      next: 次の回（第 %{n} 回）
+    form_status:
+      missing: 未作成
+      not_started: 未入力
+      in_progress: 入力中
+      complete: 入力完了
+      query_open: クエリあり
+      sdv_done: SDV 済み
+      signed: 署名済み
+      frozen: フリーズ
+      locked: ロック
+    event_types:
+      scheduled: 予定
+      unscheduled: 予定外
+      log: 記録
+      follow_up: 追跡調査
+    subjects:
+      index:
+        title: "%{oid} 症例一覧"
+        version: 定義の版 %{version}
+        no_version: UAT 版又は公開版がないため、症例の登録・入力はできません。「CRF・試験設定」の画面から UAT に展開してください。
+        register: 症例を登録
+        register_title: 症例の登録
+        register_site: 施設
+        register_hint: 症例番号（施設番号-連番）と登録日は自動で付きます。氏名などの個人情報は入力しません。
+        register_submit: 登録する
+        filter_site: 施設
+        filter_status: 状態
+        filter_q: 症例番号
+        filter_q_placeholder: 先頭の一致（例 101-）
+        total: "%{total} 例"
+        subject_no: 症例番号
+        site: 施設
+        status: 状態
+        queries: クエリ
+        empty: 該当する症例はありません。
+        clear_filters: 絞り込みを解除
+        repeats: "×%{count}"
+        registered_at: 登録 %{site}
+        withdrawn: 同意撤回
+        legend: 凡例
+        no_forms: 入力するフォームはありません
+    subject:
+      title: 症例 %{subject_no}
+      back: 症例一覧に戻る
+      info: 症例の情報
+      site: 今の施設
+      registered_site: 登録した施設
+      enrolled_on: 登録日
+      eligibility_confirmed_on: 適格性の確認日
+      randomized_on: 割付日
+      consent_date: 同意取得日
+      treatment_ended_on: 治療終了日
+      ended_on: 観察終了日
+      consent_withdrawn_on: 同意撤回日
+      date_flow: 症例の日付の流れ
+      admin_title: 管理の操作
+      dates:
+        from_form: "%{form}のフォームから"
+        not_entered: 未入力
+        in_progress: "%{value}（入力中）"
+      read_only: この施設のデータ入力の権限がないため、閲覧だけです。
+      status:
+        title: 状態の変更
+        to: 変更後の状態
+        eligibility_date: 適格性の確認日
+        end_date: 観察終了日
+        withdrawn_date: 同意撤回日（同意撤回のときだけ）
+        reason: 変更の理由
+        submit: 状態を変える
+        correction_hint: 終了の記録を訂正し、元の状態に戻します。観察終了日・同意撤回日は消えます（割付日・治療終了日は消えません）。
+        randomize_hint: 割付（組み入れ → 割付済み）は割付の画面で行います。
+        treatment_hint: 「治療終了（観察中）」は、%{form}のフォームを入力完了にすると変わります（入力完了を取り消すと戻ります）。
+        observation_hint: 完了・中止は、%{form}のフォームを入力完了にすると変わります（終了理由で決まり、入力完了を取り消すと戻ります）。
+        none: 変えられる状態はありません。
+      events:
+        title: Visit
+        open: Visit を開く
+        open_next: 次の回を開く
+        repeat: 第 %{n} 回
+        not_opened: 開いていません
+        after_end_confirmed: 観察終了後に確認して開いた
+        retired: 使用終了
+        confirm_title: 症例の終了後に Visit を開きます
+        confirm_body: 症例は終了しています。この Visit を観察終了日以前に実施したことを確かめてから開いてください。
+        confirm_ok: 観察終了日以前に実施した Visit として開く
+        repeat_label: "%{name}（第 %{n} 回）"
+        close: 閉じて戻す
+        row_counts: 完了 %{complete}・入力中 %{in_progress}
+        no_forms: この Visit で入力するフォームはありません。
+        no_forms_rand: この Visit で入力するフォームはありません。割付をすると完了になります。
+        close_title: Visit を閉じて戻します
+        close_body: 「%{name}」を閉じて、開く前に戻します。フォームはまだ作っていないので、消える値はありません。監査証跡には開いたことと閉じたことが残ります。後でまた開けます。
+        close_ok: 閉じて戻す
+      transfer:
+        title: 施設の移動
+        to: 移動先の施設
+        reason: 移動の理由（5 文字以上）
+        submit: 内容を確かめる
+        hint: 確かめた後にすぐ移します（申請・承認はありません）。症例番号と登録した施設は変わりません。フリーズ・ロック中の症例は移せません。
+        none: 移動先にできる施設がありません。
+        confirm_title: 症例の施設を移します
+        subject: 症例
+        from: 今の施設
+        reason_short: 理由
+        confirm_body: 移すと、この症例は移動先の施設の担当者が扱い、今の施設の担当者は入力・署名・SDV などをできなくなります。記録は監査証跡に残ります。
+        cancel: 戻る
+        confirm_ok: この内容で移す
+    form:
+      version: 定義の版 %{version}
+      back: 症例 %{subject_no} に戻る
+      next: "次のフォーム: %{name}"
+      event: "%{name}（第 %{n} 回）"
+      save: 一時保存
+      save_complete: 入力完了
+      complete: 入力完了にする
+      reopen: 入力完了を取り消す
+      reopen_title: 入力完了の取り消し
+      reopen_reason: 取り消しの理由
+      reopen_submit: 入力中に戻す
+      completed_by: 入力完了 %{name} %{at}
+      read_only: この施設のデータ入力の権限がないため、閲覧だけです。
+      not_done: 未実施
+      reason_change: 変更の理由
+      reason_not_done: 未実施の理由
+      reason_clear: 値を消す理由
+      reason_placeholder: 例 転記の誤り
+      derived: 自動計算
+      retired_item: 使用終了の項目
+      retired_choice: （使用終了）
+      hidden_has_value: 表示条件に当たらない項目です。値を消してください。
+      choose: 選んでください
+      add_row: 行を追加
+      remove_row: 行を削除
+      undo_remove: 削除を取り消す
+      remove_title: 行の削除
+      remove_reason: 削除の理由
+      remove_submit: 削除の印を付ける
+      remove_pending: "保存すると削除します（理由: %{reason}）"
+      remove_pending_no_reason: 保存すると削除します。
+      remove_no_reason_body: 入力完了にする前の行なので、削除の理由は要りません。行の値は消えず、削除したことが監査証跡に残ります。
+      removed: 削除済み（%{reason}）
+      removed_no_reason: 削除済み
+      no_rows: 行はありません。
+      row: 行 %{n}
+      new_row: 新しい行
+      # 行ごとの入力完了（log の Visit のフォーム。DS-05 決定 12）
+      row_level_hint: このフォームは行（1 事象）ごとに一時保存・入力完了にします。すべての行が入力完了になると、フォームが入力完了になります。
+      row_save: 一時保存
+      row_save_complete: 入力完了
+      row_complete: 入力完了にする
+      row_reopen: 入力完了を取り消す
+      row_reopen_title: 行 %{n} の入力完了の取り消し
+      row_remove_submit: 行を削除する
+      row_completed_by: 入力完了 %{name} %{at}
+      row_confirm_reopen_body: この修正で行の表示中の必須項目が空になります。保存すると、この行は入力中に戻ります。
+      rows:
+        all: すべて %{n}
+        queries: クエリ %{n}
+        problems: 誤り・警告 %{n}
+        missing: 未入力 %{n}
+        in_progress: 入力中の行 %{n}
+        search: 文字で探す
+        count: "%{n} 行中 %{shown} 行"
+        expand_all: すべて開く
+        collapse_all: すべてたたむ
+        summary_sep: " ｜ " # たたんだ行の要約の区切り（英語は " | "）
+        none: 条件に合う行はありません。
+        hidden_unsaved: 保存していない入力のある行が %{n} 行、しぼり込みで隠れています。
+        badge_queries: クエリ %{n}
+        badge_problems: 誤り・警告 %{n}
+        badge_missing: 未入力 %{n}
+        badge_unsaved: 未保存
+        badge_removed: 削除
+        badge_complete: 入力完了
+        badge_in_progress: 入力中
+      history: 値の履歴
+      history_title: 値の履歴 %{item}
+      history_empty: 履歴はありません。
+      history_at: 日時
+      history_user: 利用者
+      history_value: 値
+      history_reason: 理由
+      reason_before_complete: 入力完了の前（理由は不要）
+      history_origin:
+        human: 入力
+        system: 自動計算
+        ai_assisted: AI 支援
+      not_done_value: 未実施
+      empty_value: （空）
+      errors_title: 入力に誤りがあります
+      stale_title: 他の人が先に保存しました
+      stale_body: このフォームは画面を開いた後に変わりました。開き直してから入力し直してください（今の入力は保存されていません）。
+      reload: 開き直す
+      confirm_reopen_title: 入力完了を取り消します
+      confirm_reopen_body: この修正で表示中の必須項目が空になります。保存すると、このフォームは入力中に戻ります。
+      confirm_reopen_ok: 入力中に戻して保存する
+      eval_failed: 表示条件・自動計算を確かめられませんでした。保存のときにもう一度確かめます。
+      check_query_open: クエリ未回答
+      check_query_answered: クエリ回答済み
+      confirm_complete_title: 入力完了にします
+      confirm_complete_body: チェックに合わない値が %{n} 件あります。入力完了にすると、これらはクエリになります。直せるものは先に直してください。
+      confirm_complete_dirty: 未保存の入力は、保存してからもう一度チェックします（件数が変わることがあります）。
+      confirm_complete_back: 戻って直す
+      confirm_complete_ok: 入力完了にする
+      # partial_date のカレンダー（2026-12-13 のユーザーの選択）
+      partial:
+        open: カレンダーを開く
+        day_unknown: 日は不明（%{value}）
+        month_unknown: 月日は不明（%{value}）
+      placeholders:
+        date: YYYY-MM-DD
+        partial_date: YYYY-MM-DD（不明は UN。例 2026-03-UN・2026-UN-UN）
+        partial_date_day: YYYY-MM-DD（日が不明なら UN。例 2026-03-UN）
+        datetime: YYYY-MM-DD HH:MM
+        time: HH:MM

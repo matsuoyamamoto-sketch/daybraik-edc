@@ -1,0 +1,39 @@
+ja:
+  # KRI（DS-12 10 章。15-7）: 施設ごとの集計値の画面。基準日は今日・猶予日数は 7 日に固定（2026-12-17 のユーザーの決定。決定 31）
+  kri:
+    title: KRI
+    intro: 施設ごとの集計値です（症例ごとの値・日付は出しません）。色や閾値は付けず、試験の中央値と並べます。列の見出しを押すと並べ替えます。
+    basis: 基準日 %{date}（あなたのタイムゾーンの今日）・猶予日数 %{days} 日
+    site: 施設
+    median: 試験の中央値
+    median_note: 試験の中央値は、症例のいる施設の値の中央値です（値のない施設を除く）。中央値は未入力率・クエリの割合・回答までの日数・逸脱・期限超過の Visit だけです。
+    empty: この試験には施設がありません。
+    csv: CSV は出力の画面で、種類「KRI」を選んで依頼します。
+    csv_link: 出力の画面を開く
+    definitions: 指標の定義
+    metric: 指標
+    definition: 定義
+    metrics:
+      subjects: 症例数
+      expected_forms: 期待フォーム
+      missing_forms: 未入力フォーム
+      missing_form_rate: 未入力率
+      data_points: データ数
+      queries: クエリ数
+      queries_per_100: クエリ / データ 100 件
+      answered_queries: 回答済みクエリ
+      median_answer_days: 回答までの日数（中央値）
+      deviations: 逸脱
+      overdue_visits: 期限超過の Visit
+    help:
+      subjects: 施設の症例数（すべての状態）。
+      expected_forms: 開いてから猶予日数（%{days} 日）を過ぎた Visit の、spec のフォームの数（使用終了のフォームを除く）。
+      missing_forms: 期待フォームのうち、入力完了がないもの。
+      missing_form_rate: 未入力フォーム ÷ 期待フォーム（期待が 0 なら —）。
+      data_points: 入力された値の数。
+      queries: 取り消し以外のクエリの数。
+      queries_per_100: データ 100 件あたりのクエリの数。
+      answered_queries: 回答のあったクエリの数。
+      median_answer_days: 発行から最初の回答までの日数の中央値（回答のあったクエリ）。
+      deviations: 逸脱の数。
+      overdue_visits: 予定の Visit で、許容範囲の終わりが基準日より前なのにまだない回の数（スクリーニング中・スクリーニング脱落の症例と、起点の日付のない症例を除く）。

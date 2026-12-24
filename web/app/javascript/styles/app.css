@@ -1,0 +1,217 @@
+/* 画面全体の小さな調整（Mantine の上に重ねる。sx は使わない） */
+body {
+  background: var(--edc-page-background); /* theme.ts の PAGE_BACKGROUND（cssVariablesResolver） */
+}
+
+/* 表の見出しの地（段階 24-1。theme.ts の TABLE_HEAD）。上に止まる見出し（stickyHeader）も同じ地 */
+.mantine-Table-thead .mantine-Table-th {
+  background-color: var(--edc-table-head);
+}
+
+/* 一覧で選んでいる行（右のパネル・下の詳細に出している行）: 淡いシアンの地と、左の端の線（段階 24-1。前は青の地だけ）。
+   マウスを重ねたときの地より強い */
+.mantine-Table-tr.edc-row-selected {
+  background-color: var(--mantine-color-cyan-0);
+}
+.mantine-Table-tr.edc-row-selected > td:first-child {
+  box-shadow: inset 3px 0 0 var(--mantine-color-cyan-6);
+}
+/* マウスを重ねても選んだ行のシアンを残す（highlightOnHover の灰色に負けない。段階 24-4） */
+@media (hover: hover) {
+  .mantine-Table-tbody > .mantine-Table-tr.edc-row-selected:hover {
+    background-color: var(--mantine-color-cyan-1);
+  }
+}
+/* 1 列目を止めた表（クエリ一覧。段階 24-5）の選んだ行: 止めたセルも同じシアンの地にし、左の端の線と止めた列の右の線・影を両方描く */
+.edc-sticky-first .mantine-Table-tr.edc-row-selected > td:first-child {
+  background-color: var(--mantine-color-cyan-0);
+  box-shadow:
+    inset 3px 0 0 var(--mantine-color-cyan-6),
+    inset -1px 0 0 var(--edc-border),
+    6px 0 6px -6px rgba(15, 23, 42, 0.18);
+}
+@media (hover: hover) {
+  .edc-sticky-first .mantine-Table-tbody > .mantine-Table-tr.edc-row-selected:hover > td:first-child {
+    background-color: var(--mantine-color-cyan-1);
+  }
+}
+
+/* クエリの窓と横に並べるとき（入力画面・クエリ一覧。hooks/useQuerySplit.ts）、本文の右の空きを短く動かす（段階 24-4） */
+.edc-query-split {
+  transition: margin-right 150ms ease;
+}
+
+/* 表の数字は桁をそろえる */
+.edc-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 自動計算の項目と閲覧だけの項目の入力欄（読むだけ。ItemField の data-derived・data-readonly）: 薄い灰色の地に、ふつうの濃さの太字
+   （2026-12-13。値が入っているかがわかりにくい、とユーザー） */
+input[data-derived="true"],
+textarea[data-derived="true"],
+input[data-readonly="true"],
+textarea[data-readonly="true"] {
+  background-color: var(--mantine-color-gray-1);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+  opacity: 1;
+  cursor: default;
+}
+
+/* 項目 OID は 32 文字まで（SAS の変数名の上限。2026-12-14）。行に入らなければ字の途中でも折り返す（インラインの Code） */
+.mantine-Code-root:not([data-block]) {
+  overflow-wrap: anywhere;
+}
+
+/* 症例 × Visit の表のセル */
+.edc-grid-cell {
+  min-width: 7rem;
+  white-space: nowrap;
+}
+
+/* 症例 × Visit の表: 見出しとセルは折り返さず、バッジの文字も切らない。列が中身の幅より狭くならないので、
+   収まらないときは表の中で横にスクロールする（Table.ScrollContainer） */
+.edc-subject-grid th,
+.edc-subject-grid td {
+  white-space: nowrap;
+  text-align: center; /* 見出しとバッジ・値をどの列も真ん中にそろえる（2026-12-14 のユーザーの要望） */
+}
+.edc-subject-grid .mantine-Badge-root {
+  max-width: none;
+  overflow: visible;
+}
+.edc-subject-grid .mantine-Badge-label {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* クエリ・SDV・ロック・出力などの一覧: パネルと横に並べたり画面の幅が狭かったりして表が狭くなっても、発行元・状態のバッジの文字を切らない
+   （列はバッジの幅より狭くならない。段階 24-4） */
+.edc-badge-full .mantine-Badge-root {
+  max-width: none;
+  overflow: visible;
+}
+.edc-badge-full .mantine-Badge-label {
+  overflow: visible;
+  text-overflow: clip;
+}
+/* 横にスクロールしても 1 列目（症例一覧の症例番号・KRI の施設）を止める（見出しは stickyHeader で上に止まる）。行の背景（縞・マウスを
+   重ねたとき）と同じ色で塗る。見出しの角は表の見出しの地。止めていることが分かるよう、右の端に細い線とごく薄い影（段階 24-3） */
+.edc-sticky-first th:first-child,
+.edc-sticky-first td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--mantine-color-body);
+  box-shadow:
+    inset -1px 0 0 var(--edc-border),
+    6px 0 6px -6px rgba(15, 23, 42, 0.18);
+}
+/* 左上の角（縦にも横にも止まる）は、ほかの見出しと 1 列目より上に重ねる（段階 24-4） */
+.edc-sticky-first thead th:first-child {
+  background-color: var(--edc-table-head);
+  z-index: 3;
+}
+.edc-sticky-first tbody tr[data-striped='odd']:nth-of-type(odd) td:first-child {
+  background-color: var(--table-striped-color);
+}
+@media (hover: hover) {
+  .edc-sticky-first tbody tr[data-hover]:hover td:first-child {
+    background-color: var(--tr-hover-bg);
+  }
+}
+
+/* KRI の中央値の行（段階 24-3）: 見出しの地と上の太い線で、施設の行と分ける。施設が多くても比べられるよう、表の下に止める（tfoot。
+   段階 24-4）。止めた行では表の線が残らないため、上の線は影で描く。左下の角（施設の列）は横にも止まる */
+.edc-sticky-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+.edc-kri-median th {
+  background-color: var(--edc-table-head);
+  box-shadow: inset 0 2px 0 var(--mantine-color-gray-4);
+}
+.edc-sticky-first .edc-kri-median th:first-child {
+  background-color: var(--edc-table-head);
+  z-index: 3;
+  box-shadow:
+    inset 0 2px 0 var(--mantine-color-gray-4),
+    inset -1px 0 0 var(--edc-border),
+    6px 0 6px -6px rgba(15, 23, 42, 0.18);
+}
+
+/* 症例の日付の流れ（段階 24-3。components/DateFlow.tsx）: パソコンの幅では左から右へ、狭い幅では上から下へ。点は入った日（data-state=done）
+   は塗り、入力中の値（partial）は縁だけ、まだの日（none）は薄い縁。次の日が入っていれば間の線も濃く（data-next=done） */
+.edc-date-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--edc-steps), minmax(0, 1fr));
+  gap: var(--mantine-spacing-xs);
+}
+.edc-date-step {
+  position: relative;
+  padding-top: 22px;
+  padding-right: var(--mantine-spacing-xs);
+}
+.edc-date-dot {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--mantine-color-gray-4);
+  background-color: var(--mantine-color-body);
+}
+.edc-date-step[data-state='done'] .edc-date-dot {
+  border-color: var(--mantine-color-cyan-6);
+  background-color: var(--mantine-color-cyan-6);
+}
+.edc-date-step[data-state='partial'] .edc-date-dot {
+  border-color: var(--mantine-color-cyan-6);
+}
+.edc-date-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 16px;
+  right: calc(var(--mantine-spacing-xs) * -1 + 4px);
+  height: 2px;
+  background-color: var(--edc-border);
+}
+.edc-date-step[data-next='done']::after {
+  background-color: var(--mantine-color-cyan-6);
+}
+@media (max-width: 47.99em) {
+  .edc-date-flow {
+    grid-template-columns: 1fr;
+  }
+  .edc-date-step {
+    padding-top: 0;
+    padding-left: 22px;
+    padding-right: 0;
+  }
+  .edc-date-dot {
+    top: 4px;
+  }
+  .edc-date-step:not(:last-child)::after {
+    top: 20px;
+    left: 5px;
+    right: auto;
+    bottom: calc(var(--mantine-spacing-xs) * -1 + 4px);
+    width: 2px;
+    height: auto;
+  }
+}
+
+/* 多要素認証の登録の QR（サーバが作る SVG） */
+.edc-totp-qr svg {
+  width: 200px;
+  height: 200px;
+  display: block;
+  background: #fff;
+}

@@ -1,0 +1,349 @@
+en:
+  # Screen (React, Mantine) texts. InertiaController passes them as shared "messages" (placeholders are %{name})
+  frontend:
+    nav:
+      general: General
+      study: Study
+      subjects: Subjects
+      queries: Queries
+      signatures: Signatures
+      sdv: SDV
+      locks: Freeze & lock
+      key_open: Key opening
+      lifecycle: Close & Archive
+      rand_mismatches: Factor mismatches
+      rand_unblinded: Randomization (unblinded)
+      versions: CRF & study setup
+      release: Release
+      sites: Sites
+      requests: Requests
+      protocols: Protocols
+      members: Members
+      home: Home
+      account: Account
+      connections: MCP connections
+      admin_users: Users
+      kri: KRI
+      exports: Exports
+      audit: Audit trail
+      global_audit: Audit trail (global)
+      institutions: Institution directory
+      archives: Archives
+      groups:
+        data: Study & data
+        review: Review & approval
+        randomization: Randomization
+        setup: Setup & operations
+        reports: Exports & audit
+      collapse: Collapse sidebar
+      expand: Expand sidebar
+    layout:
+      logout: Log out
+      user_menu: User menu
+      login_id: Login ID %{login}
+      source_code: Source code
+      password_expiring: Your password expires soon (%{date}). Change it on the account page.
+    test_role:
+      button: Test role
+      title: Switch to a test role
+      help: Switch to a site staff role at a UAT site to try its operations. While switched, you act with that role's permissions only, and records are kept under your name with a "test role" mark.
+      site: Site
+      role: Role
+      switch: Switch to this role
+      banner: "You are acting in a test role: %{role} (%{role_name}) at site %{site} (%{site_name}). You act with this role's permissions only, and records carry a \"test role\" mark."
+      end: Stop the test role
+      mark: Test role
+    environment:
+      dev: Development
+      uat: UAT
+      production: Production
+    session:
+      idle_title: You will be logged out soon
+      idle_body: You will be logged out in %{remaining} because of inactivity. Press "Extend" to continue.
+      extend: Extend
+      extend_failed: The session could not be extended. Try again or log in again.
+    unsaved:
+      title: You have unsaved input
+      body: If you leave now, your unsaved input will be lost.
+      leave: Leave without saving
+      stay: Stay on this page
+    claude_code:
+      open: Open Claude Code
+      title: Open Claude Code
+      intro: Opens Claude Code on this computer in a new terminal. Claude Code uses EDC through your own MCP connection. No prompt is passed, so type your request in Claude Code.
+      browser: If nothing happens when you choose Open, this computer has not been set up yet. The first time, your browser asks for permission to open the launcher; allow it.
+      folder: Working folder (optional)
+      folder_help: Absolute path of the folder to start Claude Code in. Leave it empty to open in your home folder. This browser remembers the last folder on this computer.
+      folder_help_study: Absolute path of the folder to start Claude Code in. Leave it empty to open in your home folder. This browser remembers the folder last used for this study on this computer.
+      folder_invalid: Enter an absolute path (for example C:\Users\name\work). Network paths (starting with \\) and ".." are not allowed.
+      launch: Open
+      launch_plain: Open without the launcher
+    mcp_server:
+      title: MCP for this environment
+      separate: Claude Code opened with Open is connected only to %{name}, the MCP server of this environment. Sign-in and authorization are separate for each environment. The first time, choose %{name} in /mcp in Claude Code to authorize it.
+      setup_help: Set up this computer (once, Windows). Open the launcher folder (claude_launcher) you received from your administrator in PowerShell and run the command below.
+      add_help: Without the launcher, open your working folder in a terminal, run the command below (the registration works only in that folder), and open the same folder with Open without the launcher.
+      copy: Copy
+      copied: Copied
+    common:
+      ok: OK
+      cancel: Cancel
+      close: Close
+      reason: Reason
+      none: "-"
+      all: All
+      apply: Filter
+      reset: Clear
+      required: Required
+      test: Test
+      toggle_password: Show or hide password
+      dot: ", "
+      comma: ", "
+      paren: " (%{text})"
+      dot_wide: ", "
+      paren_open: " ("
+      paren_close: ")"
+    statuses:
+      screening: Screening
+      enrolled: Enrolled
+      randomized: Randomized
+      treatment_ended: Treatment ended (follow-up)
+      completed: Completed
+      discontinued: Discontinued
+      screen_failed: Screen failure
+    visit_status:
+      complete: Complete
+      partial: In progress
+      empty: Not entered
+      query: Open queries
+      rand_wait: Awaiting randomization
+      not_opened: Not opened
+    schedule:
+      status:
+        done: Complete
+        undetermined: Date not set
+        planned: Planned
+        soon: Coming up
+        open: Due now
+        awaiting: Awaiting entry
+        overdue: Overdue
+      target: Planned %{target} (window %{start} to %{end})
+      due: Entry due %{due}
+      repeat: "Occurrence %{n}"
+      hint_item: Enter "%{anchor}" to see the schedule
+      hint_system: The schedule appears when the %{anchor} is set
+      next: "Next occurrence (%{n})"
+    form_status:
+      missing: Not created
+      not_started: Not started
+      in_progress: In progress
+      complete: Complete
+      query_open: Open queries
+      sdv_done: SDV done
+      signed: Signed
+      frozen: Frozen
+      locked: Locked
+    event_types:
+      scheduled: Scheduled
+      unscheduled: Unscheduled
+      log: Log
+      follow_up: Follow-up
+    subjects:
+      index:
+        title: "%{oid} Subjects"
+        version: Definition version %{version}
+        no_version: There is no UAT or published version, so subjects cannot be registered or entered. Deploy the definition to UAT from the "CRF & study setup" page.
+        register: Register a subject
+        register_title: Register a subject
+        register_site: Site
+        register_hint: The subject number (site number-sequence) and the registration date are assigned automatically. Do not enter personal information.
+        register_submit: Register
+        filter_site: Site
+        filter_status: Status
+        filter_q: Subject number
+        filter_q_placeholder: Prefix (e.g. 101-)
+        total: "%{total} subjects"
+        subject_no: Subject
+        site: Site
+        status: Status
+        queries: Queries
+        empty: No subjects.
+        clear_filters: Clear filters
+        repeats: "x%{count}"
+        registered_at: Registered at %{site}
+        withdrawn: Consent withdrawn
+        legend: Legend
+        no_forms: No forms to enter
+    subject:
+      title: Subject %{subject_no}
+      back: Back to subjects
+      info: Subject
+      site: Current site
+      registered_site: Registering site
+      enrolled_on: Registration date
+      eligibility_confirmed_on: Eligibility confirmation date
+      randomized_on: Randomization date
+      consent_date: Informed consent date
+      treatment_ended_on: Treatment end date
+      ended_on: Observation end date
+      consent_withdrawn_on: Consent withdrawal date
+      date_flow: Subject dates in order
+      admin_title: Administrative actions
+      dates:
+        from_form: "From the %{form} form"
+        not_entered: Not entered
+        in_progress: "%{value} (in progress)"
+      read_only: You cannot enter data at this site, so this page is read-only.
+      status:
+        title: Change status
+        to: New status
+        eligibility_date: Eligibility confirmation date
+        end_date: Observation end date
+        withdrawn_date: Consent withdrawal date (only if consent was withdrawn)
+        reason: Reason for the change
+        submit: Change status
+        correction_hint: Corrects the end record and returns to the previous status. The observation end and withdrawal dates are cleared (the randomization and treatment end dates are kept).
+        randomize_hint: Randomization (enrolled to randomized) is done on the randomization page.
+        treatment_hint: "\"Treatment ended (follow-up)\" is set when the %{form} form is marked complete (and reverts if it is reopened)."
+        observation_hint: Completion and discontinuation are set when the %{form} form is marked complete (by the reason; they revert if it is reopened).
+        none: No status change is available.
+      events:
+        title: Visits
+        open: Open visit
+        open_next: Open next repeat
+        repeat: Repeat %{n}
+        not_opened: Not opened
+        after_end_confirmed: Opened after observation end (confirmed)
+        retired: Retired
+        confirm_title: Open a visit after the subject ended
+        confirm_body: The subject has ended. Confirm that this visit took place on or before the observation end date.
+        confirm_ok: Open as a visit on or before the observation end date
+        repeat_label: "%{name} (repeat %{n})"
+        close: Close
+        row_counts: "Complete %{complete}, in progress %{in_progress}"
+        no_forms: This visit has no forms to enter.
+        no_forms_rand: This visit has no forms to enter. It becomes complete when the subject is randomized.
+        close_title: Close the visit
+        close_body: "%{name} will be closed and returned to not opened. No forms have been created, so no values are lost. The audit trail keeps both the opening and the closing. You can open it again later."
+        close_ok: Close the visit
+      transfer:
+        title: Site transfer
+        to: Destination site
+        reason: Reason (at least 5 characters)
+        submit: Review the transfer
+        hint: The subject moves as soon as you confirm (no request or approval). The subject number and the registering site do not change. Frozen or locked subjects cannot be moved.
+        none: There is no site to transfer to.
+        confirm_title: Move the subject to another site
+        subject: Subject
+        from: Current site
+        reason_short: Reason
+        confirm_body: After the move, staff at the destination site handle this subject, and staff at the current site can no longer enter data, sign or record SDV. The move is recorded in the audit trail.
+        cancel: Back
+        confirm_ok: Move with these details
+    form:
+      version: Definition version %{version}
+      back: Back to subject %{subject_no}
+      next: "Next form: %{name}"
+      event: "%{name} (repeat %{n})"
+      save: Save draft
+      save_complete: Complete
+      complete: Mark complete
+      reopen: Undo complete
+      reopen_title: Undo complete
+      reopen_reason: Reason
+      reopen_submit: Return to in progress
+      completed_by: Completed by %{name} at %{at}
+      read_only: You cannot enter data at this site, so this page is read-only.
+      not_done: Not done
+      reason_change: Reason for change
+      reason_not_done: Reason for not done
+      reason_clear: Reason for clearing
+      reason_placeholder: e.g. transcription error
+      derived: Derived
+      retired_item: Retired item
+      retired_choice: (retired)
+      hidden_has_value: This item is hidden by its display condition. Clear the value.
+      choose: Select
+      add_row: Add row
+      remove_row: Remove row
+      undo_remove: Undo remove
+      remove_title: Remove row
+      remove_reason: Reason for removal
+      remove_submit: Mark for removal
+      remove_pending: "Removed when saved (reason: %{reason})"
+      remove_pending_no_reason: Removed when saved.
+      remove_no_reason_body: This row has not been completed yet, so no reason is needed. The row's values are kept and the removal is recorded in the audit trail.
+      removed: Removed (%{reason})
+      removed_no_reason: Removed
+      no_rows: No rows.
+      # Row-level completion (forms of log visits. DS-05 decision 12)
+      row_level_hint: This form is saved and marked complete row by row (one event per row). The form is complete when all rows are complete.
+      row_save: Save draft
+      row_save_complete: Complete
+      row_complete: Mark complete
+      row_reopen: Reopen
+      row_reopen_title: Reopen row %{n}
+      row_remove_submit: Remove the row
+      row_completed_by: Completed by %{name} at %{at}
+      row_confirm_reopen_body: This change leaves a visible required item of the row empty. If you save, the row goes back to in progress.
+      row: Row %{n}
+      new_row: New row
+      rows:
+        all: All %{n}
+        queries: Queries %{n}
+        problems: Errors/warnings %{n}
+        missing: Missing %{n}
+        in_progress: In progress %{n}
+        search: Search
+        count: "%{shown} of %{n} rows"
+        expand_all: Expand all
+        collapse_all: Collapse all
+        summary_sep: " | "
+        none: No rows match.
+        hidden_unsaved: "%{n} row(s) with unsaved input are hidden by the filter."
+        badge_queries: Queries %{n}
+        badge_problems: Errors/warnings %{n}
+        badge_missing: Missing %{n}
+        badge_unsaved: Unsaved
+        badge_removed: Removed
+        badge_complete: Complete
+        badge_in_progress: In progress
+      history: Value history
+      history_title: Value history %{item}
+      history_empty: No history.
+      history_at: Time
+      history_user: User
+      history_value: Value
+      history_reason: Reason
+      reason_before_complete: Before completion (no reason needed)
+      history_origin:
+        human: Entry
+        system: Derived
+        ai_assisted: AI assisted
+      not_done_value: Not done
+      empty_value: (empty)
+      errors_title: There are input errors
+      stale_title: Someone else saved first
+      stale_body: This form changed after you opened it. Reopen it and enter again (your input has not been saved).
+      reload: Reopen
+      confirm_reopen_title: Undo complete
+      confirm_reopen_body: This change empties a visible required item. Saving returns this form to in progress.
+      confirm_reopen_ok: Return to in progress and save
+      eval_failed: Display conditions and derived values could not be checked. They are checked again when you save.
+      check_query_open: Query open
+      check_query_answered: Query answered
+      confirm_complete_title: Mark as complete
+      confirm_complete_body: "%{n} value(s) do not pass the edit checks. Marking the form complete raises queries for them. Fix what you can first."
+      confirm_complete_dirty: Unsaved input is checked again after it is saved (the count may change).
+      confirm_complete_back: Go back and fix
+      confirm_complete_ok: Mark as complete
+      partial:
+        open: Open the calendar
+        day_unknown: Day unknown (%{value})
+        month_unknown: Month and day unknown (%{value})
+      placeholders:
+        date: YYYY-MM-DD
+        partial_date: YYYY-MM-DD (UN if unknown, e.g. 2026-03-UN or 2026-UN-UN)
+        partial_date_day: YYYY-MM-DD (UN if the day is unknown, e.g. 2026-03-UN)
+        datetime: YYYY-MM-DD HH:MM
+        time: HH:MM

@@ -1,0 +1,17 @@
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+# Overwrite or add rules to create your own house style
+#
+# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
+# Layout/SpaceInsideArrayLiteralBrackets:
+#   Enabled: false
+
+# 検証エンジンの写し（spec/ruby/lib と同じであることを spec/config/edc_spec_copies_spec.rb で確かめる）。直すのは元のほう
+inherit_mode:
+  merge:
+    - Exclude
+AllCops:
+  Exclude:
+    - "lib/edc_spec/ecdsl.rb"
+    - "lib/edc_spec/spec_yaml.rb"

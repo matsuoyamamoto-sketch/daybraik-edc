@@ -1,0 +1,703 @@
+# =====================================================================
+# サンプル試験スペック（架空の第 II 相二重盲検比較試験）
+# スキーマ: ../schema/study_spec.schema.json  解説: ../docs/study_spec_guide.md
+# =====================================================================
+spec_version: "0.1"
+
+study:
+  oid: EXAMPLE-001
+  name: {ja: 架空薬 XY-123 の第 II 相無作為化二重盲検比較試験, en: A Phase II Randomized Double-blind Study of XY-123}
+  phase: II
+  protocol:
+    number: EX-001
+    title: {ja: 進行固形がん患者を対象とした XY-123 の第 II 相試験, en: Phase II Study of XY-123 in Advanced Solid Tumors}
+    version: "1.0"
+    date: 2026-11-01
+    file: protocol/EX-001_v1.0.docx
+  regulatory_category: gcp
+  blinding: double_blind
+  languages: [ja, en]
+  retention_years: 25
+  subjects:                             # 症例の日付はフォームが原本（DS-05 4.2）
+    consent_date: IC.DSSTDAT            # 同意取得日（症例の詳細に出すだけ）
+    treatment_end: DSEOT.DSSTDAT        # 治療終了のフォームの入力完了で「治療終了（観察中）」
+    observation_end:                    # 観察終了のフォームの入力完了で「完了」か「中止」
+      date: DSEOS.DSSTDAT
+      reason: DSEOS.DSDECOD
+      completed: [COMPLETED]            # 完了とする終了理由（ほかは中止）
+      withdrawal_date: DSEOS.DSWDDAT    # 同意撤回日（中止のときだけ症例の撤回日に入る）
+  visit_schedule:                       # Visit の予定（DS-05 7.2。起点と許容範囲は events[].window）
+    entry_grace_days: 14                # 入力期限 = 許容範囲の終わり＋14 日（省略時も 14 日）
+  ai:
+    enabled: true
+    reference_date: SYS.RANDDT          # 相対日（Day 表記）の起点 = 割付日
+    reference_fallback: IC.DSSTDAT      # 割付前の症例は同意取得日を起点にする
+  signatures:                           # 責任医師の電子署名（DS-10）。GCP の既定は症例単位
+    level: subject
+  sdv:                                  # SDV（DS-10）。GCP の既定は使う
+    full_first_subjects: 3              # 各施設の最初の 3 例は全項目が対象
+
+# ---------------------------------------------------------------------
+codelists:
+  - oid: CL.NY
+    name: {ja: はい/いいえ, en: No Yes Response}
+    data_type: text
+    cdisc_ct: {codelist_code: C66742, version: "2025-09-26"}
+    items:
+      - {code: Y, decode: {ja: はい, en: "Yes"}}
+      - {code: N, decode: {ja: いいえ, en: "No"}}
+
+  - oid: CL.SEX
+    name: {ja: 性別, en: Sex}
+    data_type: text
+    cdisc_ct: {codelist_code: C66731, version: "2025-09-26"}
+    items:
+      - {code: M, decode: {ja: 男性, en: Male}}
+      - {code: F, decode: {ja: 女性, en: Female}}
+
+  - oid: CL.ECOG
+    name: {ja: ECOG PS, en: ECOG Performance Status}
+    data_type: integer
+    items:
+      - {code: 0, decode: {ja: "0: 無症状で社会活動ができる", en: "0: Fully active"}}
+      - {code: 1, decode: {ja: "1: 軽度の症状があるが歩行・軽作業可能", en: "1: Restricted in strenuous activity"}}
+      - {code: 2, decode: {ja: "2: 歩行・身の回りのことは可能", en: "2: Ambulatory, capable of self-care"}}
+      - {code: 3, decode: {ja: "3: 身の回りのことはある程度可能", en: "3: Capable of only limited self-care"}}
+      - {code: 4, decode: {ja: "4: 全く動けない", en: "4: Completely disabled"}}
+
+  - oid: CL.GRADE
+    name: {ja: CTCAE Grade, en: CTCAE Grade}
+    data_type: integer
+    items:
+      - {code: 1, decode: "Grade 1"}
+      - {code: 2, decode: "Grade 2"}
+      - {code: 3, decode: "Grade 3"}
+      - {code: 4, decode: "Grade 4"}
+      - {code: 5, decode: "Grade 5"}
+
+  - oid: CL.REL
+    name: {ja: 因果関係, en: Causality}
+    data_type: text
+    items:
+      - {code: RELATED, decode: {ja: 関連あり, en: Related}}
+      - {code: NOT RELATED, decode: {ja: 関連なし, en: Not Related}}
+
+  - oid: CL.DSREAS
+    name: {ja: 治療終了理由, en: Reason for Treatment Discontinuation}
+    data_type: text
+    cdisc_ct: {codelist_code: C66727, version: "2025-09-26", extensible: true}
+    items:
+      - {code: COMPLETED, decode: {ja: 規定の治療を完了, en: Completed}}
+      - {code: PROGRESSIVE DISEASE, decode: {ja: 病勢進行, en: Progressive Disease}}
+      - {code: ADVERSE EVENT, decode: {ja: 有害事象, en: Adverse Event}}
+      - {code: WITHDRAWAL BY SUBJECT, decode: {ja: 被験者の申し出, en: Withdrawal by Subject}}
+      - {code: DEATH, decode: {ja: 死亡, en: Death}}
+      - {code: OTHER, decode: {ja: その他, en: Other}}
+
+  - oid: CL.DSEOS
+    name: {ja: 観察終了理由, en: Reason for End of Study}
+    data_type: text
+    cdisc_ct: {codelist_code: C66727, version: "2025-09-26", extensible: true}
+    items:
+      - {code: COMPLETED, decode: {ja: 規定の観察を完了, en: Completed}}
+      - {code: DEATH, decode: {ja: 死亡, en: Death}}
+      - {code: LOST TO FOLLOW-UP, decode: {ja: 追跡不能, en: Lost to Follow-up}}
+      - {code: WITHDRAWAL BY SUBJECT, decode: {ja: 同意撤回, en: Withdrawal by Subject}}
+      - {code: OTHER, decode: {ja: その他, en: Other}}
+
+  - oid: CL.SURV
+    name: {ja: 生存状況, en: Survival Status}
+    data_type: text
+    items:
+      - {code: ALIVE, decode: {ja: 生存, en: Alive}}
+      - {code: DEAD, decode: {ja: 死亡, en: Dead}}
+      - {code: UNKNOWN, decode: {ja: 不明, en: Unknown}}
+
+  - oid: CL.IECRIT
+    name: {ja: 適格性基準, en: Eligibility Criteria}
+    data_type: text
+    items:
+      - {code: IN01, decode: {ja: "選択基準1: 18 歳以上", en: "IN01: Age >= 18"}}
+      - {code: IN02, decode: {ja: "選択基準2: ECOG PS 0-1", en: "IN02: ECOG PS 0-1"}}
+      - {code: EX01, decode: {ja: "除外基準1: 活動性の重複がん", en: "EX01: Active double cancer"}}
+
+# ---------------------------------------------------------------------
+events:
+  - oid: SCR
+    name: {ja: スクリーニング, en: Screening}
+    type: scheduled
+    visitnum: 1
+    window: {anchor: SYS.RANDDT, target_day: -14, minus: 14, plus: 13}   # 起点は割付日（Day 1）
+    forms: [IC, DM, IE, VS, ECOG]
+    source: {version: "1.0", section: "8.1 SoA"}
+
+  - oid: RAND
+    name: {ja: 登録・割付（Day 1）, en: Randomization (Day 1)}
+    type: scheduled
+    visitnum: 2
+    forms: [VS]
+    source: {version: "1.0", section: "8.1 SoA"}
+
+  - oid: W4
+    name: {ja: 4 週目, en: Week 4}
+    type: scheduled
+    visitnum: 3
+    window: {anchor: SYS.RANDDT, target_day: 29, minus: 3, plus: 3}
+    forms: [VS, ECOG]
+    source: {version: "1.0", section: "8.1 SoA"}
+
+  - oid: EOT
+    name: {ja: 治療終了時, en: End of Treatment}
+    type: scheduled
+    visitnum: 90
+    forms: [VS, ECOG, DSEOT]
+    source: {version: "1.0", section: "8.1 SoA"}
+
+  - oid: FU
+    name: {ja: 追跡調査, en: Follow-up}
+    type: follow_up
+    visitnum: 100
+    repeating: true
+    max_repeats: 20
+    window: {anchor: DSEOT.DSSTDAT, target_day: 85, minus: 14, plus: 14, interval_days: 84}   # 治療終了日を Day 1 に 12 週ごと
+    forms: [SURV]
+    source: {version: "1.0", section: "8.3"}
+
+  - oid: EOS
+    name: {ja: 観察終了, en: End of Study}
+    type: scheduled
+    visitnum: 110
+    forms: [DSEOS]
+    source: {version: "1.0", section: "6.5"}
+
+  - oid: LOG
+    name: {ja: 随時記録, en: Log}
+    type: log
+    forms: [AE, CM]
+
+# ---------------------------------------------------------------------
+forms:
+  # ---- 同意 ------------------------------------------------------------
+  - oid: IC
+    name: {ja: 同意取得, en: Informed Consent}
+    domains: [DS, DM]
+    source: {version: "1.0", section: "4.1"}
+    item_groups:
+      - oid: IC_MAIN
+        items:
+          - oid: DSSTDAT
+            label: {ja: 同意取得日, en: Date of Informed Consent}
+            data_type: date
+            required: true
+            cutoff_date: true             # データの出力のカットオフの基準の日付（DS-12 決定 24）
+            cdash: DSSTDAT
+            sdtm:
+              - {domain: DS, variable: DSSTDTC, when: "DSDECOD = INFORMED CONSENT OBTAINED"}
+              - {domain: DM, variable: RFICDTC}
+
+  # ---- 患者背景 ----------------------------------------------------------
+  - oid: DM
+    name: {ja: 患者背景, en: Demographics}
+    domains: [DM]
+    source: {version: "1.0", section: "8.2.1"}
+    item_groups:
+      - oid: DM_MAIN
+        items:
+          - oid: BRTHDAT
+            label: {ja: 生年月日, en: Date of Birth}
+            data_type: partial_date
+            required: true
+            identifiable: true
+            ai_exposure: mask
+            help: {ja: 日が不明の場合は UN と入力, en: Enter UN if day is unknown}
+            cdash: BRTHDAT
+            sdtm: [{domain: DM, variable: BRTHDTC}]
+          - oid: AGE
+            label: {ja: 年齢（同意取得時）, en: Age at Consent}
+            data_type: integer
+            cdash: AGE
+            unit: {ja: 歳, en: years}
+            derivation: "age(DM.BRTHDAT, IC.DSSTDAT)"
+            sdtm: [{domain: DM, variable: AGE}]
+          - oid: SEX
+            label: {ja: 性別, en: Sex}
+            data_type: single_choice
+            codelist: CL.SEX
+            control: radio
+            required: true
+            cdash: SEX
+            sdtm: [{domain: DM, variable: SEX}]
+
+  # ---- 適格性 ------------------------------------------------------------
+  - oid: IE
+    name: {ja: 適格性確認, en: Eligibility}
+    domains: [IE]
+    sdv: true                           # 全項目が SDV の対象
+    source: {version: "1.0", section: "5"}
+    item_groups:
+      - oid: IE_MAIN
+        items:
+          - oid: IEYN
+            label: {ja: すべての選択基準を満たし、除外基準に該当しない, en: Met all eligibility criteria}
+            data_type: single_choice
+            cdash: IEYN
+            codelist: CL.NY
+            control: radio
+            required: true
+            not_submitted: true
+      - oid: IE_UNMET
+        label: {ja: 満たさなかった基準, en: Criteria Not Met}
+        repeating: true
+        layout: table
+        sample_rows: 3
+        items:
+          - oid: IETESTCD
+            label: {ja: 基準, en: Criterion}
+            data_type: single_choice
+            cdash: IETESTCD
+            codelist: CL.IECRIT
+            control: dropdown
+            show_if: "IE.IEYN == 'N'"
+            sdtm: [{domain: IE, variable: IETESTCD}]
+
+  # ---- バイタルサイン -----------------------------------------------------
+  - oid: VS
+    name: {ja: バイタルサイン, en: Vital Signs}
+    domains: [VS]
+    source: {version: "1.0", section: "8.2.3"}
+    item_groups:
+      - oid: VS_MAIN
+        items:
+          - oid: VSDAT
+            label: {ja: 測定日, en: Date of Measurement}
+            data_type: date
+            cdash: VSDAT
+            required: true
+            cutoff_date: true
+            sdtm: [{domain: VS, variable: VSDTC}]
+          - oid: SYSBP
+            label: {ja: 収縮期血圧, en: Systolic BP}
+            data_type: integer
+            cdash: SYSBP
+            unit: mmHg
+            range: {min: 40, max: 300}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = SYSBP", fixed: {VSORRESU: "mmHg"}}]
+          - oid: DIABP
+            label: {ja: 拡張期血圧, en: Diastolic BP}
+            data_type: integer
+            cdash: DIABP
+            unit: mmHg
+            range: {min: 20, max: 200}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = DIABP", fixed: {VSORRESU: "mmHg"}}]
+          - oid: PULSE
+            label: {ja: 脈拍数, en: Pulse Rate}
+            data_type: integer
+            cdash: PULSE
+            unit: {ja: 回/分, en: beats/min}
+            range: {min: 20, max: 250}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = PULSE", fixed: {VSORRESU: "beats/min"}}]
+          - oid: WEIGHT
+            label: {ja: 体重, en: Weight}
+            data_type: float
+            cdash: WEIGHT
+            significant_digits: 1
+            unit: kg
+            range: {min: 20, max: 250}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = WEIGHT", fixed: {VSORRESU: "kg"}}]
+
+  # ---- ECOG PS -----------------------------------------------------------
+  - oid: ECOG
+    name: {ja: ECOG Performance Status, en: ECOG Performance Status}
+    domains: [RS]
+    source: {version: "1.0", section: "8.2.2"}
+    item_groups:
+      - oid: ECOG_MAIN
+        items:
+          - oid: RSDAT
+            label: {ja: 評価日, en: Assessment Date}
+            data_type: date
+            required: true
+            cutoff_date: true
+            sdtm: [{domain: RS, variable: RSDTC}]
+          - oid: ECOG101
+            label: {ja: ECOG PS, en: ECOG PS}
+            data_type: single_choice
+            cdash: ECOG101
+            codelist: CL.ECOG
+            control: radio
+            required: true
+            sdtm: [{domain: RS, variable: RSORRES, when: "RSTESTCD = ECOG101"}]
+
+  # ---- 治療終了 ----------------------------------------------------------
+  - oid: DSEOT
+    name: {ja: 治療終了, en: End of Treatment}
+    domains: [DS]
+    source: {version: "1.0", section: "6.4"}
+    item_groups:
+      - oid: DSEOT_MAIN
+        items:
+          - oid: DSSTDAT
+            label: {ja: 治療終了日, en: Date of End of Treatment}
+            data_type: date
+            cdash: DSSTDAT
+            required: true
+            cutoff_date: true
+            sdtm: [{domain: DS, variable: DSSTDTC, when: "DSCAT = DISPOSITION EVENT"}]
+          - oid: DSDECOD
+            label: {ja: 終了理由, en: Reason}
+            data_type: single_choice
+            cdash: DSDECOD
+            codelist: CL.DSREAS
+            control: radio
+            required: true
+            sdtm: [{domain: DS, variable: DSDECOD}]
+          - oid: DSTERM
+            label: {ja: その他の理由（詳細）, en: Specify Other}
+            data_type: text
+            cdash: DSTERM
+            length: 200
+            show_if: "DSEOT.DSDECOD == 'OTHER'"
+            sdtm: [{domain: DS, variable: DSTERM}]
+
+  # ---- 観察終了 ----------------------------------------------------------
+  - oid: DSEOS
+    name: {ja: 観察終了, en: End of Study}
+    domains: [DS]
+    source: {version: "1.0", section: "6.5"}
+    item_groups:
+      - oid: DSEOS_MAIN
+        items:
+          - oid: DSSTDAT
+            label: {ja: 観察終了日, en: Date of End of Study}
+            data_type: date
+            cdash: DSSTDAT
+            required: true
+            cutoff_date: true
+            sdtm: [{domain: DS, variable: DSSTDTC, when: "DSCAT = DISPOSITION EVENT"}]
+          - oid: DSDECOD
+            label: {ja: 終了理由, en: Reason}
+            data_type: single_choice
+            cdash: DSDECOD
+            codelist: CL.DSEOS
+            control: radio
+            required: true
+            sdtm: [{domain: DS, variable: DSDECOD}]
+          - oid: DSWDDAT
+            label: {ja: 同意撤回日, en: Date of Consent Withdrawal}
+            data_type: date
+            required: true
+            show_if: "DSEOS.DSDECOD == 'WITHDRAWAL BY SUBJECT'"
+            sdtm: [{domain: DS, variable: DSSTDTC, when: "DSDECOD = WITHDRAWAL BY SUBJECT"}]
+          - oid: DSTERM
+            label: {ja: その他の理由（詳細）, en: Specify Other}
+            data_type: text
+            cdash: DSTERM
+            length: 200
+            show_if: "DSEOS.DSDECOD == 'OTHER'"
+            sdtm: [{domain: DS, variable: DSTERM}]
+
+  # ---- 追跡調査 ----------------------------------------------------------
+  - oid: SURV
+    name: {ja: 生存追跡, en: Survival Follow-up}
+    domains: [SS]
+    source: {version: "1.0", section: "8.3"}
+    item_groups:
+      - oid: SURV_MAIN
+        items:
+          - oid: SSDAT
+            label: {ja: 確認日, en: Date of Contact}
+            data_type: date
+            required: true
+            cutoff_date: true
+            sdtm: [{domain: SS, variable: SSDTC}]
+          - oid: SURVSTAT
+            label: {ja: 生存状況, en: Survival Status}
+            data_type: single_choice
+            cdash: SURVSTAT
+            codelist: CL.SURV
+            control: radio
+            required: true
+            sdtm: [{domain: SS, variable: SSORRES, when: "SSTESTCD = SURVSTAT"}]
+
+  # ---- 有害事象（ログ形式・縦型） -------------------------------------------
+  - oid: AE
+    name: {ja: 有害事象, en: Adverse Events}
+    domains: [AE]
+    sdv: true
+    instructions: {ja: 同意取得日以降に発現した有害事象を 1 事象 1 件で記録する, en: Record each AE after informed consent}
+    source: {version: "1.0", section: "9.1"}
+    item_groups:
+      - oid: AE_MAIN
+        repeating: true
+        layout: vertical
+        summary_items: [AETERM, AESTDAT, AETOXGR]
+        items:
+          - oid: AETERM
+            label: {ja: 有害事象名, en: Adverse Event Term}
+            data_type: text
+            cdash: AETERM
+            length: 200
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            control: textarea
+            sdtm: [{domain: AE, variable: AETERM}]
+          - oid: AESTDAT
+            label: {ja: 発現日, en: Start Date}
+            data_type: partial_date
+            cdash: AESTDAT
+            required: true
+            cutoff_date: true             # 行の日付（発現日がカットオフより後の行は出さない）
+            sdtm: [{domain: AE, variable: AESTDTC}]
+          - oid: AEONGO
+            label: {ja: 継続中, en: Ongoing}
+            data_type: single_choice
+            cdash: AEONGO
+            codelist: CL.NY
+            control: radio
+            required: true
+            not_submitted: true
+          - oid: AEENDAT
+            label: {ja: 転帰日, en: End Date}
+            data_type: partial_date
+            cdash: AEENDAT
+            show_if: "AE.AEONGO == 'N'"
+            cutoff_end:                   # 転帰日がカットオフより後なら出力で空にし、継続中の印を付けて継続中 = はいにする
+              set: {AEONGO: "Y"}
+            sdtm: [{domain: AE, variable: AEENDTC}]
+          - oid: AETOXGR
+            label: {ja: 最悪 Grade, en: Worst CTCAE Grade}
+            data_type: single_choice
+            cdash: AETOXGR
+            codelist: CL.GRADE
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AETOXGR}]
+          - oid: AESER
+            label: {ja: 重篤, en: Serious}
+            data_type: single_choice
+            cdash: AESER
+            codelist: CL.NY
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AESER}]
+          - oid: AEREL
+            label: {ja: 治験薬との因果関係, en: Relationship to Study Drug}
+            data_type: single_choice
+            cdash: AEREL
+            codelist: CL.REL
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AEREL}]
+          - oid: AEIRR
+            label: {ja: インフュージョンリアクション, en: Infusion-related Reaction}
+            data_type: single_choice
+            codelist: CL.NY
+            control: radio
+            sdtm: [{domain: SUPPAE, variable: QVAL, qnam: AEIRR}]
+            origin: ai
+
+  # ---- 併用薬（ログ形式・表型） ---------------------------------------------
+  - oid: CM
+    name: {ja: 併用薬, en: Concomitant Medications}
+    domains: [CM]
+    source: {version: "1.0", section: "6.5"}
+    item_groups:
+      - oid: CM_MAIN
+        repeating: true
+        layout: table
+        sample_rows: 5
+        items:
+          - oid: CMTRT
+            label: {ja: 薬剤名, en: Medication}
+            data_type: text
+            cdash: CMTRT
+            length: 100
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            sdtm: [{domain: CM, variable: CMTRT}]
+          - oid: CMINDC
+            label: {ja: 使用理由, en: Indication}
+            data_type: text
+            cdash: CMINDC
+            length: 100
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            sdtm: [{domain: CM, variable: CMINDC}]
+          - oid: CMSTDAT
+            label: {ja: 開始日, en: Start Date}
+            data_type: partial_date
+            cdash: CMSTDAT
+            allow_unknown: month_day   # 前から使っている薬は開始の年だけ分かることがある（省略時は日の不明だけ）
+            cutoff_date: true
+            help: {ja: 月・日が不明なら UN と入力, en: Enter UN if the month or day is unknown}
+            sdtm: [{domain: CM, variable: CMSTDTC}]
+          - oid: CMONGO
+            label: {ja: 継続, en: Ongoing}
+            data_type: single_choice
+            cdash: CMONGO
+            codelist: CL.NY
+            control: checkbox
+            # SDTM の CMENRTPT は値（ONGOING）と基準時点（CMENTPT）が要る。基準時点は固定の値で書き、値の変換（Y → ONGOING）は
+            # SDTM のマッピング仕様書に書く（spec の注釈では値の変換を書けない。SDTM は EDC の外。design/open_items.md OI-B18）
+            sdtm: [{domain: CM, variable: CMENRTPT, fixed: {CMENTPT: "END OF STUDY"}}]
+          - oid: CMENDAT
+            label: {ja: 終了日, en: End Date}
+            data_type: partial_date
+            cdash: CMENDAT
+            show_if: "CM.CMONGO != 'Y'"
+            cutoff_end:
+              set: {CMONGO: "Y"}
+            sdtm: [{domain: CM, variable: CMENDTC}]
+
+# ---------------------------------------------------------------------
+edit_checks:
+  - oid: EC.DM.001
+    name: {ja: 年齢 18 歳以上, en: Age >= 18}
+    category: protocol
+    target: DM.BRTHDAT
+    assert: "DM.AGE >= 18"
+    message: {ja: 同意取得時の年齢が 18 歳未満です。生年月日をご確認ください。, en: Age at consent is under 18. Please verify date of birth.}
+    source: {version: "1.0", section: "5.1"}
+    tests:
+      - {name: 成人, data: {DM.AGE: 45}, expect: pass}
+      - {name: 未成年, data: {DM.AGE: 17}, expect: fail}
+      - {name: 未計算, data: {}, expect: skip}
+
+  - oid: EC.VS.001
+    name: {ja: 収縮期血圧のソフトレンジ, en: SBP soft range}
+    category: range
+    target: VS.SYSBP
+    assert: "VS.SYSBP >= 80 and VS.SYSBP <= 200"
+    message: {ja: 収縮期血圧が想定範囲（80-200 mmHg）外です。ご確認ください。, en: SBP is outside 80-200 mmHg. Please verify.}
+    tests:
+      - {data: {VS.SYSBP: 120}, expect: pass}
+      - {data: {VS.SYSBP: 230}, expect: fail}
+
+  - oid: EC.VS.002
+    name: {ja: 拡張期血圧 < 収縮期血圧, en: DBP < SBP}
+    category: consistency
+    target: VS.DIABP
+    assert: "VS.DIABP < VS.SYSBP"
+    message: {ja: 拡張期血圧が収縮期血圧以上です。ご確認ください。, en: DBP is not lower than SBP.}
+    tests:
+      - {data: {VS.SYSBP: 120, VS.DIABP: 80}, expect: pass}
+      - {data: {VS.SYSBP: 80, VS.DIABP: 90}, expect: fail}
+      - {data: {VS.SYSBP: 120}, expect: skip}
+
+  - oid: EC.VS.003
+    name: {ja: 体重のベースラインからの変化 10% 以内, en: Weight change within 10% of baseline}
+    category: cross_visit
+    target: VS.WEIGHT
+    condition: "not is_blank(VS.WEIGHT@SCR)"
+    assert: "abs(VS.WEIGHT - VS.WEIGHT@SCR) / VS.WEIGHT@SCR <= 0.1"
+    message: {ja: スクリーニング時から体重が 10% を超えて変化しています。ご確認ください。, en: Weight changed more than 10% from screening.}
+    run_on: [batch]
+    tests:
+      - {data: {VS.WEIGHT: 62.0, VS.WEIGHT@SCR: 60.0}, expect: pass}
+      - {data: {VS.WEIGHT: 50.0, VS.WEIGHT@SCR: 60.0}, expect: fail}
+
+  - oid: EC.AE.001
+    name: {ja: 転帰日 ≧ 発現日, en: AE end date on or after start date}
+    category: consistency
+    target: AE.AEENDAT
+    assert: "AE.AEENDAT >= AE.AESTDAT"
+    message: {ja: 転帰日が発現日より前です。ご確認ください。, en: AE end date is before start date.}
+    tests:
+      - {data: {AE.AESTDAT: "2026-12-01", AE.AEENDAT: "2026-12-05"}, expect: pass}
+      - {data: {AE.AESTDAT: "2026-12-10", AE.AEENDAT: "2026-12-05"}, expect: fail}
+      - {name: 部分日付で判定不能, data: {AE.AESTDAT: "2026-12", AE.AEENDAT: "2026-12-05"}, expect: skip}
+
+  - oid: EC.AE.002
+    name: {ja: 発現日 ≧ 同意取得日, en: AE start on or after consent}
+    category: cross_form
+    target: AE.AESTDAT
+    assert: "AE.AESTDAT >= IC.DSSTDAT"
+    message: {ja: 発現日が同意取得日より前です。既往歴として扱うべきかご確認ください。, en: AE started before consent. Consider medical history.}
+    tests:
+      - {data: {AE.AESTDAT: "2026-12-01", IC.DSSTDAT: "2026-11-20"}, expect: pass}
+      - {data: {AE.AESTDAT: "2026-11-01", IC.DSSTDAT: "2026-11-20"}, expect: fail}
+      - {name: 月単位で判定可能, data: {AE.AESTDAT: "2026-10", IC.DSSTDAT: "2026-11-20"}, expect: fail}
+
+  - oid: EC.IE.001
+    name: {ja: 不適格時の基準入力, en: Unmet criterion required}
+    category: consistency
+    target: IE.IEYN
+    condition: "IE.IEYN == 'N'"
+    assert: "count(IE.IETESTCD) >= 1"
+    message: {ja: 満たさなかった基準を 1 つ以上選択してください。, en: Select at least one unmet criterion.}
+    tests:
+      - {data: {IE.IEYN: "N", IE.IETESTCD: ["IN02"]}, expect: pass}
+      - {data: {IE.IEYN: "N", IE.IETESTCD: []}, expect: fail}
+      - {data: {IE.IEYN: "Y"}, expect: skip}
+
+# ---------------------------------------------------------------------
+randomization:
+  method: minimization
+  trigger_event: RAND
+  eligibility_form: IE
+  arms:
+    - {code: A, name: {ja: XY-123 群, en: XY-123}, ratio: 1}
+    - {code: B, name: {ja: プラセボ群, en: Placebo}, ratio: 1}
+  factors:
+    - item: ECOG.ECOG101
+      weight: 1
+      # 選択基準は PS 0-1 なので、水準は 0 と 1（条件は >= 1 のまま。誤って 2 以上を入れても水準が決まり、選択基準の検査で
+      # 不適格が分かる。design/open_items.md OI-B17。2026-12-21 に "1-2" から改めた）
+      levels:
+        - {code: "0", condition: "ECOG.ECOG101 == 0"}
+        - {code: "1", condition: "ECOG.ECOG101 >= 1"}
+    - item: DM.SEX
+      weight: 1
+    - item: DM.AGE
+      weight: 1
+      levels:
+        - {code: "<65", condition: "DM.AGE < 65"}
+        - {code: ">=65", condition: "DM.AGE >= 65"}
+  minimization:
+    imbalance: range
+    p_best: 0.8
+
+# ---------------------------------------------------------------------
+# ロール（解説: ../docs/study_spec_guide.md 13 章。design/open_items.md OI-A11。教育訓練は EDC の外。2026-12-19）
+#   公開（UAT 展開・本番の承認）のときに EDC のロールへ写す。roles を省くと、試験の作成時に入る標準のロール
+#   （../schema/standard_roles.yaml）をそのまま使う。書くなら標準のロールもすべて書く（使わないものは retired）。
+#   この見本は、標準のロールに試験に固有のロール（PHARMACIST）を 1 つ足した例
+# ---------------------------------------------------------------------
+roles:
+  - code: PI
+    name: {ja: 責任医師, en: Principal Investigator}
+    site_scoped: true
+    permissions: [study.read, data.view, data.entry, query.read, query.answer, form.sign, rand.allocate, rand.emergency_unblind, user.manage]
+  - code: SUBI
+    name: {ja: 分担医師, en: Sub-investigator}
+    site_scoped: true
+    permissions: [study.read, data.view, data.entry, query.read, query.answer, rand.allocate]
+  - code: CRC
+    name: {ja: 臨床研究コーディネーター, en: Clinical Research Coordinator}
+    site_scoped: true
+    permissions: [study.read, data.view, data.entry, query.read, query.answer]
+  - code: PHARMACIST
+    name: {ja: 治験薬管理者, en: Investigational Product Manager}
+    site_scoped: true
+    permissions: [data.view, query.read]
+  - code: MONITOR
+    name: {ja: モニター, en: Monitor}
+    permissions: [study.read, data.view, query.read, query.raise, sdv.record, kri.read]
+  - code: DM
+    name: {ja: データマネージャー, en: Data Manager}
+    permissions: [study.read, spec.define, spec.review, uat.test, check.run, release.request, data.view, data.read_ai,
+                  query.read, query.raise, query.draft, query.approve_draft, form.lock, export.blinded, export.identifiable, site.manage, user.manage,
+                  kri.read, audit.read, study.lifecycle, rand.key_open_request]
+  - code: LEAD_DM
+    name: {ja: データマネジメント責任者, en: Lead Data Manager}
+    permissions: [study.read, data.view, spec.review, uat.test, release.approve, alert.receive, user.manage, form.unlock_approve,
+                  query.read, kri.read, audit.read, study.lifecycle_approve, rand.key_open_approve]
+  - code: STUDY_OFFICE
+    name: {ja: 研究事務局, en: Study Office}
+    permissions: [study.read, query.read, kri.read]
+  - code: STAT
+    name: {ja: 統計担当者（盲検）, en: Statistician (blinded)}
+    permissions: [study.read, export.blinded, kri.read]
+  - code: RAND_MGR
+    name: {ja: 割付責任者（非盲検）, en: Randomization Manager (unblinded)}
+    blinded: false
+    permissions: [study.read, rand.unblinded_view, rand.list_upload, export.blinded]

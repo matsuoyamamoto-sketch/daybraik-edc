@@ -1,0 +1,281 @@
+# クエリ（DS-07）の画面・メール・エラーの文言。英語は queries.en.yml（項目をそろえる。spec/config/locales_spec.rb）
+ja:
+  queries:
+    title: クエリ
+    intro: 項目ごとのクエリです。行を選ぶと、右にやりとりのパネルが開きます。
+    event_repeat: "%{name}（%{n} 回目）"
+    origins:
+      system: システム
+      dm: DM
+      monitor: モニター
+      ai_draft: AI 下書き
+    statuses:
+      open: 未回答
+      answered: 回答済み
+      closed: 閉じた
+      cancelled: 取り消し
+    close_kinds:
+      auto: 自動で閉じた
+      data_correct: データは正しい
+      resolved: 確認して閉じた
+    kinds:
+      raise: 発行
+      answer: 回答
+      requery: 再質問
+      close: クローズ
+      cancel: 取り消し
+    value_empty: （値なし）
+    value_not_done: 未実施
+    filters:
+      open: 未回答
+      answered: 確認待ち（回答済み）
+      unresolved: 未解決（すべて）
+      closed: 閉じた・取り消し
+      all: すべて
+    raised: クエリ %{label} を出しました。
+    done:
+      answer: クエリ %{label} に回答しました。
+      requery: クエリ %{label} に再質問しました。
+      resolve: クエリ %{label} を閉じました。
+      data_correct: クエリ %{label} を「データは正しい」で閉じました。
+      cancel: クエリ %{label} を取り消しました。
+    answer_reminder: このフォームに未回答のクエリが %{n} 件あります。値を直した項目のクエリには、回答も書いてください。
+    warnings:
+      day_in_text: 文面に相対日（Day n など）があります。施設は Day を知らないため、日付は項目名（発現日など）で示してください。
+      blinded_term: 文面に群・割付に触れる語があります（盲検試験）。盲検が破れないか確かめてください。
+    errors:
+      text_length: 文面は %{min}〜%{max} 文字で入力してください。
+      site_closed: 施設の状態により、この症例のクエリには発行・回答できません。
+      confirm_warnings: 文面の警告を確かめてから発行してください。
+      target_not_found: 対象の項目がありません（削除した行や、値をまだ保存していないグループの項目にはクエリを出せません）。
+      unknown_action: 操作が正しくありません。
+      body_length:
+        answer: 回答を %{min}〜%{max} 文字で入力してください。
+        requery: 再質問を %{min}〜%{max} 文字で入力してください。
+        resolve: コメントを %{min}〜%{max} 文字で入力してください。
+        data_correct: 理由を %{min}〜%{max} 文字で入力してください。
+        cancel: 取り消しの理由を %{min}〜%{max} 文字で入力してください。
+      closed: このクエリは閉じています。
+      not_open: 回答できるのは未回答のクエリです（ほかの人が先に回答した可能性があります。パネルを読み込み直してください）。
+      not_answered: 再質問できるのは回答済みのクエリです。
+      system_cancel: システムクエリは取り消せません（施設がデータを直すか、「データは正しい」で閉じます）。
+      data_correct_manual: 「データは正しい」はシステムクエリだけです。
+      outcome_changed: エディットチェックの判定が変わりました。パネルを読み込み直してください。
+    csv:
+      label: 番号
+      number: MCP の ID
+      subject_no: 症例番号
+      site_code: 施設
+      event: Visit
+      form: フォーム
+      item: 項目
+      row: 行
+      origin_label: 発行元
+      status_label: 状態
+      age_days: 経過日数
+      raised_at: 発行日時
+      answered_at: 最後の回答日時
+      closed_at: クローズ日時
+      check: チェック
+      text: 文面
+    index:
+      status: 状態
+      site: 施設
+      origin: 発行元
+      form: フォーム
+      subject: 症例番号
+      subject_placeholder: 先頭の一致
+      min_age: 経過日数
+      min_age_placeholder: n 日以上
+      search: 絞り込む
+      csv: CSV
+      empty: 条件に合うクエリはありません。
+      clear_filters: 絞り込みを解除
+      more_filters: 詳細な絞り込み
+      total: "%{n} 件"
+      col_label: 番号
+      col_subject: 症例
+      col_target: Visit・フォーム・項目
+      col_text: 文面
+      col_origin: 発行元
+      col_status: 状態
+      col_age: 経過
+      age_days: "%{n} 日"
+      row: "行 %{n}"
+    panel:
+      title_item: "%{item} のクエリ"
+      loading: 読み込んでいます…
+      load_failed: クエリを読み込めませんでした。
+      none: この項目にクエリはありません。
+      mcp_id: MCP の ID
+      check: チェック
+      value: 今の値
+      open_form: フォームを開く
+      raised_by: "%{name} が発行"
+      system_author: システム
+      deviation: このチェックは逸脱の記録の対象です。「データは正しい」で閉じると、逸脱として記録されます。
+      action: 操作
+      actions:
+        answer: 回答する
+        requery: 再質問する
+        resolve: 確認して閉じる
+        data_correct: データは正しい（閉じる）
+        cancel: 取り消す
+      body:
+        answer: 回答
+        requery: 再質問
+        resolve: コメント
+        data_correct: 理由（データを変えずに閉じる理由）
+        cancel: 取り消しの理由
+      submit: 送る
+      new_query: 新しいクエリを出す
+      new_query_text: 施設への質問
+      new_query_hint: 日付は「発現日」など項目名で示してください。
+      raise: クエリを出す
+      warnings_title: 文面を確かめてください
+      raise_anyway: 確かめたので出す
+      marker: "クエリ: 未回答 %{open}・回答済み %{answered}・閉じた %{closed}"
+      closed_queries: 閉じたクエリ
+    tabs:
+      list: クエリ一覧
+      drafts: AI の下書き
+      stats: 集計
+    stats:
+      title: クエリの集計
+      intro: 区分を 1〜2 個選んで件数を数えます。施設ごとの回答までの日数と、AI の下書きの採用率も示します。
+      group_by: 区分
+      status: 状態
+      search: 集計する
+      count: 件数
+      none: なし
+      empty: 条件に合うクエリはありません。
+      groups:
+        site: 施設
+        form: フォーム
+        check: チェック
+        status: 状態
+        origin: 発行元
+        age_bucket: 経過日数
+      age_buckets:
+        0-7: 0〜7 日
+        8-14: 8〜14 日
+        15-30: 15〜30 日
+        31+: 31 日以上
+      sites:
+        title: 施設ごと
+        site: 施設
+        total: クエリ
+        open: 未回答
+        answered: 回答済み
+        median: 回答までの日数（中央値）
+        reopen: 再質問（平均）
+        days: "%{n} 日"
+      drafts:
+        title: AI の下書き
+        hint: 採用率 =（承認 ＋ 直して承認）÷（決定済み − 期限切れ）。AI 支援の性能監視に使います（URS-QRY-005）。
+        adoption_rate: 採用率
+        oldest: 承認待ちの最も古いもの
+        reject_reasons: 却下の理由（新しい順）
+        none: 却下した下書きはありません。
+    drafts:
+      title: AI の下書き
+      intro: AI が作ったクエリの下書きです。根拠と今の値を確かめて、承認（文面を直してもよい）か却下をしてください。承認したときに施設へクエリが出ます。
+      statuses:
+        pending: 承認待ち
+        approved: 承認
+        edited_approved: 直して承認
+        rejected: 却下
+        expired: 期限切れ
+      priorities:
+        high: 高
+        normal: 中
+        low: 低
+      # 対象のフォーム（行ごとのフォームは行）の今の入力の状態（2026-12-15 のユーザーの要望）
+      entry_statuses:
+        in_progress: 入力中（一時保存）
+        complete: 入力完了
+      entry_status_row: 行 %{n} %{status}
+      expire_reasons:
+        evidence_changed: 根拠の値が変わった
+        target_not_found: 対象の行が削除された
+        site_closed: 施設が終了した
+      filters:
+        pending: 承認待ち
+        approved_edited_approved: 承認・直して承認
+        rejected: 却下
+        expired: 期限切れ
+        all: すべて
+      ai:
+        day: Day %{n}
+        day_range: Day %{min}〜%{max}
+        unknown: 不明（日付がすべて不明）
+        masked: （AI には伏せた値）
+        redacted: （伏せ字）
+      plan:
+        no_version: 試験に UAT 版・公開版がありません。
+        no_target: 対象の症例・Visit・フォームの記録・項目・行がないか、削除した行です。
+        excluded_subject: 同意撤回でデータを使わない症例です。
+        same_plan: 同じ plan の前の下書きと同じ項目です。
+        evidence_missing: 根拠の %{n} 番目の点がないか、削除した行です。
+        evidence_value: 根拠の %{n} 番目の値が、読み取ったときと違います。
+      errors:
+        decided: この下書きはもう決定済みです。
+        reject_reason: 却下の理由を %{min}〜%{max} 文字で入力してください。
+      expired_on_approve:
+        evidence_changed: 下書き %{label} は、根拠の値が作ったときから変わっていたため、承認せずに期限切れにしました。
+        target_not_found: 下書き %{label} は、対象の行が削除されていたため、承認せずに期限切れにしました。
+        site_closed: 下書き %{label} は、施設が終了していたため、承認せずに期限切れにしました。
+      done:
+        approved: 下書き %{label} を承認し、クエリ %{query} を出しました。
+        edited_approved: 下書き %{label} の文面を直して承認し、クエリ %{query} を出しました。
+        rejected: 下書き %{label} を却下しました。
+      index:
+        col_label: 番号
+        col_priority: 優先度
+        col_subject: 症例
+        col_target: Visit・フォーム・項目
+        col_text: 文面の案
+        col_status: 状態
+        col_age: 経過
+        empty: 条件に合う下書きはありません。
+      panel:
+        loading: 読み込んでいます…
+        load_failed: 下書きを読み込めませんでした。
+        reason: AI の判断理由（DM 向け）
+        evidence: 根拠
+        point: 点
+        seen: AI が読んだ値
+        now: 今の値
+        changed: 変わった
+        value: 対象の今の値
+        text_ja: 施設への文面（日本語）
+        text_en: 施設への文面（英語）
+        text_hint: 直すと「直して承認」として記録します。日付は項目名で示してください。
+        approve: 承認してクエリを出す
+        approve_edited: 直して承認してクエリを出す
+        approve_anyway: 確かめたので承認する
+        reject: 却下する
+        reject_reason: 却下の理由
+        reject_hint: 理由は採用率の集計で見ます。
+        created_by: "%{name} が作成（MCP）"
+        mcp_id: MCP の ID
+        plan_id: plan
+        decided: "%{name} が決定"
+        query: 出したクエリ
+        open_form: フォームを開く
+        check: 関連するチェック
+    home:
+      open: 未回答 %{n}
+      answered: 確認待ち %{n}
+      drafts: AI 下書き %{n}
+    digest_mail:
+      subject: "[EDC] 未回答のクエリのお知らせ（%{study}）"
+      body: |
+        %{site} のご担当者様
+
+        試験 %{study} の %{site} に、未回答のクエリが %{count} 件あります（うち前日からの新しいもの %{new} 件、最も古いもので発行から %{oldest} 日）。
+        次のリンクから EDC にログインして確認し、回答してください。
+
+        %{url}
+
+        このメールは EDC から毎朝送っています。

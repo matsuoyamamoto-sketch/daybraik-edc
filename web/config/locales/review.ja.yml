@@ -1,0 +1,266 @@
+ja:
+  # 電子署名・SDV・フリーズとロック（DS-10）。画面にも渡す（InertiaPages::MESSAGE_SCOPES の signatures・sdv・locks）
+  signatures:
+    done: "%{n} 件に署名しました。"
+    statuses:
+      signed: 署名済み
+      invalidated: 要再署名
+      unsigned: 署名待ち
+      incomplete: 入力完了でない
+      not_required: 署名の対象外
+    blockers:
+      no_forms: 記録のあるフォームがありません。
+      incomplete: 入力完了でないフォームがあるため、署名できません。
+      signed: 有効な署名があります。
+      locked: ロックされているため、署名できません。
+      site_inactive: 施設の状態により署名できません。
+    card:
+      title: 責任医師の署名
+      title_form: このフォームの責任医師の署名
+      forms_title: 責任医師の署名（フォーム %{forms}）
+      sign: 署名する
+      resign: 署名し直す
+      signed_by: "%{name}（%{at}）"
+      batch: まとめて署名（%{n} 件）
+      unsigned_note: まだ署名されていません。
+      invalidated_note: 署名の後に内容が変わったため、署名は無効になりました。署名し直してください。
+      frozen_note: フリーズ中も署名できます（値は変えられません）。
+      history: 無効になった署名（%{n} 件）
+      col_signer: 署名者
+      col_signed_at: 署名日時
+      col_invalidated_at: 無効になった日時
+      col_reason: 無効になった理由
+      open_queries: 未解決のクエリが %{n} 件あります。署名はできますが、内容を確かめてください。
+      missing: 開いた Visit に、記録のないフォームが %{n} 件あります（署名は止めません）。
+    dialog:
+      title: 責任医師の署名
+      title_batch: まとめて署名（%{n} 件）
+      signer: "署名者: %{name}"
+      targets: 署名する対象（%{n} 件）
+      reauth_first: このセッションで最初の署名です。ログイン ID とパスワードを入力してください。
+      reauth: パスワードを入力してください。
+      login: ログイン ID
+      password: パスワード
+      submit: 署名する
+      submit_batch: "%{n} 件に署名する"
+      failed: 署名できませんでした。もう一度お試しください。
+      locked: 失敗が続いたため、アカウントがロックされました。画面を閉じるとログインの画面に戻ります。
+    index:
+      title: 責任医師の署名
+      intro_subject: 署名待ち・要再署名の症例です。全フォームが入力完了の症例を選び、まとめて署名できます（1 回の再認証）。
+      intro_form: "署名の対象のフォーム（%{forms}）です。入力完了のフォームを選び、まとめて署名できます（1 回の再認証）。"
+      disabled: この試験では電子署名を使いません。
+      filter_pending: 署名待ち・要再署名
+      filter_signed: 署名済み
+      filter_all: すべて
+      site: 施設
+      subject_no: 症例番号
+      apply: 絞り込む
+      total: "%{n} 件"
+      sign_selected: 選んだ %{n} 件に署名
+      too_many: 一度に署名できるのは %{max} 件までです。
+      empty: 該当する症例はありません。
+      select_all: 署名できる行をすべて選ぶ
+      col_subject: 症例番号
+      col_site: 施設
+      col_form: フォーム
+      col_state: 状態
+      col_forms: フォーム
+      col_queries: 未解決のクエリ
+      col_signed_at: 署名日時
+      incomplete: "%{n} / %{total} が入力完了でない"
+      states:
+        ready: 署名できる
+        resign: 要再署名
+        in_progress: 入力中
+        locked: ロック中
+        signed: 署名済み
+    errors:
+      targets: 署名する対象は、重ならない 1〜%{max} 件で指定してください。
+      SIGNATURE_NOT_ENABLED: この試験では電子署名を使いません。
+      SIGNATURE_NOT_APPLICABLE: この対象には署名しません（試験の署名の単位と違います）。
+      SIGNATURE_TARGET_INCOMPLETE: 入力完了でないフォームがあるため、署名できません。
+      ALREADY_SIGNED: 有効な署名があります。画面を読み直してください。
+      FORM_LOCKED: ロックされているため、署名できません。
+      SITE_NOT_ACTIVE: 施設の状態により署名できません。
+      REAUTH_REQUIRED: 再認証の有効時間（2 分）を過ぎました。もう一度パスワードを入力してください。
+    mail:
+      mismatch:
+        subject: "[EDC] 署名の検証で不一致がありました（%{study}）"
+        body: |-
+          試験 %{study} の毎晩の署名の検証で、記録した内容のハッシュと今の内容が一致しない署名が %{count} 件ありました。
+          署名の ID: %{ids}
+          検証の日時: %{at}
+
+          監査証跡と署名の記録を確かめてください。
+          %{url}
+  sdv:
+    back_to_list: SDV の一覧に戻る
+    done: "%{n} 項目を SDV 済みにしました。"
+    revoked: SDV の記録を取り消しました。
+    not_done: 未実施
+    statuses:
+      pending: 未了
+      partial: 一部
+      done: SDV 済み
+      modified: SDV 後に修正
+      not_required: 対象外
+    mark:
+      done: SDV 済
+      done_by: "%{by}（%{at}）"
+      revoke_hint: 押すと取り消します。
+      pending: 未了
+      modified: SDV 後に修正
+      select: SDV の対象に選ぶ
+      previous: "SDV した値: %{value}（%{by}、%{at}）"
+    bar:
+      progress: "SDV %{done} / %{required} 項目"
+      modified: SDV 後に修正 %{n} 項目
+      dirty: 保存していない入力があります。保存してから SDV を記録してください。
+      selected: 選んだ %{n} 項目を SDV 済み
+      form: フォーム全体を SDV 済み
+    revoke:
+      title: SDV の記録を取り消す
+      body: "%{by}（%{at}）の SDV の記録を取り消します。誤って記録したときだけ取り消してください。"
+      reason: 取り消す理由
+      submit: 取り消す
+    index:
+      title: SDV
+      intro: SDV の対象のあるフォームです。修正された項目は、SDV した値 → 今の値を示します。記録はフォームの画面で行います。
+      disabled: この試験では SDV を使いません。
+      filter_todo: 未了・一部・修正
+      filter_modified: SDV 後に修正
+      filter_done: SDV 済み
+      filter_all: すべて
+      site: 施設
+      subject_no: 症例番号
+      apply: 絞り込む
+      total: "%{n} フォーム"
+      empty: 該当するフォームはありません。
+      col_subject: 症例番号
+      col_site: 施設
+      col_form: フォーム
+      col_status: 状態
+      col_progress: SDV 済み / 対象
+      col_modified: SDV 後に修正された項目（SDV した値 → 今の値）
+      col_last: 最後の SDV
+    errors:
+      items: SDV する項目を選んでください。
+      reason_required: 取り消す理由（2 文字以上）を入力してください。
+      SDV_NOT_ENABLED: この試験では SDV を使いません。
+      FORM_LOCKED: ロックされているため、SDV を記録できません。
+      SITE_NOT_ACTIVE: 施設の状態により SDV を記録できません。
+  locks:
+    scopes:
+      study: 試験全体
+      subject: 症例
+      form: フォーム
+    levels:
+      freeze: フリーズ
+      lock: ロック
+    decisions:
+      approve: 承認
+      reject: 却下
+    applied:
+      freeze: フリーズしました。
+      lock: ロックしました。
+    released: フリーズを解除しました。
+    requested: ロックの解除を申請しました。承認する人にメールで知らせました。
+    approved: 申請を承認し、ロックを解除しました。
+    rejected: 申請を却下しました。
+    menu:
+      button: フリーズ・ロック
+      apply_freeze: フリーズする
+      apply_lock: ロックする
+      release: フリーズを解除する
+      request: ロックの解除を申請する
+      reason: 理由
+      note_freeze: "%{scope}をフリーズします。フリーズ中は値を変えられません（クエリ・SDV・署名はできます）。"
+      note_lock: "%{scope}をロックします。ロック中は値の変更・クエリ・SDV・署名ができません。未解決のクエリがあるとロックできません。"
+      note_release: フリーズを解除します（承認は要りません）。
+      note_request: ロックの解除を申請します。試験全体の解除の承認の権限を持つ別の人が承認すると、ロックが外れます。
+    banner:
+      study_freeze: 試験全体がフリーズされています
+      study_lock: 試験全体がロックされています
+      subject_freeze: この症例はフリーズされています
+      subject_lock: この症例はロックされています
+      form_freeze: このフォームはフリーズされています
+      form_lock: このフォームはロックされています
+      entry: "%{scope}の%{level}: %{reason}（%{by}、%{at}）"
+      pending: "（%{by} が解除を申請中）"
+      forms: "フォームの単位: フリーズ %{freeze} 件、ロック %{lock} 件"
+    index:
+      title: フリーズとロック
+      intro: 有効なフリーズ・ロックと、ロックの解除の申請です。かけるのはフォーム・症例・試験の画面のメニューから行います。
+      pending_title: 承認待ちの解除の申請（%{n} 件）
+      active_title: 有効なフリーズ・ロック（%{n} 件）
+      decided_title: 最近の決定
+      empty: 有効なフリーズ・ロックはありません。
+      col_target: 対象
+      col_level: 種類
+      col_site: 施設
+      col_reason: 理由
+      col_applied: かけた人
+      col_requested: 申請した人
+      col_request_reason: 申請の理由
+      col_decision: 決定
+      col_decided: 決定した人
+      col_comment: コメント
+      approve: 承認
+      reject: 却下
+      own_request: 自分の申請（別の人が承認します）
+      waiting: 承認待ち
+      requested: 解除の申請中
+      action_release: フリーズを解除する
+      action_request: ロックの解除を申請する
+      action_approve: 承認してロックを解除する
+      action_reject: 却下する
+      request_reason: "申請の理由: %{reason}"
+      comment: コメント
+    # フリーズとロックの違いの説明（2026-12-14 のユーザーの要望。DS-10 6.1〜6.3）
+    diff:
+      title: フリーズとロックの違い
+      col_op: 操作
+      can: できる
+      cannot: できない
+      rows:
+        data: 値の入力・修正・未実施、行の追加・削除、入力完了
+        visit: Visit を開く・閉じて戻す、症例の登録・状態の変更、割付（症例・試験の単位のとき）
+        query: クエリの発行・回答・クローズ
+        review: SDV の記録、電子署名
+        view: 閲覧・出力
+      apply: かけるとき
+      apply_freeze: 未解決のクエリがあってもかけられる
+      apply_lock: 未解決のクエリがあるとかけられない
+      release: 解除
+      release_freeze: 理由を付けてすぐ解除する（承認は要らない）
+      release_lock: 理由を付けて申請し、申請した人と別の人が承認して解除する
+      note: どちらもフォーム・症例・試験の単位でかけられ、上の単位（症例・試験）のものはその下のフォームすべてに効きます。両方がかかっているときはロックが効き、ロックを解除してもフリーズは残ります。
+    errors:
+      reason_required: 理由（2 文字以上）を入力してください。
+      comment_required: コメント（2 文字以上）を入力してください。
+      own_request: 自分の申請は承認・却下できません。
+      ALREADY_LOCKED: 同じ対象に有効なフリーズ・ロックがあります。
+      OPEN_QUERIES: 未解決のクエリがあるため、ロックできません。
+      UNLOCK_APPROVAL_REQUIRED: ロックの解除は申請と承認が要ります。
+      UNLOCK_REQUEST_PENDING: このロックには承認待ちの申請があります。
+      LOCK_NOT_ACTIVE: 解除済みです。画面を読み直してください。
+    mail:
+      requested:
+        subject: "[EDC] ロックの解除の申請があります（%{study}）"
+        body: |-
+          試験 %{study} で、ロック（%{target}）の解除の申請がありました。
+          申請した人: %{by}
+          申請の日時: %{at}
+
+          フリーズとロックの画面で内容を確かめ、承認又は却下してください。
+          %{url}
+      decided:
+        subject: "[EDC] ロックの解除の申請が%{decision}されました（%{study}）"
+        body: |-
+          試験 %{study} のロック（%{target}）の解除の申請が%{decision}されました。
+          決定した人: %{by}
+          決定の日時: %{at}
+
+          フリーズとロックの画面で確かめてください。
+          %{url}

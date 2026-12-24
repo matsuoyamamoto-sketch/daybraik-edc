@@ -1,0 +1,1659 @@
+# =====================================================================
+# EX-001 試験スペック（crf-spec スキルによる生成・試運転）
+# 入力: プロトコル EX-001 第 1.0 版（架空）  抽出メモ: work/extraction.md
+# 生成元: AI（origin: ai）。人のレビュー記録の登録前は EDC へ適用できない
+# =====================================================================
+spec_version: "0.1"
+
+study:
+  oid: EX-001
+  name: {ja: 進行固形がん患者を対象とした XY-123 の第 II 相無作為化二重盲検比較試験, en: A Phase II Randomized Double-blind Placebo-controlled Study of XY-123 in Advanced Solid Tumors}
+  phase: II
+  protocol:
+    number: EX-001
+    title: {ja: 進行固形がん患者を対象とした XY-123 の第 II 相無作為化二重盲検比較試験, en: Phase II Study of XY-123 in Advanced Solid Tumors}
+    version: "1.0"
+    date: 2026-11-01
+    file: spec/examples/protocol_EX-001_v1.0_fictional.docx
+  regulatory_category: gcp
+  blinding: double_blind
+  languages: [ja, en]
+  retention_years: 25
+  subjects:                         # 症例の日付はフォームが原本（DS-05 4.2。観察終了のフォームはこの試験にない）
+    consent_date: IC.DSSTDAT
+    treatment_end: DSEOT.DSSTDAT
+  ai:
+    enabled: true
+    reference_date: SYS.RANDDT        # 相対日の起点 = 割付日（Visit ウィンドウと同じ Day）
+    reference_fallback: IC.DSSTDAT    # 割付前の症例は同意取得日を起点にする
+  signatures:                       # 責任医師の電子署名: 症例ごと（GCP の既定。DS-10）
+    level: subject
+  sdv:                              # SDV の範囲（抽出メモ【確認】No.13。モニタリング計画で確定する）
+    full_first_subjects: 3          # 各施設の最初の 3 例は全項目
+
+# ---------------------------------------------------------------------
+codelists:
+  - oid: CL.NY
+    name: {ja: はい/いいえ, en: No Yes Response}
+    data_type: text
+    cdisc_ct: {codelist_code: C66742, version: "2025-09-26"}
+    items:
+      - {code: Y, decode: {ja: はい, en: "Yes"}}
+      - {code: N, decode: {ja: いいえ, en: "No"}}
+  - oid: CL.SEX
+    name: {ja: 性別, en: Sex}
+    data_type: text
+    cdisc_ct: {codelist_code: C66731, version: "2025-09-26"}
+    items:
+      - {code: M, decode: {ja: 男性, en: Male}}
+      - {code: F, decode: {ja: 女性, en: Female}}
+  - oid: CL.PRIMSITE
+    name: {ja: 原発部位, en: Primary Tumor Site}
+    data_type: text
+    items:
+      - {code: LUNG, decode: {ja: 肺, en: Lung}}
+      - {code: BREAST, decode: {ja: 乳房, en: Breast}}
+      - {code: COLORECTAL, decode: {ja: 大腸, en: Colorectal}}
+      - {code: STOMACH, decode: {ja: 胃, en: Stomach}}
+      - {code: PANCREAS, decode: {ja: 膵臓, en: Pancreas}}
+      - {code: LIVER, decode: {ja: 肝臓, en: Liver}}
+      - {code: OTHER, decode: {ja: その他, en: Other}}
+  - oid: CL.STAGE
+    name: {ja: 病期, en: Disease Stage}
+    data_type: text
+    items:
+      - {code: III, decode: {ja: III 期, en: Stage III}}
+      - {code: IV, decode: {ja: IV 期, en: Stage IV}}
+      - {code: RECURRENT, decode: {ja: 再発, en: Recurrent}}
+  - oid: CL.IECRIT
+    name: {ja: 適格性基準, en: Eligibility Criteria}
+    data_type: text
+    items:
+      - {code: IN01, decode: {ja: "選択1: 同意取得時 18 歳以上", en: "IN01: Age >= 18 at consent"}}
+      - {code: IN02, decode: {ja: "選択2: ECOG PS 0 又は 1", en: "IN02: ECOG PS 0 or 1"}}
+      - {code: IN03, decode: {ja: "選択3: RECIST v1.1 の測定可能病変あり", en: "IN03: Measurable disease per RECIST v1.1"}}
+      - {code: EX01, decode: {ja: "除外1: 活動性の重複がん", en: "EX01: Active double cancer"}}
+      - {code: EX02, decode: {ja: "除外2: 登録前 28 日以内の他の治験薬投与", en: "EX02: Other investigational drug within 28 days"}}
+  - oid: CL.ECOG
+    name: {ja: ECOG PS, en: ECOG Performance Status}
+    data_type: integer
+    items:
+      - {code: 0, decode: {ja: "0: 無症状で社会活動ができる", en: "0: Fully active"}}
+      - {code: 1, decode: {ja: "1: 軽度の症状があるが歩行・軽作業可能", en: "1: Restricted in strenuous activity"}}
+      - {code: 2, decode: {ja: "2: 歩行・身の回りのことは可能", en: "2: Ambulatory, capable of self-care"}}
+      - {code: 3, decode: {ja: "3: 身の回りのことはある程度可能", en: "3: Capable of only limited self-care"}}
+      - {code: 4, decode: {ja: "4: 全く動けない", en: "4: Completely disabled"}}
+  - oid: CL.DOSE
+    name: {ja: 1 日投与量, en: Daily Dose}
+    data_type: integer
+    items:
+      - {code: 200, decode: "200 mg"}
+      - {code: 100, decode: {ja: 100 mg（減量）, en: 100 mg (reduced)}}
+  - oid: CL.EXADJ
+    name: {ja: 休薬・減量の理由, en: Reason for Dose Adjustment}
+    data_type: text
+    items:
+      - {code: ADVERSE EVENT, decode: {ja: 有害事象, en: Adverse Event}}
+      - {code: OTHER, decode: {ja: その他, en: Other}}
+  - oid: CL.GRADE
+    name: {ja: CTCAE Grade, en: CTCAE Grade}
+    data_type: integer
+    items:
+      - {code: 1, decode: "Grade 1"}
+      - {code: 2, decode: "Grade 2"}
+      - {code: 3, decode: "Grade 3"}
+      - {code: 4, decode: "Grade 4"}
+      - {code: 5, decode: "Grade 5"}
+  - oid: CL.REL
+    name: {ja: 因果関係, en: Causality}
+    data_type: text
+    items:
+      - {code: RELATED, decode: {ja: 関連あり, en: Related}}
+      - {code: NOT RELATED, decode: {ja: 関連なし, en: Not Related}}
+  - oid: CL.ACN
+    name: {ja: 治験薬の処置, en: Action Taken with Study Drug}
+    data_type: text
+    cdisc_ct: {codelist_code: C66767, version: "2025-09-26"}
+    items:
+      - {code: DOSE NOT CHANGED, decode: {ja: 変更なし, en: Dose Not Changed}}
+      - {code: DOSE REDUCED, decode: {ja: 減量, en: Dose Reduced}}
+      - {code: DRUG INTERRUPTED, decode: {ja: 休薬, en: Drug Interrupted}}
+      - {code: DRUG WITHDRAWN, decode: {ja: 中止, en: Drug Withdrawn}}
+      - {code: NOT APPLICABLE, decode: {ja: 該当なし, en: Not Applicable}}
+  - oid: CL.OUT
+    name: {ja: 転帰, en: Outcome}
+    data_type: text
+    cdisc_ct: {codelist_code: C66768, version: "2025-09-26"}
+    items:
+      - {code: RECOVERED/RESOLVED, decode: {ja: 回復, en: Recovered/Resolved}}
+      - {code: RECOVERING/RESOLVING, decode: {ja: 軽快, en: Recovering/Resolving}}
+      - {code: NOT RECOVERED/NOT RESOLVED, decode: {ja: 未回復, en: Not Recovered/Not Resolved}}
+      - {code: RECOVERED/RESOLVED WITH SEQUELAE, decode: {ja: 後遺症あり, en: Recovered with Sequelae}}
+      - {code: FATAL, decode: {ja: 死亡, en: Fatal}}
+      - {code: UNKNOWN, decode: {ja: 不明, en: Unknown}}
+  - oid: CL.DSREAS
+    name: {ja: 治療終了理由, en: Reason for End of Treatment}
+    data_type: text
+    cdisc_ct: {codelist_code: C66727, version: "2025-09-26", extensible: true}
+    items:
+      - {code: PROGRESSIVE DISEASE, decode: {ja: 病勢進行, en: Progressive Disease}}
+      - {code: ADVERSE EVENT, decode: {ja: 有害事象, en: Adverse Event}}
+      - {code: WITHDRAWAL BY SUBJECT, decode: {ja: 被験者の申し出, en: Withdrawal by Subject}}
+      - {code: DEATH, decode: {ja: 死亡, en: Death}}
+      - {code: OTHER, decode: {ja: その他, en: Other}}
+  - oid: CL.SURV
+    name: {ja: 生存状況, en: Survival Status}
+    data_type: text
+    items:
+      - {code: ALIVE, decode: {ja: 生存, en: Alive}}
+      - {code: DEAD, decode: {ja: 死亡, en: Dead}}
+      - {code: UNKNOWN, decode: {ja: 不明, en: Unknown}}
+  - oid: CL.DTHCAUS
+    name: {ja: 死因, en: Primary Cause of Death}
+    data_type: text
+    items:
+      - {code: DISEASE PROGRESSION, decode: {ja: 原疾患の進行, en: Disease Progression}}
+      - {code: ADVERSE EVENT, decode: {ja: 有害事象, en: Adverse Event}}
+      - {code: OTHER, decode: {ja: その他, en: Other}}
+      - {code: UNKNOWN, decode: {ja: 不明, en: Unknown}}
+  - oid: CL.TUCLASS
+    name: {ja: 病変の区分, en: Lesion Classification}
+    data_type: text
+    items:
+      - {code: TARGET, decode: {ja: 標的病変, en: Target}}
+      - {code: NON-TARGET, decode: {ja: 非標的病変, en: Non-target}}
+  - oid: CL.TULOC
+    name: {ja: 病変の部位, en: Lesion Location}
+    data_type: text
+    items:
+      - {code: LUNG, decode: {ja: 肺, en: Lung}}
+      - {code: LIVER, decode: {ja: 肝臓, en: Liver}}
+      - {code: LYMPH NODE, decode: {ja: リンパ節, en: Lymph Node}}
+      - {code: BONE, decode: {ja: 骨, en: Bone}}
+      - {code: BRAIN, decode: {ja: 脳, en: Brain}}
+      - {code: ADRENAL GLAND, decode: {ja: 副腎, en: Adrenal Gland}}
+      - {code: OTHER, decode: {ja: その他, en: Other}}
+  - oid: CL.METHOD
+    name: {ja: 評価方法, en: Method}
+    data_type: text
+    items:
+      - {code: CT SCAN, decode: CT}
+      - {code: MRI, decode: MRI}
+  - oid: CL.TUMSTATE
+    name: {ja: 非標的病変の状態, en: Non-target Lesion Status}
+    data_type: text
+    items:
+      - {code: PRESENT, decode: {ja: 存在, en: Present}}
+      - {code: ABSENT, decode: {ja: 消失, en: Absent}}
+      - {code: UNEQUIVOCAL PROGRESSION, decode: {ja: 明らかな増悪, en: Unequivocal Progression}}
+      - {code: NOT EVALUATED, decode: {ja: 評価せず, en: Not Evaluated}}
+  - oid: CL.TRGRESP
+    name: {ja: 標的病変の効果, en: Target Response}
+    data_type: text
+    items:
+      - {code: CR, decode: CR}
+      - {code: PR, decode: PR}
+      - {code: SD, decode: SD}
+      - {code: PD, decode: PD}
+      - {code: NE, decode: NE}
+  - oid: CL.NTRGRESP
+    name: {ja: 非標的病変の効果, en: Non-target Response}
+    data_type: text
+    items:
+      - {code: CR, decode: CR}
+      - {code: NON-CR/NON-PD, decode: Non-CR/Non-PD}
+      - {code: PD, decode: PD}
+      - {code: NE, decode: NE}
+  - oid: CL.OVRLRESP
+    name: {ja: 総合効果, en: Overall Response}
+    data_type: text
+    items:
+      - {code: CR, decode: CR}
+      - {code: PR, decode: PR}
+      - {code: SD, decode: SD}
+      - {code: PD, decode: PD}
+      - {code: NE, decode: NE}
+
+# ---------------------------------------------------------------------
+events:
+  - oid: SCR
+    name: {ja: スクリーニング, en: Screening}
+    type: scheduled
+    visitnum: 1
+    window: {anchor: SYS.RANDDT, target_day: -14, minus: 14, plus: 13}
+    forms: [IC, DM, MH, IE, HT, VS, ECOG, LB, TU, TR]
+    source: {version: "1.0", section: "8.1"}
+  - oid: RAND
+    name: {ja: 登録・割付（Day 1）, en: Randomization (Day 1)}
+    type: scheduled
+    visitnum: 2
+    window: {anchor: SYS.RANDDT, target_day: 1}
+    forms: [VS, LB]
+    source: {version: "1.0", section: "8.1"}
+  - oid: W4
+    name: {ja: 4 週目, en: Week 4}
+    type: scheduled
+    visitnum: 3
+    window: {anchor: SYS.RANDDT, target_day: 29, minus: 3, plus: 3}
+    forms: [VS, ECOG, LB]
+    source: {version: "1.0", section: "8.1"}
+  - oid: TA
+    name: {ja: 腫瘍評価（8 週ごと）, en: Tumor Assessment (Every 8 Weeks)}
+    type: scheduled
+    visitnum: 10
+    repeating: true
+    max_repeats: 30
+    window: {anchor: SYS.RANDDT, target_day: 57, minus: 7, plus: 7, interval_days: 56}
+    forms: [TR, RS]
+    source: {version: "1.0", section: "8.1", note: "Day 1 起点で 8 週ごと（抽出メモ【確認】No.8）"}
+  - oid: EOT
+    name: {ja: 治療終了時, en: End of Treatment}
+    type: scheduled
+    visitnum: 90
+    forms: [VS, ECOG, LB, TR, RS, DSEOT]
+    source: {version: "1.0", section: "8.1"}
+  - oid: FU
+    name: {ja: 追跡調査（12 週ごと）, en: Follow-up (Every 12 Weeks)}
+    type: follow_up
+    visitnum: 100
+    repeating: true
+    max_repeats: 20
+    forms: [SURV]
+    source: {version: "1.0", section: "8.3"}
+  - oid: LOG
+    name: {ja: 随時記録, en: Log}
+    type: log
+    forms: [EX, AE, CM]
+    source: {version: "1.0", section: "8.1", note: "SoA の ← → で示された期間"}
+
+# ---------------------------------------------------------------------
+forms:
+  - oid: IC
+    name: {ja: 同意取得, en: Informed Consent}
+    domains: [DS, DM]
+    sdv: true                       # 全項目が SDV の対象
+    source: {version: "1.0", section: "4.1"}
+    origin: ai
+    item_groups:
+      - oid: IC_MAIN
+        items:
+          - oid: DSSTDAT
+            label: {ja: 同意取得日, en: Date of Informed Consent}
+            data_type: date
+            required: true
+            cdash: DSSTDAT
+            sdtm:
+              - {domain: DS, variable: DSSTDTC, when: "DSDECOD = INFORMED CONSENT OBTAINED"}
+              - {domain: DM, variable: RFICDTC}
+
+  - oid: DM
+    name: {ja: 患者背景, en: Demographics}
+    domains: [DM, MH]
+    source: {version: "1.0", section: "8.2.1"}
+    origin: ai
+    item_groups:
+      - oid: DM_MAIN
+        items:
+          - oid: BRTHDAT
+            label: {ja: 生年月日, en: Date of Birth}
+            data_type: partial_date
+            sdv: true                   # 割付因子（性別・年齢の元・ECOG）
+            required: true
+            identifiable: true
+            ai_exposure: mask
+            help: {ja: 日が不明の場合は UN と入力, en: Enter UN if day is unknown}
+            cdash: BRTHDAT
+            sdtm: [{domain: DM, variable: BRTHDTC}]
+          - oid: AGE
+            label: {ja: 年齢（同意取得時）, en: Age at Consent}
+            data_type: integer
+            cdash: AGE
+            unit: {ja: 歳, en: years}
+            derivation: "age(DM.BRTHDAT, IC.DSSTDAT)"
+            sdtm: [{domain: DM, variable: AGE}]
+            source: {document: CDASH, section: DM}
+          - oid: SEX
+            label: {ja: 性別, en: Sex}
+            data_type: single_choice
+            sdv: true                   # 割付因子（性別・年齢の元・ECOG）
+            codelist: CL.SEX
+            control: radio
+            required: true
+            cdash: SEX
+            sdtm: [{domain: DM, variable: SEX}]
+          - oid: MHPRSITE
+            label: {ja: 原発部位, en: Primary Tumor Site}
+            data_type: single_choice
+            codelist: CL.PRIMSITE
+            control: dropdown
+            required: true
+            sdtm: [{domain: MH, variable: MHLOC, when: "MHCAT = PRIMARY DIAGNOSIS"}]
+            source: {version: "1.0", section: "8.2.1", note: "SDTM 格納先は抽出メモ【確認】No.9"}
+          - oid: MHPRSITO
+            label: {ja: 原発部位（その他の詳細）, en: Specify Other Site}
+            data_type: text
+            length: 100
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            show_if: "DM.MHPRSITE == 'OTHER'"
+            sdtm: [{domain: MH, variable: MHLOC, when: "MHCAT = PRIMARY DIAGNOSIS（MHPRSITE = OTHER の場合）"}]
+          - oid: MHSTAGE
+            label: {ja: 病期, en: Disease Stage}
+            data_type: single_choice
+            codelist: CL.STAGE
+            control: radio
+            required: true
+            sdtm: [{domain: SUPPMH, variable: QVAL, qnam: STAGE}]
+            source: {version: "1.0", section: "8.2.1", note: "SDTM 格納先は抽出メモ【確認】No.9"}
+
+  - oid: MH
+    name: {ja: 既往歴, en: Medical History}
+    domains: [MH]
+    source: {version: "1.0", section: "8.2.1"}
+    origin: ai
+    item_groups:
+      - oid: MH_MAIN
+        label: {ja: 既往歴・合併症, en: Medical History}
+        repeating: true
+        layout: table
+        sample_rows: 5
+        items:
+          - oid: MHTERM
+            label: {ja: 疾患名, en: Condition}
+            data_type: text
+            cdash: MHTERM
+            length: 200
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            sdtm: [{domain: MH, variable: MHTERM}]
+          - oid: MHSTDAT
+            label: {ja: 発現日, en: Start Date}
+            data_type: partial_date
+            cdash: MHSTDAT
+            sdtm: [{domain: MH, variable: MHSTDTC}]
+          - oid: MHONGO
+            label: {ja: 継続中, en: Ongoing}
+            data_type: single_choice
+            cdash: MHONGO
+            codelist: CL.NY
+            control: checkbox
+            sdtm: [{domain: MH, variable: MHENRTPT}]
+          - oid: MHENDAT
+            label: {ja: 終了日, en: End Date}
+            data_type: partial_date
+            cdash: MHENDAT
+            show_if: "MH.MHONGO != 'Y'"
+            sdtm: [{domain: MH, variable: MHENDTC}]
+            source: {document: CDASH, section: MH}
+
+  - oid: IE
+    name: {ja: 適格性確認, en: Eligibility}
+    domains: [IE]
+    sdv: true                       # 全項目が SDV の対象
+    source: {version: "1.0", section: "5"}
+    origin: ai
+    item_groups:
+      - oid: IE_MAIN
+        items:
+          - oid: IEYN
+            label: {ja: すべての選択基準を満たし、除外基準に該当しない, en: Met all eligibility criteria}
+            data_type: single_choice
+            cdash: IEYN
+            codelist: CL.NY
+            control: radio
+            required: true
+            not_submitted: true
+      - oid: IE_UNMET
+        label: {ja: 満たさなかった基準, en: Criteria Not Met}
+        repeating: true
+        layout: table
+        sample_rows: 3
+        items:
+          - oid: IETESTCD
+            label: {ja: 基準, en: Criterion}
+            data_type: single_choice
+            cdash: IETESTCD
+            codelist: CL.IECRIT
+            control: dropdown
+            show_if: "IE.IEYN == 'N'"
+            sdtm: [{domain: IE, variable: IETESTCD}]
+
+  - oid: HT
+    name: {ja: 身長, en: Height}
+    domains: [VS]
+    source: {version: "1.0", section: "8.2.3", note: スクリーニング時のみ}
+    origin: ai
+    item_groups:
+      - oid: HT_MAIN
+        items:
+          - oid: VSDAT
+            label: {ja: 測定日, en: Date of Measurement}
+            data_type: date
+            cdash: VSDAT
+            required: true
+            sdtm: [{domain: VS, variable: VSDTC}]
+          - oid: HEIGHT
+            label: {ja: 身長, en: Height}
+            data_type: float
+            cdash: HEIGHT
+            significant_digits: 1
+            unit: cm
+            range: {min: 100, max: 230}
+            required: true
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = HEIGHT", fixed: {VSORRESU: "cm"}}]
+
+  - oid: VS
+    name: {ja: バイタルサイン, en: Vital Signs}
+    domains: [VS]
+    source: {version: "1.0", section: "8.2.3"}
+    origin: ai
+    item_groups:
+      - oid: VS_MAIN
+        items:
+          - oid: VSDAT
+            label: {ja: 測定日, en: Date of Measurement}
+            data_type: date
+            cdash: VSDAT
+            required: true
+            sdtm: [{domain: VS, variable: VSDTC}]
+          - oid: WEIGHT
+            label: {ja: 体重, en: Weight}
+            data_type: float
+            cdash: WEIGHT
+            significant_digits: 1
+            unit: kg
+            range: {min: 20, max: 250}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = WEIGHT", fixed: {VSORRESU: "kg"}}]
+          - oid: SYSBP
+            label: {ja: 収縮期血圧, en: Systolic BP}
+            data_type: integer
+            cdash: SYSBP
+            unit: mmHg
+            range: {min: 40, max: 300}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = SYSBP", fixed: {VSORRESU: "mmHg"}}]
+          - oid: DIABP
+            label: {ja: 拡張期血圧, en: Diastolic BP}
+            data_type: integer
+            cdash: DIABP
+            unit: mmHg
+            range: {min: 20, max: 200}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = DIABP", fixed: {VSORRESU: "mmHg"}}]
+          - oid: PULSE
+            label: {ja: 脈拍数, en: Pulse Rate}
+            data_type: integer
+            cdash: PULSE
+            unit: {ja: 回/分, en: beats/min}
+            range: {min: 20, max: 250}
+            sdtm: [{domain: VS, variable: VSORRES, when: "VSTESTCD = PULSE", fixed: {VSORRESU: "beats/min"}}]
+
+  - oid: ECOG
+    name: {ja: ECOG Performance Status, en: ECOG Performance Status}
+    domains: [RS]
+    source: {version: "1.0", section: "8.2.2"}
+    origin: ai
+    item_groups:
+      - oid: ECOG_MAIN
+        items:
+          - oid: RSDAT
+            label: {ja: 評価日, en: Assessment Date}
+            data_type: date
+            required: true
+            sdtm: [{domain: RS, variable: RSDTC}]
+          - oid: ECOG101
+            label: {ja: ECOG PS, en: ECOG PS}
+            data_type: single_choice
+            cdash: ECOG101
+            sdv: true                   # 割付因子（性別・年齢の元・ECOG）
+            codelist: CL.ECOG
+            control: radio
+            required: true
+            sdtm: [{domain: RS, variable: RSORRES, when: "RSTESTCD = ECOG101"}]
+
+  - oid: LB
+    name: {ja: 臨床検査, en: Laboratory Tests}
+    domains: [LB]
+    instructions: {ja: 施設で測定した値を、印字された単位に換算して入力する。基準値は施設ごとに別途登録する。, en: Enter local results in the printed units. Reference ranges are registered per site.}
+    source: {version: "1.0", section: "8.2.4"}
+    origin: ai
+    item_groups:
+      - oid: LB_DATE
+        items:
+          - oid: LBDAT
+            label: {ja: 採取日, en: Collection Date}
+            data_type: date
+            cdash: LBDAT
+            required: true
+            sdtm: [{domain: LB, variable: LBDTC}]
+      - oid: LB_HEMA
+        label: {ja: 血液学的検査, en: Hematology}
+        items:
+          - oid: WBC
+            label: {ja: 白血球数, en: WBC}
+            data_type: float
+            cdash: WBC
+            significant_digits: 1
+            unit: "×10³/μL"
+            range: {min: 0, max: 500}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = WBC", fixed: {LBORRESU: "10^3/uL"}}]
+          - oid: NEUT
+            label: {ja: 好中球数, en: Neutrophils}
+            data_type: float
+            cdash: NEUT
+            significant_digits: 2
+            unit: "×10³/μL"
+            range: {min: 0, max: 200}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = NEUT", fixed: {LBORRESU: "10^3/uL"}}]
+          - oid: HGB
+            label: {ja: ヘモグロビン, en: Hemoglobin}
+            data_type: float
+            cdash: HGB
+            significant_digits: 1
+            unit: g/dL
+            range: {min: 0, max: 25}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = HGB", fixed: {LBORRESU: "g/dL"}}]
+          - oid: PLAT
+            label: {ja: 血小板数, en: Platelets}
+            data_type: float
+            cdash: PLAT
+            significant_digits: 1
+            unit: "×10³/μL"
+            range: {min: 0, max: 3000}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = PLAT", fixed: {LBORRESU: "10^3/uL"}}]
+      - oid: LB_CHEM
+        label: {ja: 生化学的検査, en: Chemistry}
+        items:
+          - oid: AST
+            label: AST
+            data_type: integer
+            cdash: AST
+            unit: U/L
+            range: {min: 0, max: 20000}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = AST", fixed: {LBORRESU: "U/L"}}]
+          - oid: ALT
+            label: ALT
+            data_type: integer
+            cdash: ALT
+            unit: U/L
+            range: {min: 0, max: 20000}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = ALT", fixed: {LBORRESU: "U/L"}}]
+          - oid: BILI
+            label: {ja: 総ビリルビン, en: Total Bilirubin}
+            data_type: float
+            cdash: BILI
+            significant_digits: 1
+            unit: mg/dL
+            range: {min: 0, max: 50}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = BILI", fixed: {LBORRESU: "mg/dL"}}]
+          - oid: CREAT
+            label: {ja: クレアチニン, en: Creatinine}
+            data_type: float
+            cdash: CREAT
+            significant_digits: 2
+            unit: mg/dL
+            range: {min: 0, max: 30}
+            sdtm: [{domain: LB, variable: LBORRES, when: "LBTESTCD = CREAT", fixed: {LBORRESU: "mg/dL"}}]
+
+  - oid: TU
+    name: {ja: 病変の特定（ベースライン）, en: Tumor Identification (Baseline)}
+    domains: [TU]
+    sdv: true                       # 全項目が SDV の対象
+    instructions: {ja: RECIST v1.1 に従い、標的病変（最大 5 個、1 臓器 2 個まで）と非標的病変を登録する。病変 ID は標的 T01〜、非標的 NT01〜 とする。, en: "Register target (up to 5, max 2 per organ) and non-target lesions per RECIST v1.1. Use IDs T01- and NT01-."}
+    source: {version: "1.0", section: "8.2.5"}
+    origin: ai
+    item_groups:
+      - oid: TU_DATE
+        items:
+          - oid: TUDAT
+            label: {ja: 評価日, en: Assessment Date}
+            data_type: date
+            required: true
+            sdtm: [{domain: TU, variable: TUDTC}]
+      - oid: TU_LES
+        label: {ja: 病変, en: Lesions}
+        repeating: true
+        layout: table
+        sample_rows: 8
+        items:
+          - oid: TULNKID
+            label: {ja: 病変 ID, en: Lesion ID}
+            data_type: text
+            length: 4
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            sdtm: [{domain: TU, variable: TULNKID}]
+          - oid: TUCLASS
+            label: {ja: 区分, en: Classification}
+            data_type: single_choice
+            codelist: CL.TUCLASS
+            control: dropdown
+            required: true
+            sdtm: [{domain: TU, variable: TUORRES, when: "TUTESTCD = TUMIDENT"}]
+          - oid: TULOC
+            label: {ja: 部位, en: Location}
+            data_type: single_choice
+            codelist: CL.TULOC
+            control: dropdown
+            required: true
+            sdtm: [{domain: TU, variable: TULOC}]
+          - oid: TUMETHOD
+            label: {ja: 評価方法, en: Method}
+            data_type: single_choice
+            codelist: CL.METHOD
+            control: dropdown
+            required: true
+            sdtm: [{domain: TU, variable: TUMETHOD}]
+
+  - oid: TR
+    name: {ja: 病変の測定, en: Tumor Measurements}
+    domains: [TR]
+    sdv: true                       # 全項目が SDV の対象
+    source: {version: "1.0", section: "8.2.5"}
+    origin: ai
+    item_groups:
+      - oid: TR_DATE
+        items:
+          - oid: TRDAT
+            label: {ja: 評価日, en: Assessment Date}
+            data_type: date
+            required: true
+            sdtm: [{domain: TR, variable: TRDTC}]
+      - oid: TR_TGT
+        label: {ja: 標的病変, en: Target Lesions}
+        repeating: true
+        layout: table
+        sample_rows: 5
+        items:
+          - oid: TRLNKID
+            label: {ja: 病変 ID, en: Lesion ID}
+            data_type: text
+            length: 4
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            sdtm: [{domain: TR, variable: TRLNKID}]
+          - oid: LDIAM
+            label: {ja: 長径（リンパ節は短径）, en: Diameter (short axis for nodes)}
+            data_type: float
+            cdash: LDIAM
+            significant_digits: 1
+            unit: mm
+            range: {min: 0, max: 500}
+            required: true
+            sdtm: [{domain: TR, variable: TRORRES, when: "TRTESTCD = LDIAM", fixed: {TRORRESU: "mm"}}]
+      - oid: TR_SUM
+        items:
+          - oid: SUMDIAM
+            label: {ja: 標的病変の径和, en: Sum of Diameters}
+            data_type: float
+            cdash: SUMDIAM
+            significant_digits: 1
+            unit: mm
+            derivation: "sum(TR.LDIAM)"
+            sdtm: [{domain: TR, variable: TRORRES, when: "TRTESTCD = SUMDIAM", fixed: {TRORRESU: "mm"}}]
+      - oid: TR_NTGT
+        label: {ja: 非標的病変, en: Non-target Lesions}
+        repeating: true
+        layout: table
+        sample_rows: 5
+        items:
+          - oid: TRNTLNKID
+            label: {ja: 病変 ID, en: Lesion ID}
+            data_type: text
+            length: 4
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            sdtm: [{domain: TR, variable: TRLNKID}]
+          - oid: TUMSTATE
+            label: {ja: 状態, en: Status}
+            data_type: single_choice
+            cdash: TUMSTATE
+            codelist: CL.TUMSTATE
+            control: dropdown
+            required: true
+            sdtm: [{domain: TR, variable: TRORRES, when: "TRTESTCD = TUMSTATE"}]
+
+  - oid: RS
+    name: {ja: 時点の効果判定, en: Time-point Response}
+    domains: [RS, TU]
+    sdv: true                       # 全項目が SDV の対象
+    instructions: {ja: 新病変ありの場合は、新病変ごとに病変 ID（NEW01〜）・部位・評価方法を記録する。, en: "If new lesions are present, record ID (NEW01-), location and method for each."}
+    source: {version: "1.0", section: "8.2.5"}
+    origin: ai
+    item_groups:
+      - oid: RS_MAIN
+        items:
+          - oid: RSDAT
+            label: {ja: 判定日, en: Assessment Date}
+            data_type: date
+            required: true
+            sdtm: [{domain: RS, variable: RSDTC}]
+          - oid: TRGRESP
+            label: {ja: 標的病変の効果, en: Target Response}
+            data_type: single_choice
+            cdash: TRGRESP
+            codelist: CL.TRGRESP
+            control: radio
+            required: true
+            sdtm: [{domain: RS, variable: RSORRES, when: "RSTESTCD = TRGRESP"}]
+          - oid: NTRGRESP
+            label: {ja: 非標的病変の効果, en: Non-target Response}
+            data_type: single_choice
+            cdash: NTRGRESP
+            codelist: CL.NTRGRESP
+            control: radio
+            required: true
+            sdtm: [{domain: RS, variable: RSORRES, when: "RSTESTCD = NTRGRESP"}]
+          - oid: NEWLPROG
+            label: {ja: 新病変, en: New Lesions}
+            data_type: single_choice
+            cdash: NEWLPROG
+            codelist: CL.NY
+            control: radio
+            required: true
+            sdtm: [{domain: RS, variable: RSORRES, when: "RSTESTCD = NEWLPROG"}]
+          - oid: OVRLRESP
+            label: {ja: 総合効果, en: Overall Response}
+            data_type: single_choice
+            cdash: OVRLRESP
+            codelist: CL.OVRLRESP
+            control: radio
+            required: true
+            sdtm: [{domain: RS, variable: RSORRES, when: "RSTESTCD = OVRLRESP"}]
+      - oid: RS_NEW
+        label: {ja: 新病変（新病変 = あり の場合）, en: New Lesions (if present)}
+        repeating: true
+        layout: table
+        sample_rows: 3
+        items:
+          - oid: TULNKID
+            label: {ja: 病変 ID, en: Lesion ID}
+            data_type: text
+            length: 5
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            show_if: "RS.NEWLPROG == 'Y'"
+            source: {version: "1.0", section: "8.2.5", note: "新病変の詳細は抽出メモ【確認】No.10"}
+            sdtm: [{domain: TU, variable: TULNKID, fixed: {TUTESTCD: "TUMIDENT", TUORRES: "NEW"}}]
+          - oid: TULOC
+            label: {ja: 部位, en: Location}
+            data_type: single_choice
+            codelist: CL.TULOC
+            control: dropdown
+            required: true
+            show_if: "RS.NEWLPROG == 'Y'"
+            sdtm: [{domain: TU, variable: TULOC}]
+          - oid: TUMETHOD
+            label: {ja: 評価方法, en: Method}
+            data_type: single_choice
+            codelist: CL.METHOD
+            control: dropdown
+            required: true
+            show_if: "RS.NEWLPROG == 'Y'"
+            sdtm: [{domain: TU, variable: TUMETHOD}]
+
+  - oid: EX
+    name: {ja: 治験薬投与（サイクルごと）, en: Study Drug Administration (per Cycle)}
+    domains: [EX]
+    sdv: true                       # 全項目が SDV の対象
+    instructions: {ja: 1 サイクル（28 日）ごとに 1 行を記録する。, en: Record one row per 28-day cycle.}
+    source: {version: "1.0", section: "6.1", note: "記録粒度は抽出メモ【確認】No.3"}
+    origin: ai
+    item_groups:
+      - oid: EX_CYC
+        repeating: true
+        layout: table
+        sample_rows: 6
+        items:
+          - oid: EXCYCLE
+            label: {ja: サイクル, en: Cycle}
+            data_type: integer
+            range: {min: 1, max: 100}
+            required: true
+            sdtm: [{domain: SUPPEX, variable: QVAL, qnam: EXCYCLE}]
+          - oid: EXSTDAT
+            label: {ja: 開始日, en: Start Date}
+            data_type: date
+            cdash: EXSTDAT
+            required: true
+            sdtm: [{domain: EX, variable: EXSTDTC}]
+          - oid: EXENDAT
+            label: {ja: 終了日, en: End Date}
+            data_type: date
+            cdash: EXENDAT
+            required: true
+            sdtm: [{domain: EX, variable: EXENDTC}]
+          - oid: EXDOSE
+            label: {ja: 1 日投与量, en: Daily Dose}
+            data_type: single_choice
+            cdash: EXDOSE
+            codelist: CL.DOSE
+            control: dropdown
+            required: true
+            sdtm: [{domain: EX, variable: EXDOSE, fixed: {EXDOSU: mg}}]
+          - oid: EXINTDAY
+            label: {ja: 休薬日数, en: Days Interrupted}
+            data_type: integer
+            unit: {ja: 日, en: days}
+            range: {min: 0, max: 28}
+            required: true
+            sdtm: [{domain: SUPPEX, variable: QVAL, qnam: EXINTDAY}]
+          - oid: EXADJ
+            label: {ja: 休薬・減量の理由, en: Reason for Adjustment}
+            data_type: single_choice
+            cdash: EXADJ
+            codelist: CL.EXADJ
+            control: dropdown
+            show_if: "EX.EXINTDAY > 0 or EX.EXDOSE == 100"
+            sdtm: [{domain: EX, variable: EXADJ}]
+
+  - oid: CM
+    name: {ja: 併用薬, en: Concomitant Medications}
+    domains: [CM]
+    instructions: {ja: 同意取得日から治療終了後 28 日までに使用した薬剤を記録する。, en: Record medications from consent to 28 days after end of treatment.}
+    source: {version: "1.0", section: "6.5"}
+    origin: ai
+    item_groups:
+      - oid: CM_MAIN
+        repeating: true
+        layout: table
+        sample_rows: 5
+        items:
+          - oid: CMTRT
+            label: {ja: 薬剤名, en: Medication}
+            data_type: text
+            cdash: CMTRT
+            length: 100
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            sdtm: [{domain: CM, variable: CMTRT}]
+          - oid: CMINDC
+            label: {ja: 使用理由, en: Indication}
+            data_type: text
+            cdash: CMINDC
+            length: 100
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            sdtm: [{domain: CM, variable: CMINDC}]
+          - oid: CMSTDAT
+            label: {ja: 開始日, en: Start Date}
+            data_type: partial_date
+            cdash: CMSTDAT
+            allow_unknown: month_day   # 前から使っている薬は開始の年だけ分かることがある（省略時は日の不明だけ）
+            help: {ja: 月・日が不明なら UN と入力, en: Enter UN if the month or day is unknown}
+            sdtm: [{domain: CM, variable: CMSTDTC}]
+          - oid: CMONGO
+            label: {ja: 継続, en: Ongoing}
+            data_type: single_choice
+            cdash: CMONGO
+            codelist: CL.NY
+            control: checkbox
+            sdtm: [{domain: CM, variable: CMENRTPT}]
+            source: {document: CDASH, section: CM}
+          - oid: CMENDAT
+            label: {ja: 終了日, en: End Date}
+            data_type: partial_date
+            cdash: CMENDAT
+            show_if: "CM.CMONGO != 'Y'"
+            sdtm: [{domain: CM, variable: CMENDTC}]
+
+  - oid: AE
+    name: {ja: 有害事象, en: Adverse Events}
+    domains: [AE]
+    sdv: true                       # 全項目が SDV の対象
+    instructions: {ja: 同意取得日から治療終了後 28 日までに発現した有害事象を 1 事象 1 件で記録する。, en: Record each AE from consent to 28 days after end of treatment.}
+    source: {version: "1.0", section: "9.1"}
+    origin: ai
+    item_groups:
+      - oid: AE_MAIN
+        repeating: true
+        layout: vertical
+        items:
+          - oid: AETERM
+            label: {ja: 有害事象名, en: Adverse Event Term}
+            data_type: text
+            cdash: AETERM
+            length: 200
+            ai_exposure: pass       # 医学用語・コード。伏せ字（日付・電話・番号）付きで AI に渡す
+            required: true
+            control: textarea
+            sdtm: [{domain: AE, variable: AETERM}]
+          - oid: AESTDAT
+            label: {ja: 発現日, en: Start Date}
+            data_type: partial_date
+            cdash: AESTDAT
+            required: true
+            sdtm: [{domain: AE, variable: AESTDTC}]
+          - oid: AEONGO
+            label: {ja: 継続中, en: Ongoing}
+            data_type: single_choice
+            cdash: AEONGO
+            codelist: CL.NY
+            control: radio
+            required: true
+            not_submitted: true
+            source: {document: CDASH, section: AE}
+          - oid: AEENDAT
+            label: {ja: 転帰日, en: End Date}
+            data_type: partial_date
+            cdash: AEENDAT
+            show_if: "AE.AEONGO == 'N'"
+            sdtm: [{domain: AE, variable: AEENDTC}]
+          - oid: AETOXGR
+            label: {ja: 最悪 Grade（CTCAE v5.0）, en: Worst CTCAE v5.0 Grade}
+            data_type: single_choice
+            cdash: AETOXGR
+            codelist: CL.GRADE
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AETOXGR}]
+          - oid: AEREL
+            label: {ja: 治験薬との因果関係, en: Relationship to Study Drug}
+            data_type: single_choice
+            cdash: AEREL
+            codelist: CL.REL
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AEREL}]
+          - oid: AEACN
+            label: {ja: 治験薬の処置, en: Action Taken with Study Drug}
+            data_type: single_choice
+            cdash: AEACN
+            codelist: CL.ACN
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AEACN}]
+          - oid: AEG1DAT
+            label: {ja: Grade 1 以下に回復した日, en: Date Improved to Grade 1 or Less}
+            data_type: date
+            show_if: "AE.AETOXGR >= 3 and AE.AEACN in ['DRUG INTERRUPTED', 'DOSE REDUCED']"
+            help: {ja: 休薬後の再開の判断に用いる。未回復の場合は空欄のままにする, en: Used to confirm resumption after interruption. Leave blank if not yet improved.}
+            sdtm: [{domain: SUPPAE, variable: QVAL, qnam: AEG1DTC}]
+            source: {version: "1.0", section: "6.2", note: "抽出メモ【確認】No.12"}
+          - oid: AEOUT
+            label: {ja: 転帰, en: Outcome}
+            data_type: single_choice
+            cdash: AEOUT
+            codelist: CL.OUT
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AEOUT}]
+          - oid: AESER
+            label: {ja: 重篤, en: Serious}
+            data_type: single_choice
+            cdash: AESER
+            codelist: CL.NY
+            control: radio
+            required: true
+            sdtm: [{domain: AE, variable: AESER}]
+          # 重篤の判定基準（重篤＝はい の場合）。事象ごとに入れる（2026-12-15。log の Visit のフォームは繰り返しの項目グループ 1 つだけで、
+          # 行ごとに入力完了にするため、前の繰り返さないグループ AE_SAE から事象の行に移した。DS-05 決定 12）
+          - {oid: AESDTH, label: {ja: 死亡, en: Results in Death}, data_type: single_choice, codelist: CL.NY, control: radio, show_if: "AE.AESER == 'Y'", sdtm: [{domain: AE, variable: AESDTH}], source: {version: "1.0", section: "9.2"}}
+          - {oid: AESLIFE, label: {ja: 生命を脅かす, en: Life Threatening}, data_type: single_choice, codelist: CL.NY, control: radio, show_if: "AE.AESER == 'Y'", sdtm: [{domain: AE, variable: AESLIFE}], source: {version: "1.0", section: "9.2"}}
+          - {oid: AESHOSP, label: {ja: 入院又は入院期間の延長, en: Hospitalization}, data_type: single_choice, codelist: CL.NY, control: radio, show_if: "AE.AESER == 'Y'", sdtm: [{domain: AE, variable: AESHOSP}], source: {version: "1.0", section: "9.2"}}
+          - {oid: AESDISAB, label: {ja: 障害, en: Disability}, data_type: single_choice, codelist: CL.NY, control: radio, show_if: "AE.AESER == 'Y'", sdtm: [{domain: AE, variable: AESDISAB}], source: {version: "1.0", section: "9.2"}}
+          - {oid: AESCONG, label: {ja: 先天異常, en: Congenital Anomaly}, data_type: single_choice, codelist: CL.NY, control: radio, show_if: "AE.AESER == 'Y'", sdtm: [{domain: AE, variable: AESCONG}], source: {version: "1.0", section: "9.2"}}
+          - {oid: AESMIE, label: {ja: その他の医学的に重要な事象, en: Other Medically Important}, data_type: single_choice, codelist: CL.NY, control: radio, show_if: "AE.AESER == 'Y'", sdtm: [{domain: AE, variable: AESMIE}], source: {version: "1.0", section: "9.2"}}
+
+  - oid: DSEOT
+    name: {ja: 治療終了, en: End of Treatment}
+    domains: [DS]
+    sdv: true                       # 全項目が SDV の対象
+    source: {version: "1.0", section: "6.4"}
+    origin: ai
+    item_groups:
+      - oid: DSEOT_MAIN
+        items:
+          - oid: DSSTDAT
+            label: {ja: 治療終了日, en: Date of End of Treatment}
+            data_type: date
+            cdash: DSSTDAT
+            required: true
+            sdtm: [{domain: DS, variable: DSSTDTC, when: "DSCAT = DISPOSITION EVENT"}]
+          - oid: DSDECOD
+            label: {ja: 終了理由, en: Reason}
+            data_type: single_choice
+            cdash: DSDECOD
+            codelist: CL.DSREAS
+            control: radio
+            required: true
+            sdtm: [{domain: DS, variable: DSDECOD}]
+          - oid: DSTERM
+            label: {ja: その他の理由（詳細）, en: Specify Other}
+            data_type: text
+            cdash: DSTERM
+            length: 200
+            show_if: "DSEOT.DSDECOD == 'OTHER'"
+            sdtm: [{domain: DS, variable: DSTERM}]
+
+  - oid: SURV
+    name: {ja: 生存追跡, en: Survival Follow-up}
+    domains: [SS, DM, DD]
+    sdv: true                       # 全項目が SDV の対象
+    source: {version: "1.0", section: "8.3"}
+    origin: ai
+    item_groups:
+      - oid: SURV_MAIN
+        items:
+          - oid: SSDAT
+            label: {ja: 確認日, en: Date of Contact}
+            data_type: date
+            required: true
+            sdtm: [{domain: SS, variable: SSDTC}]
+          - oid: SURVSTAT
+            label: {ja: 生存状況, en: Survival Status}
+            data_type: single_choice
+            cdash: SURVSTAT
+            codelist: CL.SURV
+            control: radio
+            required: true
+            sdtm: [{domain: SS, variable: SSORRES, when: "SSTESTCD = SURVSTAT"}]
+          - oid: DTHDAT
+            label: {ja: 死亡日, en: Date of Death}
+            data_type: partial_date
+            cdash: DTHDAT
+            show_if: "SURV.SURVSTAT == 'DEAD'"
+            sdtm: [{domain: DM, variable: DTHDTC}]
+            source: {version: "1.0", section: "2.2", note: "OS の算出に必要（抽出メモ【確認】No.7）"}
+          - oid: PRCDTH
+            label: {ja: 死因, en: Primary Cause of Death}
+            data_type: single_choice
+            cdash: PRCDTH
+            codelist: CL.DTHCAUS
+            control: radio
+            show_if: "SURV.SURVSTAT == 'DEAD'"
+            sdtm: [{domain: DD, variable: DDORRES, when: "DDTESTCD = PRCDTH"}]
+            source: {version: "1.0", section: "2.2", note: "抽出メモ【確認】No.7"}
+
+# ---------------------------------------------------------------------
+edit_checks:
+  - oid: EC.DM.001
+    name: {ja: 年齢 18 歳以上, en: Age >= 18}
+    category: protocol
+    target: DM.BRTHDAT
+    assert: "DM.AGE >= 18"
+    message: {ja: 同意取得時の年齢が 18 歳未満です（選択基準 1）。生年月日と同意取得日をご確認ください。, en: Age at consent is under 18 (inclusion 1). Please verify dates.}
+    source: {version: "1.0", section: "5.1"}
+    origin: ai
+    tests:
+      - {data: {DM.AGE: 45}, expect: pass}
+      - {data: {DM.AGE: 17}, expect: fail}
+      - {data: {}, expect: skip}
+
+  - oid: EC.ECOG.001
+    name: {ja: スクリーニング時 ECOG PS 0-1, en: Screening ECOG PS 0-1}
+    category: protocol
+    target: ECOG.ECOG101
+    condition: "is_present(ECOG.ECOG101@SCR)"
+    assert: "ECOG.ECOG101@SCR <= 1"
+    message: {ja: スクリーニング時の ECOG PS が 2 以上です（選択基準 2）。ご確認ください。, en: Screening ECOG PS is 2 or more (inclusion 2).}
+    source: {version: "1.0", section: "5.1"}
+    origin: ai
+    tests:
+      - {data: {ECOG.ECOG101@SCR: 1}, expect: pass}
+      - {data: {ECOG.ECOG101@SCR: 2}, expect: fail}
+      - {data: {}, expect: skip}
+
+  - oid: EC.IE.001
+    name: {ja: 不適格時の基準入力, en: Unmet criterion required}
+    category: consistency
+    target: IE.IEYN
+    condition: "IE.IEYN == 'N'"
+    assert: "count(IE.IETESTCD) >= 1"
+    message: {ja: 満たさなかった基準を 1 つ以上選択してください。, en: Select at least one unmet criterion.}
+    origin: ai
+    tests:
+      - {data: {IE.IEYN: "N", IE.IETESTCD: ["EX01"]}, expect: pass}
+      - {data: {IE.IEYN: "N", IE.IETESTCD: []}, expect: fail}
+      - {data: {IE.IEYN: "Y"}, expect: skip}
+
+  - oid: EC.MH.001
+    name: {ja: 既往歴の終了日 ≧ 発現日, en: MH end on or after start}
+    category: consistency
+    target: MH.MHENDAT
+    assert: "MH.MHENDAT >= MH.MHSTDAT"
+    message: {ja: 終了日が発現日より前です。ご確認ください。, en: End date is before start date.}
+    origin: ai
+    tests:
+      - {data: {MH.MHSTDAT: "2020-04", MH.MHENDAT: "2021-01-10"}, expect: pass}
+      - {data: {MH.MHSTDAT: "2021-04", MH.MHENDAT: "2021-01-10"}, expect: fail}
+      - {data: {MH.MHSTDAT: "2021", MH.MHENDAT: "2021-05-10"}, expect: skip}
+
+  - oid: EC.VS.001
+    name: {ja: 収縮期血圧のソフトレンジ, en: SBP soft range}
+    category: range
+    target: VS.SYSBP
+    assert: "VS.SYSBP >= 80 and VS.SYSBP <= 200"
+    message: {ja: 収縮期血圧が想定範囲（80-200 mmHg）外です。ご確認ください。, en: SBP is outside 80-200 mmHg. Please verify.}
+    origin: ai
+    tests:
+      - {data: {VS.SYSBP: 120}, expect: pass}
+      - {data: {VS.SYSBP: 230}, expect: fail}
+
+  - oid: EC.VS.002
+    name: {ja: 拡張期血圧 < 収縮期血圧, en: DBP < SBP}
+    category: consistency
+    target: VS.DIABP
+    assert: "VS.DIABP < VS.SYSBP"
+    message: {ja: 拡張期血圧が収縮期血圧以上です。ご確認ください。, en: DBP is not lower than SBP.}
+    origin: ai
+    tests:
+      - {data: {VS.SYSBP: 120, VS.DIABP: 80}, expect: pass}
+      - {data: {VS.SYSBP: 80, VS.DIABP: 90}, expect: fail}
+      - {data: {VS.SYSBP: 120}, expect: skip}
+
+  - oid: EC.VS.003
+    name: {ja: 体重の変化 10% 以内, en: Weight change within 10%}
+    category: cross_visit
+    target: VS.WEIGHT
+    condition: "not is_blank(VS.WEIGHT@SCR)"
+    assert: "abs(VS.WEIGHT - VS.WEIGHT@SCR) / VS.WEIGHT@SCR <= 0.1"
+    message: {ja: スクリーニング時から体重が 10% を超えて変化しています。ご確認ください。, en: Weight changed more than 10% from screening.}
+    run_on: [batch]
+    origin: ai
+    tests:
+      - {data: {VS.WEIGHT: 62.0, VS.WEIGHT@SCR: 60.0}, expect: pass}
+      - {data: {VS.WEIGHT: 50.0, VS.WEIGHT@SCR: 60.0}, expect: fail}
+
+  - oid: EC.LB.001
+    name: {ja: 好中球数 ≦ 白血球数, en: Neutrophils <= WBC}
+    category: consistency
+    target: LB.NEUT
+    assert: "LB.NEUT <= LB.WBC"
+    message: {ja: 好中球数が白血球数を上回っています。ご確認ください。, en: Neutrophils exceed WBC.}
+    origin: ai
+    tests:
+      - {data: {LB.WBC: 6.0, LB.NEUT: 3.5}, expect: pass}
+      - {data: {LB.WBC: 3.0, LB.NEUT: 3.5}, expect: fail}
+      - {data: {LB.WBC: 3.0}, expect: skip}
+
+  - oid: EC.RS.001
+    name: {ja: 新病変あり → 総合効果 PD, en: New lesion implies PD}
+    category: consistency
+    target: RS.OVRLRESP
+    condition: "RS.NEWLPROG == 'Y'"
+    assert: "RS.OVRLRESP == 'PD'"
+    message: {ja: 新病変ありですが、総合効果が PD ではありません。ご確認ください。, en: New lesion present but overall response is not PD.}
+    source: {document: RECIST, section: "1.1 Table 1"}
+    origin: ai
+    tests:
+      - {data: {RS.NEWLPROG: "Y", RS.OVRLRESP: "PD"}, expect: pass}
+      - {data: {RS.NEWLPROG: "Y", RS.OVRLRESP: "SD"}, expect: fail}
+      - {data: {RS.NEWLPROG: "N", RS.OVRLRESP: "SD"}, expect: skip}
+
+  - oid: EC.RS.002
+    name: {ja: 標的病変 PD → 総合効果 PD, en: Target PD implies overall PD}
+    category: consistency
+    target: RS.OVRLRESP
+    condition: "RS.TRGRESP == 'PD' or RS.NTRGRESP == 'PD'"
+    assert: "RS.OVRLRESP == 'PD'"
+    message: {ja: 標的病変又は非標的病変が PD ですが、総合効果が PD ではありません。ご確認ください。, en: Target or non-target PD but overall response is not PD.}
+    source: {document: RECIST, section: "1.1 Table 1"}
+    origin: ai
+    tests:
+      - {data: {RS.TRGRESP: "PD", RS.NTRGRESP: "NON-CR/NON-PD", RS.OVRLRESP: "PD"}, expect: pass}
+      - {data: {RS.TRGRESP: "SD", RS.NTRGRESP: "PD", RS.OVRLRESP: "SD"}, expect: fail}
+      - {data: {RS.TRGRESP: "SD", RS.NTRGRESP: "NON-CR/NON-PD", RS.OVRLRESP: "SD"}, expect: skip}
+
+  - oid: EC.RS.003
+    name: {ja: 新病変ありの場合の新病変の記録, en: New lesion details required}
+    category: required
+    target: RS.NEWLPROG
+    condition: "RS.NEWLPROG == 'Y'"
+    assert: "count(RS.TULNKID) >= 1"
+    message: {ja: 新病変ありですが、新病変（病変 ID・部位・評価方法）が記録されていません。ご確認ください。, en: New lesion is present but no new lesion is recorded.}
+    source: {version: "1.0", section: "8.2.5", note: "抽出メモ【確認】No.10"}
+    origin: ai
+    tests:
+      - {data: {RS.NEWLPROG: "Y", RS.TULNKID: ["NEW01"]}, expect: pass}
+      - {data: {RS.NEWLPROG: "Y", RS.TULNKID: []}, expect: fail}
+      - {data: {RS.NEWLPROG: "N"}, expect: skip}
+
+  # ---- 行をまたぐチェック（繰り返し記録の行を where で絞り込んで集計する）
+  - oid: EC.TU.001
+    name: {ja: 標的病変は 5 個まで, en: Up to 5 target lesions}
+    category: protocol
+    target: TU.TUDAT
+    assert: "count(TU.TULNKID where TU.TUCLASS == 'TARGET') <= 5"
+    message: {ja: 標的病変が 6 個以上登録されています（RECIST v1.1 では最大 5 個）。ご確認ください。, en: More than 5 target lesions are registered (RECIST v1.1 allows up to 5).}
+    source: {version: "1.0", section: "8.2.5", note: "RECIST v1.1"}
+    origin: ai
+    tests:
+      - {name: 標的 5 個, data: {TU.TULNKID: ["T01", "T02", "T03", "T04", "T05", "NT01"], TU.TUCLASS: ["TARGET", "TARGET", "TARGET", "TARGET", "TARGET", "NON-TARGET"]}, expect: pass}
+      - {name: 標的 6 個, data: {TU.TULNKID: ["T01", "T02", "T03", "T04", "T05", "T06"], TU.TUCLASS: ["TARGET", "TARGET", "TARGET", "TARGET", "TARGET", "TARGET"]}, expect: fail}
+      - {name: 区分が未入力の行あり, data: {TU.TULNKID: ["T01", "T02"], TU.TUCLASS: ["TARGET", null]}, expect: skip}
+
+  - oid: EC.TU.002
+    name: {ja: 標的病変は 1 臓器 2 個まで, en: Up to 2 target lesions per organ}
+    category: protocol
+    target: TU.TUDAT
+    assert: "max_freq(TU.TULOC where TU.TUCLASS == 'TARGET' and TU.TULOC != 'OTHER') <= 2"
+    message: {ja: 同じ臓器に標的病変が 3 個以上登録されています（RECIST v1.1 では 1 臓器 2 個まで）。ご確認ください。, en: More than 2 target lesions are registered in one organ (RECIST v1.1 allows up to 2).}
+    source: {version: "1.0", section: "8.2.5", note: "RECIST v1.1。部位「その他」は臓器を特定できないため対象外"}
+    origin: ai
+    tests:
+      - {name: 肺 2 個・肝 1 個, data: {TU.TULNKID: ["T01", "T02", "T03", "NT01"], TU.TUCLASS: ["TARGET", "TARGET", "TARGET", "NON-TARGET"], TU.TULOC: ["LUNG", "LUNG", "LIVER", "LUNG"]}, expect: pass}
+      - {name: 肺 3 個, data: {TU.TULNKID: ["T01", "T02", "T03"], TU.TUCLASS: ["TARGET", "TARGET", "TARGET"], TU.TULOC: ["LUNG", "LUNG", "LUNG"]}, expect: fail}
+      - {name: その他 3 個, data: {TU.TULNKID: ["T01", "T02", "T03"], TU.TUCLASS: ["TARGET", "TARGET", "TARGET"], TU.TULOC: ["OTHER", "OTHER", "OTHER"]}, expect: pass}
+
+  - oid: EC.TU.003
+    name: {ja: 病変 ID の重複, en: Duplicate lesion ID}
+    category: consistency
+    target: TU.TUDAT
+    assert: "is_unique(TU.TULNKID)"
+    message: {ja: 同じ病変 ID が複数の行に登録されています。ご確認ください。, en: The same lesion ID is registered in more than one row.}
+    origin: ai
+    tests:
+      - {data: {TU.TULNKID: ["T01", "T02", "NT01"]}, expect: pass}
+      - {data: {TU.TULNKID: ["T01", "T01", "NT01"]}, expect: fail}
+
+  - oid: EC.TU.004
+    name: {ja: 標的病変が 1 個以上, en: At least one target lesion}
+    category: protocol
+    target: TU.TUDAT
+    condition: "count(TU.TULNKID) >= 1"
+    assert: "count(TU.TULNKID where TU.TUCLASS == 'TARGET') >= 1"
+    message: {ja: "標的病変が登録されていません（選択基準 3: 測定可能病変あり）。ご確認ください。", en: No target lesion is registered (inclusion 3 requires measurable disease).}
+    source: {version: "1.0", section: "5.1"}
+    origin: ai
+    tests:
+      - {data: {TU.TULNKID: ["T01", "NT01"], TU.TUCLASS: ["TARGET", "NON-TARGET"]}, expect: pass}
+      - {data: {TU.TULNKID: ["NT01"], TU.TUCLASS: ["NON-TARGET"]}, expect: fail}
+      - {name: 病変の入力前, data: {TU.TULNKID: []}, expect: skip}
+
+  - oid: EC.TR.001
+    name: {ja: 標的病変の ID がベースラインの標的病変にある, en: Target lesion ID exists at baseline}
+    category: cross_visit
+    target: TR.TRLNKID
+    assert: "TR.TRLNKID in (TU.TULNKID@SCR where TU.TUCLASS == 'TARGET')"
+    message: {ja: この病変 ID はベースライン（病変の特定）の標的病変に登録されていません。ご確認ください。, en: This lesion ID is not a baseline target lesion.}
+    run_on: [batch]
+    origin: ai
+    tests:
+      - {data: {TR.TRLNKID: "T02", TU.TULNKID@SCR: ["T01", "T02", "NT01"], TU.TUCLASS@SCR: ["TARGET", "TARGET", "NON-TARGET"]}, expect: pass}
+      - {name: 非標的の ID, data: {TR.TRLNKID: "NT01", TU.TULNKID@SCR: ["T01", "T02", "NT01"], TU.TUCLASS@SCR: ["TARGET", "TARGET", "NON-TARGET"]}, expect: fail}
+      - {name: 未登録の ID, data: {TR.TRLNKID: "T09", TU.TULNKID@SCR: ["T01", "T02"], TU.TUCLASS@SCR: ["TARGET", "TARGET"]}, expect: fail}
+
+  - oid: EC.TR.002
+    name: {ja: 非標的病変の ID がベースラインの非標的病変にある, en: Non-target lesion ID exists at baseline}
+    category: cross_visit
+    target: TR.TRNTLNKID
+    assert: "TR.TRNTLNKID in (TU.TULNKID@SCR where TU.TUCLASS == 'NON-TARGET')"
+    message: {ja: この病変 ID はベースライン（病変の特定）の非標的病変に登録されていません。ご確認ください。, en: This lesion ID is not a baseline non-target lesion.}
+    run_on: [batch]
+    origin: ai
+    tests:
+      - {data: {TR.TRNTLNKID: "NT01", TU.TULNKID@SCR: ["T01", "NT01"], TU.TUCLASS@SCR: ["TARGET", "NON-TARGET"]}, expect: pass}
+      - {data: {TR.TRNTLNKID: "T01", TU.TULNKID@SCR: ["T01", "NT01"], TU.TUCLASS@SCR: ["TARGET", "NON-TARGET"]}, expect: fail}
+
+  - oid: EC.TR.003
+    name: {ja: すべての標的病変を測定, en: All target lesions measured}
+    category: cross_visit
+    target: TR.TRDAT
+    assert: "count(TR.TRLNKID) == count(TU.TULNKID@SCR where TU.TUCLASS == 'TARGET')"
+    message: {ja: 測定した標的病変の数が、ベースラインの標的病変の数と一致しません。ご確認ください。, en: The number of measured target lesions differs from baseline.}
+    run_on: [batch]
+    source: {document: RECIST, section: "1.1"}
+    origin: ai
+    tests:
+      - {data: {TR.TRLNKID: ["T01", "T02"], TU.TULNKID@SCR: ["T01", "T02", "NT01"], TU.TUCLASS@SCR: ["TARGET", "TARGET", "NON-TARGET"]}, expect: pass}
+      - {name: 1 個測定漏れ, data: {TR.TRLNKID: ["T01"], TU.TULNKID@SCR: ["T01", "T02", "NT01"], TU.TUCLASS@SCR: ["TARGET", "TARGET", "NON-TARGET"]}, expect: fail}
+
+  - oid: EC.EX.003
+    name: {ja: 減量の前に Grade 3 以上の有害事象, en: Grade 3+ AE before dose reduction}
+    category: cross_form
+    target: EX.EXDOSE
+    condition: "EX.EXDOSE == 100"
+    assert: "count(AE.AETERM where AE.AETOXGR >= 3 and AE.AESTDAT <= EX.EXSTDAT) >= 1"
+    message: {ja: 100 mg に減量されていますが、このサイクルの開始日以前に Grade 3 以上の有害事象が記録されていません（プロトコル 6.2）。ご確認ください。, en: Dose is reduced to 100 mg but no Grade 3+ AE is recorded on or before the cycle start (protocol 6.2).}
+    run_on: [batch]
+    source: {version: "1.0", section: "6.2"}
+    origin: ai
+    tests:
+      - {data: {EX.EXDOSE: 100, EX.EXSTDAT: "2027-03-01", AE.AETERM: ["悪心", "好中球減少"], AE.AETOXGR: [1, 3], AE.AESTDAT: ["2027-01-20", "2027-02-10"]}, expect: pass}
+      - {name: Grade 3 が減量後, data: {EX.EXDOSE: 100, EX.EXSTDAT: "2027-03-01", AE.AETERM: ["悪心", "好中球減少"], AE.AETOXGR: [1, 3], AE.AESTDAT: ["2027-01-20", "2027-03-10"]}, expect: fail}
+      - {name: AE の発現日が部分日付, data: {EX.EXDOSE: 100, EX.EXSTDAT: "2027-03-01", AE.AETERM: ["好中球減少"], AE.AETOXGR: [3], AE.AESTDAT: ["2027-03"]}, expect: skip}
+      - {data: {EX.EXDOSE: 200, EX.EXSTDAT: "2027-01-10"}, expect: skip}
+
+  - oid: EC.AE.005
+    name: {ja: Grade 3 以上の有害事象の処置, en: Action for Grade 3+ AE}
+    category: protocol
+    target: AE.AEACN
+    condition: "AE.AETOXGR >= 3"
+    assert: "AE.AEACN != 'DOSE NOT CHANGED'"
+    message: {ja: Grade 3 以上ですが、治験薬の処置が「変更なし」です（プロトコル 6.2 では休薬）。ご確認ください。, en: Grade 3+ AE but action taken is Dose Not Changed (protocol 6.2 requires interruption).}
+    source: {version: "1.0", section: "6.2"}
+    origin: ai
+    tests:
+      - {data: {AE.AETOXGR: 3, AE.AEACN: "DRUG INTERRUPTED"}, expect: pass}
+      - {data: {AE.AETOXGR: 3, AE.AEACN: "DOSE NOT CHANGED"}, expect: fail}
+      - {data: {AE.AETOXGR: 2, AE.AEACN: "DOSE NOT CHANGED"}, expect: skip}
+
+  # ---- 同じグループの行どうしの比較（this() = 評価中の行の値。this() を使う絞り込みでは評価中の行自身を除く）
+  - oid: EC.AE.006
+    name: {ja: 同じ有害事象名で期間が重なる記録, en: Overlapping records of the same AE term}
+    category: consistency
+    target: AE.AETERM
+    assert: "count(AE.AETERM where AE.AETERM == this(AE.AETERM) and (this(AE.AEONGO) == 'Y' or AE.AESTDAT <= this(AE.AEENDAT)) and (AE.AEONGO == 'Y' or AE.AEENDAT >= this(AE.AESTDAT))) == 0"
+    message: {ja: 同じ有害事象名で期間が重なる記録があります。1 事象 1 件で記録しているか（重複していないか）ご確認ください。, en: Another record of the same AE term overlaps this period. Please check for duplicates.}
+    run_on: [batch]
+    source: {version: "1.0", section: "9.1", note: "1 事象 1 件・最悪 Grade で記録"}
+    origin: ai
+    tests:
+      - {name: 期間が重ならない, row: 1, data: {AE.AETERM: ["悪心", "悪心"], AE.AESTDAT: ["2027-01-05", "2027-02-01"], AE.AEENDAT: ["2027-01-10", "2027-02-03"], AE.AEONGO: ["N", "N"]}, expect: pass}
+      - {name: 期間が重なる, row: 2, data: {AE.AETERM: ["悪心", "悪心"], AE.AESTDAT: ["2027-01-05", "2027-01-08"], AE.AEENDAT: ["2027-01-10", "2027-01-12"], AE.AEONGO: ["N", "N"]}, expect: fail}
+      - {name: 継続中の事象と後の記録, row: 1, data: {AE.AETERM: ["悪心", "悪心"], AE.AESTDAT: ["2027-01-05", "2027-03-01"], AE.AEENDAT: [null, "2027-03-05"], AE.AEONGO: ["Y", "N"]}, expect: fail}
+      - {name: 別の事象名, row: 1, data: {AE.AETERM: ["悪心", "嘔吐"], AE.AESTDAT: ["2027-01-05", "2027-01-08"], AE.AEENDAT: ["2027-01-10", "2027-01-12"], AE.AEONGO: ["N", "N"]}, expect: pass}
+      - {name: 部分日付, row: 1, data: {AE.AETERM: ["悪心", "悪心"], AE.AESTDAT: ["2027-01-05", "2027-01"], AE.AEENDAT: ["2027-01-10", "2027-01-12"], AE.AEONGO: ["N", "N"]}, expect: skip}
+
+  - oid: EC.EX.004
+    name: {ja: サイクル番号の重複, en: Duplicate cycle number}
+    category: consistency
+    target: EX.EXCYCLE
+    assert: "count(EX.EXCYCLE where EX.EXCYCLE == this(EX.EXCYCLE)) == 0"
+    message: {ja: 同じサイクル番号が複数の行に記録されています。ご確認ください。, en: The same cycle number is recorded in more than one row.}
+    origin: ai
+    tests:
+      - {row: 2, data: {EX.EXCYCLE: [1, 2, 3]}, expect: pass}
+      - {row: 2, data: {EX.EXCYCLE: [1, 2, 2]}, expect: fail}
+
+  - oid: EC.EX.005
+    name: {ja: 投与期間の重なり, en: Overlapping cycles}
+    category: consistency
+    target: EX.EXSTDAT
+    assert: "count(EX.EXCYCLE where EX.EXSTDAT <= this(EX.EXENDAT) and EX.EXENDAT >= this(EX.EXSTDAT)) == 0"
+    message: {ja: 他のサイクルと投与期間が重なっています。開始日・終了日をご確認ください。, en: This cycle overlaps another cycle.}
+    origin: ai
+    tests:
+      - {row: 2, data: {EX.EXCYCLE: [1, 2], EX.EXSTDAT: ["2027-01-10", "2027-02-07"], EX.EXENDAT: ["2027-02-06", "2027-03-06"]}, expect: pass}
+      - {row: 2, data: {EX.EXCYCLE: [1, 2], EX.EXSTDAT: ["2027-01-10", "2027-02-01"], EX.EXENDAT: ["2027-02-06", "2027-02-28"]}, expect: fail}
+
+  - oid: EC.EX.006
+    name: {ja: サイクル番号と開始日の順序, en: Cycle order consistent with dates}
+    category: consistency
+    target: EX.EXSTDAT
+    assert: "count(EX.EXCYCLE where EX.EXCYCLE < this(EX.EXCYCLE) and EX.EXSTDAT >= this(EX.EXSTDAT)) == 0"
+    message: {ja: サイクル番号が小さい行より開始日が前になっています。サイクル番号と開始日をご確認ください。, en: Start date is not after the start of an earlier cycle.}
+    origin: ai
+    tests:
+      - {row: 2, data: {EX.EXCYCLE: [1, 2], EX.EXSTDAT: ["2027-01-10", "2027-02-07"]}, expect: pass}
+      - {row: 2, data: {EX.EXCYCLE: [1, 2], EX.EXSTDAT: ["2027-02-07", "2027-01-10"]}, expect: fail}
+
+  # ---- §6.2 休薬後の再開（Grade 1 以下に回復した日。【確認】No.12）
+  - oid: EC.EX.007
+    name: {ja: Grade 1 以下に回復する前のサイクル開始, en: Cycle started before improvement to Grade 1 or less}
+    category: cross_form
+    target: EX.EXSTDAT
+    assert: "count(AE.AETERM where AE.AETOXGR >= 3 and AE.AEACN in ['DRUG INTERRUPTED', 'DOSE REDUCED'] and AE.AESTDAT < EX.EXSTDAT and (is_blank(AE.AEG1DAT) or AE.AEG1DAT > EX.EXSTDAT)) == 0"
+    message: {ja: 休薬した Grade 3 以上の有害事象が Grade 1 以下に回復する前（又は回復日が未入力）に、このサイクルが開始されています（プロトコル 6.2）。開始日と有害事象の回復日をご確認ください。, en: This cycle started before a Grade 3+ AE requiring interruption improved to Grade 1 or less (or the date is missing) (protocol 6.2).}
+    run_on: [batch]
+    source: {version: "1.0", section: "6.2"}
+    origin: ai
+    tests:
+      - {name: 回復後に開始, data: {EX.EXSTDAT: "2027-03-01", AE.AETERM: ["好中球減少"], AE.AETOXGR: [3], AE.AEACN: ["DRUG INTERRUPTED"], AE.AESTDAT: ["2027-02-10"], AE.AEG1DAT: ["2027-02-24"]}, expect: pass}
+      - {name: 回復前に開始, data: {EX.EXSTDAT: "2027-03-01", AE.AETERM: ["好中球減少"], AE.AETOXGR: [3], AE.AEACN: ["DRUG INTERRUPTED"], AE.AESTDAT: ["2027-02-10"], AE.AEG1DAT: ["2027-03-05"]}, expect: fail}
+      - {name: 回復日が未入力, data: {EX.EXSTDAT: "2027-03-01", AE.AETERM: ["好中球減少"], AE.AETOXGR: [3], AE.AEACN: ["DRUG INTERRUPTED"], AE.AESTDAT: ["2027-02-10"], AE.AEG1DAT: [null]}, expect: fail}
+      - {name: AE がサイクル開始後, data: {EX.EXSTDAT: "2027-01-10", AE.AETERM: ["好中球減少"], AE.AETOXGR: [3], AE.AEACN: ["DRUG INTERRUPTED"], AE.AESTDAT: ["2027-02-10"], AE.AEG1DAT: [null]}, expect: pass}
+      - {name: 休薬しない Grade 2, data: {EX.EXSTDAT: "2027-03-01", AE.AETERM: ["悪心"], AE.AETOXGR: [2], AE.AEACN: ["DOSE NOT CHANGED"], AE.AESTDAT: ["2027-02-10"], AE.AEG1DAT: [null]}, expect: pass}
+      - {name: 発現日が部分日付（前月なら判定できる）, data: {EX.EXSTDAT: "2027-03-01", AE.AETERM: ["好中球減少"], AE.AETOXGR: [3], AE.AEACN: ["DRUG INTERRUPTED"], AE.AESTDAT: ["2027-02"], AE.AEG1DAT: ["2027-02-24"]}, expect: pass}
+      - {name: 発現日が部分日付（同じ月は判定できない）, data: {EX.EXSTDAT: "2027-03-01", AE.AETERM: ["好中球減少"], AE.AETOXGR: [3], AE.AEACN: ["DRUG INTERRUPTED"], AE.AESTDAT: ["2027-03"], AE.AEG1DAT: ["2027-03-05"]}, expect: skip}
+
+  - oid: EC.AE.007
+    name: {ja: 回復日は発現日以降, en: Improvement date on or after onset}
+    category: consistency
+    target: AE.AEG1DAT
+    assert: "AE.AEG1DAT >= AE.AESTDAT"
+    message: {ja: Grade 1 以下に回復した日が発現日より前です。ご確認ください。, en: Date improved to Grade 1 or less is before the onset date.}
+    origin: ai
+    tests:
+      - {data: {AE.AESTDAT: "2027-02-10", AE.AEG1DAT: "2027-02-24"}, expect: pass}
+      - {data: {AE.AESTDAT: "2027-02-10", AE.AEG1DAT: "2027-02-01"}, expect: fail}
+      - {data: {AE.AESTDAT: "2027-02", AE.AEG1DAT: "2027-02-24"}, expect: skip}
+
+  - oid: EC.AE.008
+    name: {ja: 回復日は転帰日以前, en: Improvement date on or before end date}
+    category: consistency
+    target: AE.AEG1DAT
+    assert: "AE.AEG1DAT <= AE.AEENDAT"
+    message: {ja: Grade 1 以下に回復した日が転帰日より後です。ご確認ください。, en: Date improved to Grade 1 or less is after the end date.}
+    origin: ai
+    tests:
+      - {data: {AE.AEG1DAT: "2027-02-24", AE.AEENDAT: "2027-03-10"}, expect: pass}
+      - {data: {AE.AEG1DAT: "2027-03-15", AE.AEENDAT: "2027-03-10"}, expect: fail}
+      - {name: 継続中, data: {AE.AEG1DAT: "2027-02-24"}, expect: skip}
+
+  - oid: EC.AE.009
+    name: {ja: 回復した事象の回復日, en: Improvement date for resolved AE}
+    category: required
+    target: AE.AEG1DAT
+    condition: "AE.AETOXGR >= 3 and AE.AEACN in ['DRUG INTERRUPTED', 'DOSE REDUCED'] and AE.AEOUT in ['RECOVERED/RESOLVED', 'RECOVERED/RESOLVED WITH SEQUELAE']"
+    assert: "is_present(AE.AEG1DAT)"
+    message: {ja: 転帰が回復ですが、Grade 1 以下に回復した日が入力されていません。, en: Outcome is recovered but the date improved to Grade 1 or less is missing.}
+    source: {version: "1.0", section: "6.2"}
+    origin: ai
+    tests:
+      - {data: {AE.AETOXGR: 3, AE.AEACN: "DRUG INTERRUPTED", AE.AEOUT: "RECOVERED/RESOLVED", AE.AEG1DAT: "2027-02-24"}, expect: pass}
+      - {data: {AE.AETOXGR: 3, AE.AEACN: "DRUG INTERRUPTED", AE.AEOUT: "RECOVERED/RESOLVED"}, expect: fail}
+      - {data: {AE.AETOXGR: 3, AE.AEACN: "DRUG INTERRUPTED", AE.AEOUT: "NOT RECOVERED/NOT RESOLVED"}, expect: skip}
+
+  - oid: EC.EX.001
+    name: {ja: 投与終了日 ≧ 開始日, en: EX end on or after start}
+    category: consistency
+    target: EX.EXENDAT
+    assert: "EX.EXENDAT >= EX.EXSTDAT"
+    message: {ja: 終了日が開始日より前です。ご確認ください。, en: End date is before start date.}
+    origin: ai
+    tests:
+      - {data: {EX.EXSTDAT: "2027-01-01", EX.EXENDAT: "2027-01-28"}, expect: pass}
+      - {data: {EX.EXSTDAT: "2027-01-28", EX.EXENDAT: "2027-01-01"}, expect: fail}
+
+  - oid: EC.EX.002
+    name: {ja: 休薬日数 ≦ サイクル日数, en: Interrupted days within cycle}
+    category: consistency
+    target: EX.EXINTDAY
+    assert: "EX.EXINTDAY <= days_between(EX.EXSTDAT, EX.EXENDAT) + 1"
+    message: {ja: 休薬日数が投与期間の日数を超えています。ご確認ください。, en: Days interrupted exceed the cycle length.}
+    origin: ai
+    tests:
+      - {data: {EX.EXSTDAT: "2027-01-01", EX.EXENDAT: "2027-01-28", EX.EXINTDAY: 7}, expect: pass}
+      - {data: {EX.EXSTDAT: "2027-01-01", EX.EXENDAT: "2027-01-10", EX.EXINTDAY: 14}, expect: fail}
+
+  - oid: EC.CM.001
+    name: {ja: 併用薬の終了日 ≧ 開始日, en: CM end on or after start}
+    category: consistency
+    target: CM.CMENDAT
+    assert: "CM.CMENDAT >= CM.CMSTDAT"
+    message: {ja: 終了日が開始日より前です。ご確認ください。, en: End date is before start date.}
+    origin: ai
+    tests:
+      - {data: {CM.CMSTDAT: "2026-12-01", CM.CMENDAT: "2026-12-20"}, expect: pass}
+      - {data: {CM.CMSTDAT: "2026-12-20", CM.CMENDAT: "2026-12-01"}, expect: fail}
+      - {data: {CM.CMSTDAT: "2026-12", CM.CMENDAT: "2026-12-01"}, expect: skip}
+
+  - oid: EC.AE.001
+    name: {ja: 転帰日 ≧ 発現日, en: AE end on or after start}
+    category: consistency
+    target: AE.AEENDAT
+    assert: "AE.AEENDAT >= AE.AESTDAT"
+    message: {ja: 転帰日が発現日より前です。ご確認ください。, en: AE end date is before start date.}
+    origin: ai
+    tests:
+      - {data: {AE.AESTDAT: "2027-01-05", AE.AEENDAT: "2027-01-10"}, expect: pass}
+      - {data: {AE.AESTDAT: "2027-01-10", AE.AEENDAT: "2027-01-05"}, expect: fail}
+      - {data: {AE.AESTDAT: "2027-01", AE.AEENDAT: "2027-01-05"}, expect: skip}
+
+  - oid: EC.AE.002
+    name: {ja: 発現日 ≧ 同意取得日, en: AE start on or after consent}
+    category: cross_form
+    target: AE.AESTDAT
+    assert: "AE.AESTDAT >= IC.DSSTDAT"
+    message: {ja: 発現日が同意取得日より前です。既往歴として扱うべきかご確認ください。, en: AE started before consent. Consider medical history.}
+    source: {version: "1.0", section: "9.1"}
+    origin: ai
+    tests:
+      - {data: {AE.AESTDAT: "2026-12-10", IC.DSSTDAT: "2026-12-01"}, expect: pass}
+      - {data: {AE.AESTDAT: "2026-11-20", IC.DSSTDAT: "2026-12-01"}, expect: fail}
+
+  - oid: EC.AE.003
+    name: {ja: 重篤時の判定基準, en: Seriousness criterion required}
+    category: required
+    target: AE.AESER
+    condition: "AE.AESER == 'Y'"
+    assert: "AE.AESDTH == 'Y' or AE.AESLIFE == 'Y' or AE.AESHOSP == 'Y' or AE.AESDISAB == 'Y' or AE.AESCONG == 'Y' or AE.AESMIE == 'Y'"
+    message: {ja: 重篤な有害事象の判定基準が選択されていません。ご確認ください。, en: No seriousness criterion is selected.}
+    source: {version: "1.0", section: "9.2"}
+    origin: ai
+    tests:
+      - {data: {AE.AESER: "Y", AE.AESHOSP: "Y"}, expect: pass}
+      - {data: {AE.AESER: "Y", AE.AESDTH: "N", AE.AESLIFE: "N", AE.AESHOSP: "N", AE.AESDISAB: "N", AE.AESCONG: "N", AE.AESMIE: "N"}, expect: fail}
+      - {data: {AE.AESER: "N"}, expect: skip}
+
+  - oid: EC.AE.004
+    name: {ja: Grade 5 と死亡の整合, en: Grade 5 consistent with death}
+    category: consistency
+    target: AE.AETOXGR
+    condition: "AE.AETOXGR == 5"
+    assert: "AE.AESDTH == 'Y' and AE.AEOUT == 'FATAL'"
+    message: {ja: Grade 5 ですが、重篤の判定基準「死亡」又は転帰「死亡」が選択されていません。, en: Grade 5 but death criterion or fatal outcome is not selected.}
+    origin: ai
+    tests:
+      - {data: {AE.AETOXGR: 5, AE.AESDTH: "Y", AE.AEOUT: "FATAL"}, expect: pass}
+      - {data: {AE.AETOXGR: 5, AE.AESDTH: "Y", AE.AEOUT: "RECOVERING/RESOLVING"}, expect: fail}
+      - {data: {AE.AETOXGR: 3}, expect: skip}
+
+  - oid: EC.DS.001
+    name: {ja: 終了理由「有害事象」と AE の記録, en: AE recorded when reason is AE}
+    category: cross_form
+    target: DSEOT.DSDECOD
+    condition: "DSEOT.DSDECOD == 'ADVERSE EVENT'"
+    assert: "count(AE.AETERM) >= 1"
+    message: {ja: 終了理由が有害事象ですが、有害事象が記録されていません。ご確認ください。, en: Reason is AE but no AE is recorded.}
+    run_on: [batch]
+    origin: ai
+    tests:
+      - {data: {DSEOT.DSDECOD: "ADVERSE EVENT", AE.AETERM: ["肝機能障害"]}, expect: pass}
+      - {data: {DSEOT.DSDECOD: "ADVERSE EVENT", AE.AETERM: []}, expect: fail}
+      - {data: {DSEOT.DSDECOD: "PROGRESSIVE DISEASE"}, expect: skip}
+
+  - oid: EC.SURV.001
+    name: {ja: 死亡時の死亡日, en: Death date required}
+    category: required
+    target: SURV.SURVSTAT
+    condition: "SURV.SURVSTAT == 'DEAD'"
+    assert: "is_present(SURV.DTHDAT)"
+    message: {ja: 生存状況が「死亡」ですが、死亡日が入力されていません。, en: Survival status is Dead but date of death is missing.}
+    origin: ai
+    tests:
+      - {data: {SURV.SURVSTAT: "DEAD", SURV.DTHDAT: "2027-06"}, expect: pass}
+      - {data: {SURV.SURVSTAT: "DEAD"}, expect: fail}
+      - {data: {SURV.SURVSTAT: "ALIVE"}, expect: skip}
+
+  # ---- Visit ウィンドウ（Day 1 = 各 Visit の起点 events[].window.anchor。ここでは割付日 SYS.RANDDT。外れた場合はクエリ＋逸脱一覧）
+  - oid: EC.VW.001
+    name: {ja: 身長の測定日の Visit ウィンドウ, en: Height date within visit window}
+    category: visit_window
+    target: HT.VSDAT
+    assert: "in_window(HT.VSDAT)"
+    message: {ja: 測定日が Visit ウィンドウ外です。日付をご確認ください。正しい場合はそのままクエリを閉じてください（逸脱として記録します）。, en: "Date is outside the visit window. Please verify. If correct, close the query as is (recorded as a deviation)."}
+    deviation: true
+    source: {version: "1.0", section: "8.1"}
+    origin: ai
+    tests:
+      - {name: SCR Day -21, event: SCR, data: {SYS.RANDDT: "2027-01-10", HT.VSDAT: "2026-12-20"}, expect: pass}
+      - {name: SCR Day 3, event: SCR, data: {SYS.RANDDT: "2027-01-10", HT.VSDAT: "2027-01-12"}, expect: fail}
+      - {name: 割付前, event: SCR, data: {HT.VSDAT: "2026-12-20"}, expect: skip}
+
+  - oid: EC.VW.002
+    name: {ja: バイタルサインの測定日の Visit ウィンドウ, en: Vital signs date within visit window}
+    category: visit_window
+    target: VS.VSDAT
+    assert: "in_window(VS.VSDAT)"
+    message: {ja: 測定日が Visit ウィンドウ外です。日付をご確認ください。正しい場合はそのままクエリを閉じてください（逸脱として記録します）。, en: "Date is outside the visit window. Please verify. If correct, close the query as is (recorded as a deviation)."}
+    deviation: true
+    source: {version: "1.0", section: "8.1"}
+    origin: ai
+    tests:
+      - {name: W4 Day 29, event: W4, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-02-07"}, expect: pass}
+      - {name: W4 Day 36, event: W4, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-02-14"}, expect: fail}
+      - {name: SCR Day 1（Day 0 はない）, event: SCR, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-01-10"}, expect: fail}
+      - {name: RAND Day 1, event: RAND, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-01-10"}, expect: pass}
+      - {name: RAND Day -1, event: RAND, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-01-09"}, expect: fail}
+      - {name: EOT（ウィンドウなし）, event: EOT, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-06-01"}, expect: skip}
+
+  - oid: EC.VW.003
+    name: {ja: ECOG PS の評価日の Visit ウィンドウ, en: ECOG date within visit window}
+    category: visit_window
+    target: ECOG.RSDAT
+    assert: "in_window(ECOG.RSDAT)"
+    message: {ja: 評価日が Visit ウィンドウ外です。日付をご確認ください。正しい場合はそのままクエリを閉じてください（逸脱として記録します）。, en: "Date is outside the visit window. Please verify. If correct, close the query as is (recorded as a deviation)."}
+    deviation: true
+    source: {version: "1.0", section: "8.1"}
+    origin: ai
+    tests:
+      - {name: W4 Day 27, event: W4, data: {SYS.RANDDT: "2027-01-10", ECOG.RSDAT: "2027-02-05"}, expect: pass}
+      - {name: W4 Day 22, event: W4, data: {SYS.RANDDT: "2027-01-10", ECOG.RSDAT: "2027-01-31"}, expect: fail}
+      - {name: EOT（ウィンドウなし）, event: EOT, data: {SYS.RANDDT: "2027-01-10", ECOG.RSDAT: "2027-06-01"}, expect: skip}
+
+  - oid: EC.VW.004
+    name: {ja: 臨床検査の採取日の Visit ウィンドウ, en: Lab date within visit window}
+    category: visit_window
+    target: LB.LBDAT
+    assert: "in_window(LB.LBDAT)"
+    message: {ja: 採取日が Visit ウィンドウ外です。日付をご確認ください。正しい場合はそのままクエリを閉じてください（逸脱として記録します）。, en: "Date is outside the visit window. Please verify. If correct, close the query as is (recorded as a deviation)."}
+    deviation: true
+    source: {version: "1.0", section: "8.1"}
+    origin: ai
+    tests:
+      - {name: SCR Day -26, event: SCR, data: {SYS.RANDDT: "2027-01-10", LB.LBDAT: "2026-12-15"}, expect: pass}
+      - {name: RAND Day -2, event: RAND, data: {SYS.RANDDT: "2027-01-10", LB.LBDAT: "2027-01-08"}, expect: fail}
+      - {name: 割付前, event: SCR, data: {LB.LBDAT: "2026-12-15"}, expect: skip}
+
+  - oid: EC.VW.005
+    name: {ja: 病変の特定の評価日の Visit ウィンドウ, en: Tumor identification date within visit window}
+    category: visit_window
+    target: TU.TUDAT
+    assert: "in_window(TU.TUDAT)"
+    message: {ja: 評価日が Visit ウィンドウ外です。日付をご確認ください。正しい場合はそのままクエリを閉じてください（逸脱として記録します）。, en: "Date is outside the visit window. Please verify. If correct, close the query as is (recorded as a deviation)."}
+    deviation: true
+    source: {version: "1.0", section: "8.1"}
+    origin: ai
+    tests:
+      - {name: SCR Day -27, event: SCR, data: {SYS.RANDDT: "2027-01-10", TU.TUDAT: "2026-12-14"}, expect: pass}
+      - {name: SCR Day -31, event: SCR, data: {SYS.RANDDT: "2027-01-10", TU.TUDAT: "2026-12-10"}, expect: fail}
+      - {name: 割付前, event: SCR, data: {TU.TUDAT: "2026-12-14"}, expect: skip}
+
+  - oid: EC.VW.006
+    name: {ja: 病変の測定の評価日の Visit ウィンドウ, en: Tumor measurement date within visit window}
+    category: visit_window
+    target: TR.TRDAT
+    assert: "in_window(TR.TRDAT)"
+    message: {ja: 評価日が Visit ウィンドウ外です。日付をご確認ください。正しい場合はそのままクエリを閉じてください（逸脱として記録します）。, en: "Date is outside the visit window. Please verify. If correct, close the query as is (recorded as a deviation)."}
+    deviation: true
+    source: {version: "1.0", section: "8.1"}
+    origin: ai
+    tests:
+      - {name: TA 1 回目 Day 57, event: TA, repeat: 1, data: {SYS.RANDDT: "2027-01-10", TR.TRDAT: "2027-03-07"}, expect: pass}
+      - {name: TA 2 回目 Day 113, event: TA, repeat: 2, data: {SYS.RANDDT: "2027-01-10", TR.TRDAT: "2027-05-02"}, expect: pass}
+      - {name: TA 1 回目に Day 113, event: TA, repeat: 1, data: {SYS.RANDDT: "2027-01-10", TR.TRDAT: "2027-05-02"}, expect: fail}
+      - {name: EOT（ウィンドウなし）, event: EOT, data: {SYS.RANDDT: "2027-01-10", TR.TRDAT: "2027-06-01"}, expect: skip}
+
+# ---------------------------------------------------------------------
+randomization:
+  method: minimization
+  trigger_event: RAND
+  eligibility_form: IE
+  arms:
+    - {code: A, name: {ja: XY-123 群, en: XY-123}, ratio: 1}
+    - {code: B, name: {ja: プラセボ群, en: Placebo}, ratio: 1}
+  factors:
+    - item: ECOG.ECOG101
+      weight: 1
+      levels:
+        - {code: "0", condition: "ECOG.ECOG101 == 0"}
+        - {code: "1", condition: "ECOG.ECOG101 == 1"}
+    - item: DM.SEX
+      weight: 1
+    - item: DM.AGE
+      weight: 1
+      levels:
+        - {code: "<65", condition: "DM.AGE < 65"}
+        - {code: ">=65", condition: "DM.AGE >= 65"}
+  minimization:
+    imbalance: range
+    p_best: 0.8

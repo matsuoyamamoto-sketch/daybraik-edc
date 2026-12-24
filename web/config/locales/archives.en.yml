@@ -1,0 +1,121 @@
+en:
+  # Global archive screens (DS-13 6.4, 10, 11. Stage 16-5)
+  archives:
+    title: Archives
+    intro: Handle finalized archives (including after deletion from the DB) with global permissions, without study roles. Archive managers (archive.manage) download files and request retention extension or disposal; archive approvers (archive.approve) approve (electronic signature) or reject. Both are notified by email 180 and 30 days before the retention period ends.
+    none: There are no archives yet (one is built when study closure is approved on the study's "Close and archive" screen).
+    columns:
+      study: Study
+      number: Archive number
+      status: Status
+      retain_until: Retention end date
+      object_lock_until: Object lock until
+      notices: Expiry notices
+      pending: Pending request
+    not_current: Earlier archive
+    notice_180: 180 days
+    notice_30: 30 days
+    notice_none: Not yet
+    back: Back to archives
+    study: Study
+    study_status: Study status
+    closed_at: Closure approved at
+    retention: Retention period
+    number: Archive number
+    status: Archive status
+    location: Location
+    manifest_sha256: Manifest SHA-256
+    requested_at: Requested at
+    built_at: Built at
+    verified_at: Verified at
+    finalized_at: Finalized at
+    purged_at: Deleted from DB at
+    disposed_at: Disposed at
+    retain_until: Retention end date
+    object_lock_until: Object lock until
+    object_lock_value: "%{date} (recorded %{at})"
+    object_lock_pending: After the extension was approved, the object lock is being extended to the new end date.
+    object_lock_none: Not recorded yet
+    notices: Expiry notices
+    notices_value: "180 days: %{d180} / 30 days: %{d30}"
+    disposal: Disposal record
+    disposal_value: "%{objects} objects deleted, %{audit_objects} external audit trail objects"
+    disposing_wait: Disposal approved. After the object lock (%{date}) passes, the worker deletes the archive and the external audit trail copies and records it.
+    disposing_now: Disposal approved. The worker is deleting the archive and the external audit trail copies.
+    disposed_note: The archive was disposed. The DB keeps the study record, requests, approvals (signatures), the archive record (file list and hashes) and the audit trail.
+    files:
+      title: Files
+      hint: Download each file separately. Downloads are recorded in the access log; unblinded files are also recorded in the audit trail.
+      name: File
+      part: Part
+      bytes: Size
+      sha256: SHA-256
+      download: Download
+      none: No files yet.
+      not_downloadable: Archives in this state cannot be downloaded (before building, failed, void, while being deleted from the DB, or after disposal).
+      no_permission: Downloading requires the archive manager (archive.manage) permission.
+      parts:
+        archive: Blinded part
+        addendum: Addendum
+        unblinded: Unblinded
+    request:
+      choose_title: Request
+      kind_label: Request type
+      extend_title: Request retention extension
+      dispose_title: Request disposal
+      extend_hint: Extends the study and archive end date and restarts the expiry notices. After approval, the object lock of the archive and the external audit trail is extended. It cannot be shortened.
+      dispose_hint: Disposes an archive whose retention period has ended. After approval and once the object lock passes, the archive and the external audit trail copies are deleted. This cannot be undone.
+      retain_until: New end date
+      retain_until_hint: "From %{min} to %{max} (25 years after closure approval)"
+      reason: Reason
+      reason_placeholder_extend: e.g. To keep records until 3 years after approval of the investigational product
+      reason_placeholder_dispose: e.g. The retention period has ended and no extension is needed
+      extend: Request extension
+      dispose: Request disposal
+      none: Nothing can be requested.
+    current: Pending request
+    retain_change: "End date: %{from} → %{to}"
+    other_pending: This study has another pending request (%{kind}). It is decided on the study's "Close and archive" screen.
+    sign_title_extend: Approve retention extension (electronic signature)
+    sign_title_dispose: Approve disposal (electronic signature)
+    sign_target_extend: "Study %{study}, archive %{archive}, end date %{from} → %{to}"
+    sign_target_dispose: "Study %{study}, archive %{archive}, end date %{date}"
+    warning_extend: On approval, the study and archive end date is extended. It cannot be shortened later.
+    warning_dispose: On approval, the archive and the external audit trail copies are deleted after the object lock passes. This cannot be undone.
+    requested: Request submitted. Archive approvers were notified by email.
+    approved_extend: The retention period was extended. The object lock of the archive and the external audit trail will be extended.
+    approved_dispose: Disposal approved. Once the object lock passes, the worker deletes the archive and the external audit trail copies and records it.
+    file_missing: The file is missing from storage. Please notify the system administrator.
+    errors:
+      date: Enter the new end date as YYYY-MM-DD.
+      extend_min: "The new end date must be %{min} or later (after the current end date and today; it cannot be shortened)."
+      extend_max: "The new end date must be on or before %{max} (25 years after closure approval)."
+      RETENTION_NOT_REACHED: The archive cannot be disposed of before the retention end date.
+      ARCHIVE_NOT_CURRENT: Only the study's current archive can be requested. Please reload the page.
+      LIFECYCLE_STATE: This request is not possible in the archive's current state (extension after finalization, disposal after deletion from the DB). Please reload the page.
+    mail:
+      requested:
+        subject: "[EDC] Archive %{kind} requested (%{study})"
+        body: |-
+          A %{kind} request was submitted for archive %{archive} of study %{study}.
+          Requested by: %{by}
+          Requested at: %{at}
+
+          Review it on the archives screen and approve (electronic signature) or reject it.
+          %{url}
+      decided:
+        subject: "[EDC] Archive %{kind} request %{decision} (%{study})"
+        body: |-
+          The %{kind} request for archive %{archive} of study %{study} was %{decision}.
+          Decided by: %{by}
+          Decided at: %{at}
+
+          Please check the archives screen.
+          %{url}
+      due:
+        subject: "[EDC] %{days} days until the archive retention period ends (%{study})"
+        body: |-
+          The retention period of archive %{archive} of study %{study} ends on %{date} (%{days}-day notice).
+          Please check whether an extension is needed or whether to dispose of it after the end date.
+
+          %{url}

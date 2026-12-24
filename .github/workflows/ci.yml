@@ -1,0 +1,428 @@
+# CI（DS-14 3 章・5.2・8.3。段階 17 の 17-4。2026-12-18・19 のユーザーの決定）。前の rspec.yml をここにまとめた。
+#
+# push（main）とプルリクエストのたびに、次のジョブを同時に流す:
+#   rspec     RSpec（web/spec）。DB は PostgreSQL 17 をサービスで立て、ローカルと同じ手順（edc:db:bootstrap → edc:db:rebuild）で
+#             DDL から作る（スキーマは Rails のダンプではなく design/detailed/ddl から。config/database.yml）
+#   frontend  画面の型の確かめ（tsc）と部品のテスト（vitest）
+#   lint      RuboCop・Brakeman（警告 0）・Zeitwerk の確かめ、トレーサビリティの確かめ（trace_urs.py --check と、対応表が最新か）
+#   audit     依存の部品の脆弱性の検査（gem は bundler-audit、画面の部品は npm audit。指摘が 1 件でもあれば失敗。基本設計 7.3）
+#   oq        DDL のテスト・spec と MCP の Python と Ruby のテスト・EC-DSL の差分テスト（ci/run_oq.ps1）。ci/Dockerfile のイメージを
+#             GitHub のキャッシュで作り、その中で流す（OQ の記録と同じ環境。DS-14 15 章 No.7）
+# 毎週月曜の 9 時（日本時間）にも audit だけを流す（コードを変えていない間に公表された脆弱性を拾う。落ちたら GitHub がメールで知らせる。
+# 2026-12-22 のユーザーの選択「毎週の定期実行も足す」）。ほかのジョブは定期実行では流さない。
+# リリース候補のタグ（v0.1.0-rc.1 の形: v*-rc.*）を送ったときと、手動の実行（workflow_dispatch）のときだけ、さらに:
+#   e2e       Playwright の通しのテスト（web/spec/e2e）
+#   記録       DDL のテストの自動の記録（edc-oq-run/1。DS-14 8.1）と、各ジョブの出力・コミット・イメージの ID を成果物（artifact）に
+#             90 日残す。AWS の構成までの試行の扱いで、log-archive の S3（Object Lock）に置くのは AWS の構成のとき（DS-14 8.3）
+#
+# 注意:
+# - PDF のテストは Chromium（ランナーの Google Chrome。EDC_CHROME_PATH）、CRF 見本の PDF はビルドした画面の JS を使う。割付の
+#   リプレイ検証のテストは R（Rscript と jsonlite）、CRF 仕様書の PDF のテストは LibreOffice（画面のない Calc）と Noto Sans CJK
+# - テストは ../spec（spec のスキーマと例）・../mcp（MCP の定義）・../design（DDL・設計書）・../tools も読むので、そこを変えたときも流す。
+#   タグの push には paths は効かない（タグを送れば必ず流れる）
+name: CI
+
+# 2026-12-23 から休止中（ユーザーの指示。無料の月 2,000 分を使い切ったため）: 自動で流すのはリリース候補のタグだけにし、push・プルリクエスト・
+# 毎週の定期実行は止めた。その間は手元で ci/local.sh を流す。戻すときは、下の「#休止」の行の頭を外す
+on:
+  push:
+#休止    branches: [ main ]
+    tags: [ "v*-rc.*" ]
+#休止    paths:
+#休止      - "web/**"
+#休止      - "design/**"
+#休止      - "spec/**"
+#休止      - "mcp/**"
+#休止      - "tools/**"
+#休止      - "ci/**"
+#休止      - "make_urs.js"
+#休止      - ".github/workflows/ci.yml"
+#休止  pull_request:
+#休止    paths:
+#休止      - "web/**"
+#休止      - "design/**"
+#休止      - "spec/**"
+#休止      - "mcp/**"
+#休止      - "tools/**"
+#休止      - "ci/**"
+#休止      - "make_urs.js"
+#休止      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+  # 毎週月曜の 0 時（UTC。日本時間の 9 時）。audit のジョブだけが動く
+#休止  schedule:
+#休止    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
+
+# 同じブランチで新しく送ったら、前の実行は止める（実行の時間を節約する）。タグは 1 つずつ別の ref なので止まらない
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 開発の PC（WSL）と同じ時刻帯で流す（DB の時刻帯は DDL がデータベースごとに UTC にする）
+  TZ: Asia/Tokyo
+  # 記録を残す実行（リリース候補のタグと手動の実行）
+  FULL_RUN: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rspec:
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # この実行の中だけの使い捨ての DB のパスワード（秘密ではない）
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      RAILS_ENV: test
+      # edc:db:bootstrap・rebuild が使うスーパーユーザーの接続（libpq の接続文字列）
+      EDC_DB_ADMIN: host=127.0.0.1 port=5432 user=postgres password=postgres dbname=postgres
+      EDC_CHROME_PATH: /usr/bin/google-chrome
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: OS の部品（R と jsonlite、LibreOffice と Noto Sans CJK、pg の gem のための libpq。devenv/setup_ubuntu_root.sh と同じもの）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-jsonlite libreoffice-calc-nogui fonts-noto-cjk libpq-dev
+          # Chrome のサンドボックスが Ubuntu 24.04 の AppArmor の制限で起動できないことがあるため外す（この実行の VM の中だけ）
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: web
+          bundler-cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: 画面のビルド
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: テストの DB（DDL から作る）
+        run: |
+          bin/rails edc:db:bootstrap
+          bin/rails edc:db:rebuild
+
+      - name: RSpec
+        run: |
+          mkdir -p ../ci-record
+          bundle exec rspec --format progress --format documentation --out ../ci-record/rspec.txt
+
+      - name: AWS の置き場所と署名（AWS Emulator。DS-01 10.7）
+        run: bash ../devenv/aws_emulator/rspec.sh --format progress --format documentation --out ../ci-record/rspec-aws.txt
+
+      - name: 記録を残す（タグと手動の実行）
+        if: ${{ always() && env.FULL_RUN == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oq-record-rspec
+          path: ci-record/
+          retention-days: 90
+          if-no-files-found: error
+
+  frontend:
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: 部品
+        run: npm ci --no-audit --no-fund
+
+      - name: 型の確かめ（tsc）
+        run: |
+          mkdir -p ../ci-record
+          npm run typecheck 2>&1 | tee ../ci-record/tsc.txt
+
+      - name: 部品のテスト（vitest）
+        run: npm test 2>&1 | tee ../ci-record/vitest.txt
+
+      - name: 記録を残す（タグと手動の実行）
+        if: ${{ always() && env.FULL_RUN == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oq-record-frontend
+          path: ci-record/
+          retention-days: 90
+          if-no-files-found: error
+
+  lint:
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    env:
+      RAILS_ENV: test
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: OS の部品（pg の gem のための libpq）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpq-dev
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: web
+          bundler-cache: true
+
+      - name: RuboCop
+        working-directory: web
+        run: bundle exec rubocop
+
+      - name: Brakeman（警告があれば失敗。認めた警告は config/brakeman.ignore）
+        working-directory: web
+        run: bundle exec brakeman -q --no-pager
+
+      # 読み込みの確かめに DB は要らない（DB には接続しない）
+      - name: Zeitwerk（定数とファイルの名前の対応）
+        working-directory: web
+        run: bin/rails zeitwerk:check
+
+      - name: トレーサビリティ（テストも IQ・OQ のケースもレビューもない要件が 0 件か、対応表が最新か。DS-14 決定 10）
+        run: |
+          mkdir -p ci-record
+          python3 -I -X utf8 design/detailed/oq/trace_urs.py --root . --out design/detailed/oq/trace_matrix.md --check 2>&1 | tee ci-record/trace_urs.txt
+          if ! git diff --exit-code --stat -- design/detailed/oq/trace_matrix.md; then
+            echo "::error file=design/detailed/oq/trace_matrix.md::対応表が最新ではありません。trace_urs.py を流し直してコミットします"
+            exit 1
+          fi
+
+      - name: 記録を残す（タグと手動の実行）
+        if: ${{ always() && env.FULL_RUN == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oq-record-trace
+          path: |
+            ci-record/
+            design/detailed/oq/trace_matrix.md
+          retention-days: 90
+          if-no-files-found: error
+
+  # 依存の部品の脆弱性の検査（基本設計 7.3。2026-12-22 のユーザーの選択「どの重さでも CI を落とす」「毎週の定期実行も足す」）。
+  # gem は bundler-audit（Gemfile.lock を ruby-advisory-db と比べる。DB は毎回取り直す）、画面の部品は npm audit（package-lock.json を
+  # npm の登録所の勧告と比べる）。指摘が 1 件でもあれば失敗。まず版を上げて直し、直せないものだけ理由を書いて
+  # web/config/bundler-audit.yml の ignore に入れる（npm は除外の仕組みがないため、package.json の overrides で直した版を使う）。
+  # Python の部品は開発の PC と CI だけで使うため対象にしない（本番のアプリの Python は標準ライブラリだけ）
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: OS の部品（pg の gem のための libpq）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpq-dev
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: web
+          bundler-cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: gem（bundler-audit。勧告の DB を取り直してから比べる）
+        working-directory: web
+        run: |
+          mkdir -p ../ci-record
+          bin/bundler-audit check --update 2>&1 | tee ../ci-record/bundler-audit.txt
+
+      # gem で落ちても画面の部品の結果も出す
+      - name: 画面の部品（npm audit。package-lock.json だけで比べる）
+        if: ${{ !cancelled() }}
+        working-directory: web
+        run: |
+          mkdir -p ../ci-record
+          npm audit --package-lock-only --audit-level=info 2>&1 | tee ../ci-record/npm-audit.txt
+
+      - name: 記録を残す（タグと手動の実行）
+        if: ${{ always() && env.FULL_RUN == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oq-record-audit
+          path: ci-record/
+          retention-days: 90
+          if-no-files-found: error
+
+  oq:
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: OQ のイメージ（ci/Dockerfile。層は GitHub のキャッシュに置く）
+        uses: docker/build-push-action@v6
+        with:
+          context: ci
+          load: true
+          tags: edc-oq:ci
+          cache-from: type=gha,scope=edc-oq
+          cache-to: type=gha,mode=max,scope=edc-oq
+
+      # コンテナは一般の利用者 oq（UID 1000）で動く（initdb は root を拒む）。リポジトリは読むだけでつなぎ、記録の置き場所だけ書けるようにする
+      - name: OQ の自動のテスト（ci/run_oq.ps1。タグと手動の実行では DDL のテストの記録を残す）
+        run: |
+          mkdir -p ci-record && chmod 777 ci-record
+          args=()
+          if [ "$FULL_RUN" = "true" ]; then args=(-RecordDir /rec); fi
+          docker run --rm -v "$PWD:/work:ro" -v "$PWD/ci-record:/rec" edc-oq:ci \
+            pwsh -NoProfile -File /work/ci/run_oq.ps1 "${args[@]}" 2>&1 | tee ci-record/run_oq.log
+
+      - name: 記録の対象（コミット・タグ・実行・イメージの ID）
+        if: ${{ always() && env.FULL_RUN == 'true' }}
+        run: |
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "ref: $GITHUB_REF"
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)"
+            echo "image: $(docker image inspect edc-oq:ci --format '{{.Id}}')"
+            echo "recorded_at_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > ci-record/run_info.txt
+          cat ci-record/run_info.txt
+
+      - name: 記録を残す（タグと手動の実行）
+        if: ${{ always() && env.FULL_RUN == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oq-record-ddl
+          path: ci-record/
+          retention-days: 90
+          if-no-files-found: error
+
+  e2e:
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      RAILS_ENV: test
+      EDC_DB_ADMIN: host=127.0.0.1 port=5432 user=postgres password=postgres dbname=postgres
+      EDC_CHROME_PATH: /usr/bin/google-chrome
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: OS の部品（rspec のジョブと同じもの）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-jsonlite libreoffice-calc-nogui fonts-noto-cjk libpq-dev
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          working-directory: web
+          bundler-cache: true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: 画面のビルドと Playwright の Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npx playwright install --with-deps chromium
+
+      - name: 通しのテストの DB（edc_e2e。DDL から作る）
+        run: |
+          bin/rails edc:db:bootstrap
+          EDC_DB_NAME=edc_e2e bin/rails edc:db:rebuild
+
+      - name: Playwright（準備 edc:e2e:prepare とテスト用のサーバはここから起動する。playwright.config.ts）
+        run: |
+          mkdir -p ../ci-record
+          npm run e2e 2>&1 | tee ../ci-record/playwright.txt
+
+      - name: 記録を残す（失敗したテストのトレースを含む）
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: oq-record-e2e
+          path: |
+            ci-record/
+            web/test-results/
+          retention-days: 90
+          if-no-files-found: warn

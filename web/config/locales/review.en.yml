@@ -1,0 +1,265 @@
+en:
+  # Electronic signatures, SDV, freeze and lock (DS-10). Also passed to the screens (InertiaPages::MESSAGE_SCOPES)
+  signatures:
+    done: "Signed %{n} item(s)."
+    statuses:
+      signed: Signed
+      invalidated: Re-signature needed
+      unsigned: Awaiting signature
+      incomplete: Not complete
+      not_required: Not signed
+    blockers:
+      no_forms: There are no recorded forms.
+      incomplete: Some forms are not complete, so you cannot sign.
+      signed: A valid signature exists.
+      locked: It is locked, so you cannot sign.
+      site_inactive: The site status does not allow signing.
+    card:
+      title: Investigator signature
+      title_form: Investigator signature for this form
+      forms_title: Investigator signatures (forms %{forms})
+      sign: Sign
+      resign: Sign again
+      signed_by: "%{name} (%{at})"
+      batch: Signed together (%{n})
+      unsigned_note: Not signed yet.
+      invalidated_note: The content changed after signing, so the signature is no longer valid. Please sign again.
+      frozen_note: You can sign while it is frozen (values cannot be changed).
+      history: Invalidated signatures (%{n})
+      col_signer: Signer
+      col_signed_at: Signed at
+      col_invalidated_at: Invalidated at
+      col_reason: Reason
+      open_queries: There are %{n} unresolved queries. You can sign, but please check the content.
+      missing: Opened visits have %{n} forms with no record (this does not block signing).
+    dialog:
+      title: Investigator signature
+      title_batch: Sign together (%{n})
+      signer: "Signer: %{name}"
+      targets: Items to sign (%{n})
+      reauth_first: This is your first signature in this session. Enter your login ID and password.
+      reauth: Enter your password.
+      login: Login ID
+      password: Password
+      submit: Sign
+      submit_batch: "Sign %{n} items"
+      failed: Could not sign. Please try again.
+      locked: Your account was locked after repeated failures. Closing this dialog returns you to the login page.
+    index:
+      title: Investigator signatures
+      intro_subject: Subjects awaiting signature or needing re-signature. Select subjects whose forms are all complete and sign them together (one re-authentication).
+      intro_form: "Forms to sign (%{forms}). Select complete forms and sign them together (one re-authentication)."
+      disabled: This study does not use electronic signatures.
+      filter_pending: Awaiting / re-sign
+      filter_signed: Signed
+      filter_all: All
+      site: Site
+      subject_no: Subject number
+      apply: Filter
+      total: "%{n} rows"
+      sign_selected: Sign %{n} selected
+      too_many: You can sign up to %{max} items at once.
+      empty: No matching subjects.
+      select_all: Select all signable rows
+      col_subject: Subject
+      col_site: Site
+      col_form: Form
+      col_state: Status
+      col_forms: Forms
+      col_queries: Open queries
+      col_signed_at: Signed at
+      incomplete: "%{n} / %{total} not complete"
+      states:
+        ready: Ready to sign
+        resign: Re-signature needed
+        in_progress: In progress
+        locked: Locked
+        signed: Signed
+    errors:
+      targets: Specify 1 to %{max} distinct items to sign.
+      SIGNATURE_NOT_ENABLED: This study does not use electronic signatures.
+      SIGNATURE_NOT_APPLICABLE: This item is not signed (it does not match the study's signature level).
+      SIGNATURE_TARGET_INCOMPLETE: Some forms are not complete, so you cannot sign.
+      ALREADY_SIGNED: A valid signature exists. Please reload the page.
+      FORM_LOCKED: It is locked, so you cannot sign.
+      SITE_NOT_ACTIVE: The site status does not allow signing.
+      REAUTH_REQUIRED: The re-authentication expired (2 minutes). Enter your password again.
+    mail:
+      mismatch:
+        subject: "[EDC] Signature verification found mismatches (%{study})"
+        body: |-
+          The nightly signature verification for study %{study} found %{count} signatures whose recorded content hash does not match the current content.
+          Signature IDs: %{ids}
+          Verified at: %{at}
+
+          Please check the audit trail and the signature records.
+          %{url}
+  sdv:
+    back_to_list: Back to the SDV list
+    done: "Marked %{n} items as SDV done."
+    revoked: The SDV record was revoked.
+    not_done: Not done
+    statuses:
+      pending: Not started
+      partial: Partial
+      done: SDV done
+      modified: Modified after SDV
+      not_required: Not required
+    mark:
+      done: SDV
+      done_by: "%{by} (%{at})"
+      revoke_hint: Click to revoke.
+      pending: Pending
+      modified: Modified after SDV
+      select: Select for SDV
+      previous: "Value at SDV: %{value} (%{by}, %{at})"
+    bar:
+      progress: "SDV %{done} / %{required} items"
+      modified: Modified after SDV %{n}
+      dirty: You have unsaved changes. Save them before recording SDV.
+      selected: Mark %{n} selected as SDV done
+      form: Mark whole form as SDV done
+    revoke:
+      title: Revoke SDV record
+      body: "Revoke the SDV record by %{by} (%{at}). Revoke only records made by mistake."
+      reason: Reason
+      submit: Revoke
+    index:
+      title: SDV
+      intro: Forms with SDV items. Modified items show the value at SDV → the current value. Record SDV on the form page.
+      disabled: This study does not use SDV.
+      filter_todo: To do / partial / modified
+      filter_modified: Modified after SDV
+      filter_done: SDV done
+      filter_all: All
+      site: Site
+      subject_no: Subject number
+      apply: Filter
+      total: "%{n} forms"
+      empty: No matching forms.
+      col_subject: Subject
+      col_site: Site
+      col_form: Form
+      col_status: Status
+      col_progress: Done / required
+      col_modified: Modified after SDV (value at SDV → current)
+      col_last: Last SDV
+    errors:
+      items: Select the items to mark as SDV done.
+      reason_required: Enter a reason (at least 2 characters).
+      SDV_NOT_ENABLED: This study does not use SDV.
+      FORM_LOCKED: It is locked, so SDV cannot be recorded.
+      SITE_NOT_ACTIVE: The site status does not allow recording SDV.
+  locks:
+    scopes:
+      study: Whole study
+      subject: Subject
+      form: Form
+    levels:
+      freeze: Freeze
+      lock: Lock
+    decisions:
+      approve: approved
+      reject: rejected
+    applied:
+      freeze: Frozen.
+      lock: Locked.
+    released: The freeze was released.
+    requested: Requested unlocking. Approvers were notified by email.
+    approved: Approved the request and released the lock.
+    rejected: Rejected the request.
+    menu:
+      button: Freeze / lock
+      apply_freeze: Freeze
+      apply_lock: Lock
+      release: Release freeze
+      request: Request unlock
+      reason: Reason
+      note_freeze: "Freeze the %{scope}. While frozen, values cannot be changed (queries, SDV and signatures are allowed)."
+      note_lock: "Lock the %{scope}. While locked, values, queries, SDV and signatures cannot be changed. You cannot lock while queries are unresolved."
+      note_release: Release the freeze (no approval needed).
+      note_request: Request unlocking. The lock is released when another person with study-wide unlock approval approves.
+    banner:
+      study_freeze: The whole study is frozen
+      study_lock: The whole study is locked
+      subject_freeze: This subject is frozen
+      subject_lock: This subject is locked
+      form_freeze: This form is frozen
+      form_lock: This form is locked
+      entry: "%{scope} %{level}: %{reason} (%{by}, %{at})"
+      pending: "(%{by} requested unlocking)"
+      forms: "Form level: %{freeze} frozen, %{lock} locked"
+    index:
+      title: Freeze and lock
+      intro: Active freezes and locks, and unlock requests. Apply them from the menu on the form, subject and study pages.
+      pending_title: Unlock requests awaiting approval (%{n})
+      active_title: Active freezes and locks (%{n})
+      decided_title: Recent decisions
+      empty: No active freezes or locks.
+      col_target: Target
+      col_level: Type
+      col_site: Site
+      col_reason: Reason
+      col_applied: Applied by
+      col_requested: Requested by
+      col_request_reason: Request reason
+      col_decision: Decision
+      col_decided: Decided by
+      col_comment: Comment
+      approve: Approve
+      reject: Reject
+      own_request: Your request (another person approves)
+      waiting: Awaiting approval
+      requested: Unlock requested
+      action_release: Release freeze
+      action_request: Request unlock
+      action_approve: Approve and unlock
+      action_reject: Reject
+      request_reason: "Request reason: %{reason}"
+      comment: Comment
+    diff:
+      title: Freeze vs. lock
+      col_op: Operation
+      can: Allowed
+      cannot: Not allowed
+      rows:
+        data: Enter, change or mark not done; add or remove rows; mark complete
+        visit: Open or close visits; register subjects or change their status; randomize (subject or study level)
+        query: Open, answer and close queries
+        review: Record SDV; sign electronically
+        view: View and export
+      apply: Applying
+      apply_freeze: Can be applied with open queries
+      apply_lock: Cannot be applied while queries are open
+      release: Releasing
+      release_freeze: Released at once with a reason (no approval)
+      release_lock: Requested with a reason and released when another person approves
+      note: Both can be applied to a form, a subject or the whole study; a subject or study one applies to every form under it. When both apply, the lock takes effect, and releasing the lock leaves the freeze in place.
+    errors:
+      reason_required: Enter a reason (at least 2 characters).
+      comment_required: Enter a comment (at least 2 characters).
+      own_request: You cannot decide your own request.
+      ALREADY_LOCKED: The same target already has an active freeze or lock.
+      OPEN_QUERIES: There are unresolved queries, so it cannot be locked.
+      UNLOCK_APPROVAL_REQUIRED: Releasing a lock needs a request and approval.
+      UNLOCK_REQUEST_PENDING: This lock already has a request awaiting approval.
+      LOCK_NOT_ACTIVE: It has already been released. Please reload the page.
+    mail:
+      requested:
+        subject: "[EDC] An unlock request is waiting (%{study})"
+        body: |-
+          In study %{study}, unlocking a lock (%{target}) was requested.
+          Requested by: %{by}
+          Requested at: %{at}
+
+          Please check it on the freeze and lock page and approve or reject it.
+          %{url}
+      decided:
+        subject: "[EDC] Your unlock request was %{decision} (%{study})"
+        body: |-
+          The request to unlock a lock (%{target}) in study %{study} was %{decision}.
+          Decided by: %{by}
+          Decided at: %{at}
+
+          Please check it on the freeze and lock page.
+          %{url}

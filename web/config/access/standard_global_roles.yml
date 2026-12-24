@@ -1,0 +1,50 @@
+# 標準の管理者権限（DS-01 5.2。2026-12-14 のユーザーの決定）
+#   全体の権限（permissions.yml の scope: global）を入れる、試験に属さないロール（roles.study_id が null）。
+#   利用者の管理者（user.admin）が、利用者の管理の画面で理由を入れて付け外しする（別の人の承認は要らない。監査証跡に残し、
+#   本人とほかの利用者の管理者にメールで知らせる。自分自身にも付けられる）。最初の利用者の管理者だけは導入の手順（IQ）で
+#   bin/rails edc:admin:bootstrap が付ける。
+#   DB への登録は bin/rails edc:access:global_roles（導入と版の更新の手順。何度流してもよい）。この一覧にないロールは付けられない。
+#   envs: そのロールを入れて付けられる環境（dev は uat と同じ扱い）。CRF ライブラリは UAT だけ。本番環境の試験は、本番環境の
+#   「試験の作成（本番環境）」（STUDY_CREATOR）を持つ人が同じ試験の作成の画面で作り、spec は UAT から公開のパッケージで届く
+#   （段階 18。2026-12-19 のユーザーの決定）。アーカイブの管理・承認（archive.manage・archive.approve）は段階 16 の 16-5（DS-13）で足した。
+#   変更はシステムの変更管理で行う（試験ごとの承認ではない）。
+roles:
+  - code: USER_ADMIN
+    name: {ja: 利用者の管理者, en: User Administrator}
+    permissions: [user.admin]
+    envs: [uat, production]
+  - code: STUDY_ADMIN
+    name: {ja: 試験の作成とライブラリの登録, en: Study Creator}
+    permissions: [study.create, library.manage]
+    envs: [uat]
+  # 本番環境の試験の作成（段階 18。2026-12-19 のユーザーの決定「本番でも試験の作成の画面」）。本番環境の利用者の管理者が付け、
+  # 試験の枠（OID・名前・区分・盲検化・保存年数）と最初の DM・LEAD_DM を作る。UAT の試験と同じ OID・区分・盲検化で作る
+  # （違うと公開のパッケージを取り込まない。DS-11 6 章）。UAT と開発の試験の作成は STUDY_ADMIN のまま
+  - code: STUDY_CREATOR
+    name: {ja: 試験の作成（本番環境）, en: Study Creator (Production)}
+    permissions: [study.create]
+    envs: [production]
+  - code: LIBRARY_MGR
+    name: {ja: CRF ライブラリの管理, en: CRF Library Manager}
+    permissions: [library.manage]
+    envs: [uat]
+  - code: AUDIT_GLOBAL
+    name: {ja: 全体の監査証跡の閲覧, en: Global Audit Reader}
+    permissions: [audit.read_global]
+    envs: [uat, production]
+  # 施設の追加の画面の施設名の補完に使う医療機関の辞書の取り込み・入れ替え（DS-04 21 章。2026-12-18 のユーザーの決定）。
+  # 辞書は環境ごとに持つため、UAT と本番環境の両方
+  - code: INSTITUTION_MGR
+    name: {ja: 医療機関の辞書の管理, en: Institution Directory Manager}
+    permissions: [institution.manage]
+    envs: [uat, production]
+  # 全体のアーカイブの画面（DS-13 8・10・11 章。段階 16 の 16-5。2026-12-18 のユーザーの選択「2 つに分ける」）。管理はダウンロードと
+  # 廃棄・保存期間の延長の申請、承認はその承認・却下（電子署名）。申請と承認は別の人（DB が確かめる）。どちらも満了前の通知の宛先
+  - code: ARCHIVE_MGR
+    name: {ja: アーカイブの管理, en: Archive Manager}
+    permissions: [archive.manage]
+    envs: [uat, production]
+  - code: ARCHIVE_APPROVER
+    name: {ja: アーカイブの承認, en: Archive Approver}
+    permissions: [archive.approve]
+    envs: [uat, production]

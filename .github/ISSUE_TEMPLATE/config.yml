@@ -1,0 +1,7 @@
+# 白紙の Issue は出さない（実在の情報を含めていないことの確認を、必ず通すため）
+blank_issues_enabled: false
+contact_links:
+  # 弱点の報告の入口は、このリポジトリの「Security」のタブ。ここの url には絶対の URL しか書けないので、送り方の説明（GitHub の公式の文書）を示す
+  - name: 弱点（セキュリティ）の報告
+    url: https://docs.github.com/ja/code-security/how-tos/report-and-fix-vulnerabilities/report-privately
+    about: Issues には書かず、このリポジトリの「Security」のタブの「Report a vulnerability」から、非公開で送ってください。リンク先は送り方の説明です。

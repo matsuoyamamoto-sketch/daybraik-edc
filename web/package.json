@@ -1,0 +1,36 @@
+{
+  "name": "edc-web",
+  "private": true,
+  "type": "module",
+  "description": "EDC の画面（React・Mantine・Inertia。ビルドは esbuild）",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "build:watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@inertiajs/react": "3.11.0",
+    "@mantine/core": "9.9.0",
+    "@mantine/dates": "9.9.0",
+    "@mantine/hooks": "9.9.0",
+    "@mantine/modals": "9.9.0",
+    "@mantine/notifications": "9.9.0",
+    "@tabler/icons-react": "3.55.0",
+    "dayjs": "1.11.23",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

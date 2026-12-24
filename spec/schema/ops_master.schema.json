@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://edc.example.local/schema/ops_master/0.1",
+  "title": "MCP-EDC Operational Master v0.1",
+  "description": "運用マスタ: 1 つの試験の施設と利用者の付与を書くファイルのスキーマ（spec ガイド 12 章、design/open_items.md OI-B14）。施設と利用者の行は MCP の site_plan・user_plan の rows と同じ項目（DS-04 6.2、DS-02 9 章）。ロールは spec に書く（OI-A11）。参照・職務分離・GCP の条件は ops_lint.py が spec と合わせて検査する。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ops_version", "study", "change_reason", "sites", "users"],
+  "properties": {
+    "ops_version": { "const": "0.1" },
+    "study": { "$ref": "#/$defs/StudyOid", "description": "試験 OID（spec の study.oid と同じ）" },
+    "change_reason": {
+      "type": "string", "minLength": 5, "maxLength": 1000,
+      "description": "変更理由。site_plan・user_plan の change_reason と、付与の取り消しの理由に使う"
+    },
+    "sites": {
+      "type": "array", "minItems": 1, "maxItems": 5000,
+      "description": "試験の施設。行の項目は MCP の site_plan の rows と同じ（DS-04 6.2）。省いた項目は変えない",
+      "items": { "$ref": "#/$defs/Site" }
+    },
+    "users": {
+      "type": "array", "maxItems": 5000,
+      "description": "利用者ごとの付与と取り消し。ロールは spec の roles（なければ標準のロール）から選ぶ。MCP の user_plan の rows（action・email・name・role・site）に展開する",
+      "items": { "$ref": "#/$defs/User" }
+    }
+  },
+  "$defs": {
+    "StudyOid": { "type": "string", "pattern": "^[A-Z][A-Z0-9_-]{1,19}$" },
+    "SiteCode": {
+      "type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]{0,9}$",
+      "description": "試験の施設番号（DS-04 3.2）。001 のような番号は引用符で囲む（囲まないと数の 1 になる）"
+    },
+    "RoleCode": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,29}$" },
+    "Localized": {
+      "type": "object", "required": ["ja"], "additionalProperties": false,
+      "properties": { "ja": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+    },
+    "Site": {
+      "type": "object", "additionalProperties": false,
+      "required": ["site"],
+      "properties": {
+        "site": { "$ref": "#/$defs/SiteCode" },
+        "institution_code": {
+          "type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z-]{0,19}$",
+          "description": "医療機関コード等（試験の中で一意）。数字だけのコードは引用符で囲む。省いた新しい施設には S で始まる番号が付く"
+        },
+        "name": { "$ref": "#/$defs/Localized", "description": "施設名。新しい施設では必須" },
+        "status": { "type": "string", "enum": ["pending", "enrolling", "enrollment_closed", "closed", "cancelled"] },
+        "irb_approved": { "type": "boolean", "description": "審査委員会の承認を書類で確かめたか" },
+        "head_approved": { "type": "boolean", "description": "実施医療機関の長（非 GCP は研究機関の長）の許可を書類で確かめたか" },
+        "contract_signed": { "type": "boolean", "description": "契約を書類で確かめたか（GCP で登録中にするときは true）" },
+        "timezone": { "type": "string", "description": "IANA の時刻帯（既定 Asia/Tokyo）" }
+      }
+    },
+    "Grant": {
+      "type": "object", "additionalProperties": false,
+      "required": ["role"],
+      "properties": {
+        "role": { "$ref": "#/$defs/RoleCode" },
+        "site": { "$ref": "#/$defs/SiteCode", "description": "施設を限った付与。省くと全施設" }
+      }
+    },
+    "User": {
+      "type": "object", "additionalProperties": false,
+      "required": ["email"],
+      "anyOf": [{ "required": ["grant"] }, { "required": ["revoke"] }],
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 254, "description": "アカウントの特定と招待の宛先（DS-02 9 章）" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100, "description": "氏名（新しく招待するときに使う）" },
+        "grant": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Grant" } },
+        "revoke": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Grant" } }
+      }
+    }
+  }
+}

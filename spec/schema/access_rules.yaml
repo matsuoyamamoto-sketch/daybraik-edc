@@ -1,0 +1,58 @@
+# 権限の範囲と職務分離（DS-01 5.1・5.5 の写し）
+#   運用マスタの検査（spec/tools/ops_lint.py）が使う。Rails の config/access/permissions.yml・sod.yml の元にする。
+#   DS-01 と食い違わないことを spec/tests/test_ops_lint.py で確かめる。
+#   scope: study = 試験、study_site = 試験・施設（施設を限った付与ができる）、global = 全体（管理者権限だけ）
+permissions:
+  study.read: {scope: study_site}
+  data.view: {scope: study_site}
+  data.entry: {scope: study_site}
+  data.read_ai: {scope: study}
+  query.read: {scope: study_site}
+  query.raise: {scope: study_site}
+  query.answer: {scope: study_site}
+  query.draft: {scope: study}
+  query.approve_draft: {scope: study}
+  sdv.record: {scope: study_site}
+  form.sign: {scope: study_site}
+  form.lock: {scope: study_site}
+  form.unlock_approve: {scope: study}
+  export.blinded: {scope: study}
+  export.identifiable: {scope: study}
+  rand.allocate: {scope: study_site}
+  rand.unblinded_view: {scope: study}
+  rand.emergency_unblind: {scope: study_site}
+  rand.list_upload: {scope: study}
+  rand.key_open_request: {scope: study}
+  rand.key_open_approve: {scope: study}
+  spec.define: {scope: study}
+  spec.review: {scope: study}
+  uat.test: {scope: study}
+  check.run: {scope: study}
+  release.request: {scope: study}
+  release.approve: {scope: study}
+  site.manage: {scope: study}
+  user.manage: {scope: study_site}
+  alert.receive: {scope: study}
+  kri.read: {scope: study}
+  audit.read: {scope: study}
+  study.lifecycle: {scope: study}
+  study.lifecycle_approve: {scope: study}
+  user.admin: {scope: global}
+  study.create: {scope: global}
+  library.manage: {scope: global}
+  audit.read_global: {scope: global}
+  institution.manage: {scope: global}
+  archive.manage: {scope: global}
+  archive.approve: {scope: global}
+
+# 同じ利用者が同じ試験で同時に持ってはいけない権限の組（DS-01 5.5）。left のどれかと right のどれかを両方持てない
+sod:
+  - {left: [spec.define], right: [release.approve], reason: 定義の作成者と公開の承認者を分ける}
+  - {left: [rand.unblinded_view], right: [data.entry, query.raise, query.draft, data.read_ai, sdv.record], reason: 非盲検の担当者をデータの入力・確認から外す}
+
+# 施設単位のロールと試験全体の付与（DS-01 5.5。2026-12-16 のユーザーの決定）。同じ利用者が同じ試験で、施設単位のロール
+# （site_scoped）の付与と、施設を限らない付与を両方は持てない。ただし、施設を限らない付与のロールの権限が observe_only の
+# 中だけ（研究事務局のように進み具合を見るだけ）なら持てる。施設を限って付与したロール（相互モニタリングの MONITOR など）は数えない
+site_role_exclusive:
+  observe_only: [study.read, query.read, kri.read]
+  reason: 施設の担当者に試験全体の管理・承認を兼ねさせない

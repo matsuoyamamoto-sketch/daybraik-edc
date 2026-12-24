@@ -1,0 +1,156 @@
+en:
+  # Exports (DS-12 chapter 7): export screen, requests, downloads (completion and failure are shown on the screen only. Decision 25)
+  exports:
+    title: Exports
+    lead: Choose the kind, format and conditions and request an export. It is built in the background and appears in the list below (usually within seconds).
+    new: New export
+    kind: Kind
+    kinds:
+      data: Data
+      dummy: Dummy data
+      audit_trail: Audit trail
+      access_log: Access log
+      queries: Query history
+      deviations: Deviations
+      signatures: Signature records
+      kri: KRI
+      release_history: Version history
+      crf_blank: Blank CRF
+      acrf: aCRF
+      rand_assignments: Treatment assignments
+    kind_help:
+      data: Exports the data of the version in use as CSV in one zip — wide (one file per dataset), long (one row per value), subjects and metadata (column labels, SAS types, codelists). The snapshot is the time the build started; every file in the zip is from that same point in time.
+      audit_trail: Exports the audit trail (every create, change and delete) as CSV (all columns) and PDF (a table for reading). You can also request it from the Export button on the audit trail screen with the current filters.
+      access_log: Exports the access log (sign-ins, downloads, reads and so on) as CSV and PDF. You can also request it from the Export button on the audit trail screen with the current filters.
+      queries: Exports the query history (with the messages, including cancelled and closed queries). With a site-limited grant, only that site's queries.
+      deviations: Exports the deviations with their current outcome. With a site-limited grant, only that site's deviations.
+      signatures: Exports the electronic signature records (name, date and time, meaning; including invalidated signatures). With a site-limited grant, only that site's signatures.
+      release_history: Exports the version history and approval records (UAT and published versions, with the approval signatures).
+      kri: Exports the per-site KRIs (summary values such as the missing form rate, queries, deviations and overdue visits) and the study median as CSV. The reference date is today at the snapshot and the grace period is 7 days. The screen is "KRIs" in the sidebar.
+      dummy: Builds dummy data in the same layout as the data export (subject numbers from DUMMY-001) from the spec of the version in use. No entered data is used. Values are random within ranges, choices, display conditions, derivations and the visit schedule, and, as in an ongoing study, some subjects discontinue or fail screening. Use it to prepare analysis programs.
+    dummy:
+      subjects: Subjects
+      site_count: Sites
+      missing_rate: Missing rate (%)
+      range: "%{min}–%{max}"
+      seed: Seed
+      seed_placeholder: Chosen automatically if empty
+      seed_help: The same seed gives the same data (the value used is kept in the conditions and manifest.json).
+    record_help: CSV has every column; the PDF is a table of the columns for reading (A4 landscape, up to 5,000 rows).
+    period: Period
+    period_help: Leave empty for all dates (dates in your time zone).
+    period_from: From
+    period_to: To
+    filters:
+      subject: Subject
+      form: Form
+      item: Item
+      user: User
+      event: Event
+      from: From
+      to: To
+    filter_condition: "%{label} %{value}"
+    audit_export:
+      button: Export
+      title: Export with these filters
+      help: Requests an export with the current filters (not the order). Collect it from the export list.
+      filters: Filters
+      no_filters: None (everything)
+      submit: Request
+    global_lead: Exports of the global audit trail and access log (records not belonging to a study). Request them from the Export button on the audit trail and access log tabs with the current filters.
+    table:
+      global: Global (records not belonging to a study)
+      header: "%{study} · export %{number}"
+      count: Rows
+      note: Dates and times are in the exporter's time zone (%{tz}). Columns for machines such as the request ID are in the CSV.
+      empty: No matching records.
+      filters: Filters
+      no_filters: None (everything)
+      test_role: "Test role %{role}"
+      masked: (masked)
+      login_attempted: "Entered ID %{login}"
+      counts: "Answers %{answers} · reopened %{reopens}"
+      approval_meaning: Release approval (electronic signature)
+      columns:
+        audit_trail: { seq: "No.", at: Date and time, actor: User, channel: Channel and origin, action: Action, target: Target, old_value: Before, new_value: After, reason: Reason }
+        access_log: { id: "No.", at: Date and time, event: Event, user: User, channel: Channel and tool, filters: Conditions, returned: Returned, client_ip: Client }
+        queries: { number: "No.", subject: Site and subject, place: Location, status: Status and origin, text: Text, raised: Raised, closed: Closed, messages: Messages }
+        deviations: { subject: Site and subject, place: Location, check: Check, message: Message, query: Query, recorded: Recorded, outcome: Current outcome }
+        signatures: { subject: Site and subject, target: Target, meaning: Meaning, signer: Signer, signed_at: Signed at, content_sha256: Content hash, invalidated: Invalidated }
+        release_history: { version: Version, created: Created, reason: Reason for change, package: Package, requested: Requested by, authors: Authors, approval: Approval, migrations: Migration }
+    dummy_conditions: "%{subjects} subjects, %{sites} sites, %{rate}% missing, seed %{seed}"
+    format: Format
+    formats:
+      csv: CSV
+      sas: SAS
+      pdf: PDF
+    encoding: Character encoding
+    encodings:
+      utf8: UTF-8 (with BOM)
+      cp932: Shift_JIS (cp932)
+    sas_help: With SAS, a read program (sas/read_<study>.sas) is added that reads the CSV files and creates sas7bdat datasets and the formats for choice items. Run it in a SAS session with the same encoding as the export.
+    encoding_help: Characters not in Shift_JIS are replaced with "?", and the count is recorded as a warning in manifest.json.
+    label_lang: Label language
+    langs:
+      ja: Japanese
+      en: English
+    sites: Sites
+    sites_placeholder: All sites
+    sites_all: All sites
+    sites_some: "Sites %{codes}"
+    cutoff: Cutoff date
+    cutoff_placeholder: Empty for no cutoff
+    key_open_note: This study is key opened. The subjects CSV (SUBJECTS) of data exports includes the actual treatment arms, allocation numbers and randomization factor levels (ARMCD, ARM, RANDNO, STRAT). Handle with care.
+    cutoff_help: Only rows and values whose clinical date (the spec's reference date) is on or before this date are exported. Later end dates are left empty and flagged as ongoing at the cutoff (CUTONGO). Database values are not changed.
+    cutoff_condition: "Cutoff %{date}"
+    in_progress_condition: Including in progress
+    separator: ", "
+    in_progress: Include data still in progress
+    in_progress_help: By default only complete forms are exported (for forms of log visits such as adverse events, only complete rows). If included, the wide files get an entry status column FORMSTAT.
+    identifiable: Include values of identifiable items (such as date of birth)
+    identifiable_help: If not included, the columns stay but the values are blank. Including them is recorded on the request, completion and download.
+    submit: Request export
+    requested: Export requested (%{number}).
+    list: My requests
+    list_help: Only the requester can download, for 7 days after completion. Other users' exports are recorded in the audit trail.
+    zip_help: The zip is password protected (AES-256), except for dummy data. Open it with 7-Zip and enter the password from "Show password". The built-in Windows feature may not open it. After expiry, the password can no longer be shown.
+    password:
+      show: Show password
+      hide: Hide
+      copy: Copy
+      copied: Copied
+      note: Showing the password is recorded. Do not keep it in the same place as the zip or send both in one email.
+      failed: The password could not be shown. Reload the screen and try again.
+    empty: No requests yet.
+    polling: An export is being built. The screen reloads every 5 seconds (the build continues if you close the screen).
+    cols:
+      number: Export number
+      kind: Kind
+      conditions: Conditions
+      requested_at: Requested at
+      status: Status
+      snapshot_at: Snapshot
+      expires_at: Expires
+      files: Files
+    statuses:
+      queued: Queued
+      recording: Recording
+      done: Done
+      expired: Expired
+      failed: Failed
+    identifiable_badge: Includes values
+    elapsed_sec: "%{s}s since request"
+    elapsed_min: "%{m}m %{s}s since request"
+    rows: "%{count} rows"
+    warnings: "%{count} warnings"
+    errors:
+      kind: That kind of export cannot be requested yet.
+      formats: That format is not available for this kind.
+      options: The conditions are not in the right form.
+      identifiable: This kind of export cannot include identifiable values.
+      cutoff: Enter the cutoff date as a date such as 2026-06-30.
+      dummy: "Enter whole numbers: subjects 1–1000, sites 1–20, missing rate 0–50, seed 0–2147483647."
+      file_missing: The file was not found. Please request a new export.
+      kind_global: Only the audit trail and the access log can be exported globally (records not belonging to a study).
+      filter: Filter values can be up to %{max} characters.
+      pdf_rows: "A PDF can have up to %{max} rows (%{count} rows with these conditions). Narrow the period or export as CSV."

@@ -1,0 +1,40 @@
+# MCP サーバ（DS-08）と OAuth 2.1 の認可サーバ（DS-02 11 章）の設定値。変更は変更管理（URS-ENV-003）の対象
+#
+# 環境の URL は環境変数 EDC_BASE_URL（例: https://edc-uat.<組織のドメイン>）。MCP の URL（resource）は <EDC_BASE_URL>/mcp、
+# 認可サーバの issuer は <EDC_BASE_URL>。開発は http://localhost:3000、テストは https://www.example.com を既定にする。
+# 環境（dev / uat / production）は EDC_ENVIRONMENT（DB の edc_environment と同じ。本番・UAT は指定が必須）
+shared:
+  # ツールの定義（mcp/schema/generated の写し。一致は spec/config/mcp_copies_spec.rb で確かめる）
+  tools_files:
+    uat: "config/mcp/tools.uat.json"
+    production: "config/mcp/tools.production.json"
+  policy_file: "config/mcp/policy.json"
+  # 流量・大きさ・時間（DS-08 9 章）
+  rate_per_minute: 120              # 利用者ごとの tools/call の回数
+  max_request_bytes: 4194304        # 4 MB（spec YAML 2 MB の上限に余裕を持たせる）
+  time_limit_seconds: 30            # 1 回の呼び出しの処理時間（DB の statement_timeout と spec の検証）
+  # 応答の要約の文と JSON の本文（古いクライアント向け）に入れる変更の行の上限（tools.yaml の Change の maxItems）
+  plan_changes_max: 500
+  server_name: "daybraik"
+  server_title: "EDC"
+  # OAuth（DS-02 11 章）
+  oauth:
+    code_seconds: 60                # 認可コード（1 回だけ）
+    access_token_minutes: 15        # アクセストークン
+    grant_days: 7                   # 認可（family）の期限。最初の認可から数え、回転しても延びない
+    idle_hours: 24                  # 最後の発行（リフレッシュ）から使われなければ失効
+    return_minutes: 10              # 未ログインで認可の画面に来たとき、ログインの後に戻る先を覚える時間
+    last_used_interval_minutes: 60  # 利用者の last_used_at・トークンの last_used_at の更新は 1 時間に 1 回まで
+    return_cookie: "__Host-edc_return"
+    # Claude Code 用の事前登録クライアント（edc:oauth:register_client の既定値。MCP 設計書 10 章）
+    claude_code:
+      uid: "claude-code"
+      name: "Claude Code"
+      # localhost はどのポートでも受ける（Claude Code が空いているポートを使う。OauthApplication#accepts_loopback?）
+      redirect_uri: "http://localhost/callback"
+      # Claude Code に登録する MCP サーバの名前（環境ごとに別の名前で登録し、認可も環境ごとに分ける。「Claude Code を開く」の窓と
+      # 「接続中のアプリ」の画面に、この環境の名前・URL・登録のコマンドを出す。2026-12-13 のユーザーの選択）
+      server_names:
+        dev: "edc-dev"
+        uat: "edc-uat"
+        production: "edc-prod"

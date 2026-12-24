@@ -1,0 +1,209 @@
+# Audit trail screens (DS-12 chapter 8). Keep the keys in step with audit.ja.yml (spec/config/locales_spec.rb)
+en:
+  audit:
+    title: Audit trail
+    global_title: Audit trail (global)
+    intro: The audit trail, access log, signature verification records and MCP plans of this study. Each search is recorded in the access log with its conditions.
+    global_intro: The audit trail and access log of records that belong to no study (sign-in, user administration and so on). Each search is recorded in the access log with its conditions.
+    tabs:
+      trail: Audit trail
+      access: Access log
+      verifications: Signature verification
+      plans: MCP plans
+      exports: Exports
+    filters:
+      subject: Subject
+      form: Form
+      item: Item
+      user: User
+      user_placeholder: Login ID
+      event: Event
+      from: From
+      to: To
+      order: Order
+      desc: Newest first
+      asc: Oldest first
+      search: Search
+      clear: Clear
+      state: State
+      tool: Tool
+      creator: Created by
+      number: Plan number
+    errors:
+      date: Enter the dates of the period as YYYY-MM-DD.
+      period: The start of the period must not be after its end.
+    trail:
+      empty: No records match the conditions.
+      test_role: "Test role %{role}"
+      shown: "%{n} shown"
+      more: Load 100 more
+      load_failed: Could not load more. Please try again.
+      col_at: Date and time
+      col_actor: User
+      col_action: Action
+      col_target: Target
+      col_change: Change
+      col_reason: Reason
+      masked: Masked
+      masked_help: This is an identifiable item. The values are masked because you cannot view the data of the subject's site (data.view).
+      row: "Row %{n}"
+      empty_value: (empty)
+      not_done: Not done
+    detail:
+      title: Audit trail record
+      seq: Number
+      at: Date and time
+      at_utc: Date and time (UTC)
+      actor: User
+      channel: Channel
+      origin: Origin
+      action: Action
+      target: Target
+      subject: Subject
+      event: Visit
+      form: Form
+      item: Item
+      old_value: Before
+      new_value: After
+      reason: Reason
+      request_id: Request ID
+      plan: MCP plan
+      test_role: Test role
+    access:
+      empty: No records match the conditions.
+      col_at: Date and time
+      col_event: Event
+      col_user: User
+      col_channel: Channel
+      col_tool: Function and conditions
+      col_subject: Subject and form
+      more_subjects: "and %{n} more"
+      col_ip: IP address
+      attempted: ID entered
+      title: Access log record
+      id: Number
+      filters: Conditions
+      returned: Returned
+      request_id: Request ID
+      user_agent: User agent
+    events:
+      login_success: Sign-in
+      login_failure: Failed sign-in
+      logout: Sign-out
+      session_timeout: Signed out after inactivity
+      mfa_failure: Wrong verification code
+      account_locked: Account locked
+      reauth_failure: Failed re-authentication
+      permission_change: Permission change
+      data_read: Data read
+      export_download: Export download
+      export_password: Export password shown
+      archive_download: Archive download
+      protocol_download: Protocol original download (MCP)
+      unblinded_view: Unblinded view
+      emergency_unblind: Emergency unblinding
+      audit_view: Audit trail view
+    # Screens recorded as "Data read" (ViewLog)
+    tools:
+      subject_view: Subject details
+      form_view: Form
+      form_history: Value history
+      query_view: Query thread
+      query_draft_view: Query draft
+      query_csv: Query CSV
+    channels:
+      web: Screen
+      mcp: MCP
+      system: System
+    origins:
+      human: Human
+      ai_assisted: AI assisted
+      system: System
+    verifications:
+      intro: Records of checking that the contents of the valid signatures still match the current records. The check runs every night. You can also run it now, for example after an investigation.
+      run: Verify now
+      run_confirm: All valid signatures of this study will be checked and the result recorded. Continue?
+      done_match: Verified. All %{checked} valid signatures match the current records.
+      done_mismatch: Verified. %{mismatches} of %{checked} valid signatures do not match the current records (signature IDs %{ids}).
+      empty: There are no verification records yet.
+      col_at: Date and time
+      col_kind: Kind
+      col_by: Run by
+      col_checked: Valid signatures
+      col_mismatches: Mismatches
+      col_result: Result
+      col_ids: Mismatched signature IDs
+      kinds:
+        nightly: Nightly
+        manual: On request
+      results:
+        match: Match
+        mismatch: Mismatch
+      total: "%{n} records"
+    plans:
+      intro: Plans (proposed changes) made by the MCP tools. Plans that were not applied are kept too.
+      empty: No plans match the conditions.
+      total: "%{n} plans"
+      col_created: Created
+      col_number: Number
+      col_tool: Tool
+      col_creator: Created by
+      col_state: State
+      col_applied: Applied
+      states:
+        active: Applied or still valid
+        applied: Applied
+        pending: Still valid (not applied)
+        expired: Expired
+        not_applicable: Not applicable (errors)
+        all: All
+      detail:
+        title: MCP plan
+        effect: Effect
+        env: Environment
+        client: Client
+        expires: Expires
+        digest: Digest
+        request_id: Request ID (created)
+        applied_request_id: Request ID (applied)
+        errors: Errors
+        warnings: Warnings
+        changes: Computed changes
+        truncated: (Only the first %{n} characters are shown because it is long)
+        none: None
+        load_failed: Could not load the plan.
+      effects:
+        direct: Direct
+        request: Request
+        draft: Draft
+    # Mail for a mismatch found by the daily audit chain verification (DS-01 7.6. AuditMailer)
+    mail:
+      job_failed:
+        subject: "[EDC] A daily job did not finish (%{name})"
+        body: |-
+          The following job did not finish for the studies below: %{name}
+          %{items}
+          Time: %{at}
+
+          This does not mean that a mismatch was found. The job has not been completed for these studies this time.
+          Check the application log, fix the cause and run it again: bin/rails edc:jobs:%{job}
+        jobs:
+          audit_verify: Audit chain verification
+          audit_export: External copy of the audit trail
+          sig_verify: Signature verification
+          rand_verify: Randomization replay verification
+      chain_mismatch:
+        global: Global (records outside studies)
+        subject: "[EDC] Audit chain verification found a mismatch (%{study})"
+        body: |-
+          The daily audit chain verification of %{study} found a mismatch.
+          First mismatched sequence: %{seq} (%{problem})
+          Verified at: %{at}
+
+          The audit trail may have been altered or deleted. Compare it with the external copy of the audit trail.
+          %{url}
+        problems:
+          gap: Missing or duplicated sequence
+          prev_hash_mismatch: The link to the previous row's hash does not match
+          hash_mismatch: The row's hash does not match
+          head_mismatch: The end of the chain (last sequence and hash) does not match

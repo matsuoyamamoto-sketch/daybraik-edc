@@ -1,0 +1,210 @@
+en:
+  # Study closure and archiving (DS-13, stage 16).
+  lifecycle:
+    title: Close & Archive
+    intro: At the end of the study, close it and build the archive. Request closure once the nine conditions (including the study-wide lock) are met; another person approves it with an electronic signature. After closure, data, settings and members cannot be changed (only revoking grants is allowed). Until the archive is finalized, the study can be reopened by request and approval.
+    states:
+      setup: Setup
+      active: Active
+      closed: Closed
+      archived: Archived
+      disposed: Disposed
+    status: Study status
+    closed_at: Closed at
+    retention: Retention period
+    retention_years: "%{n} years"
+    retain_until: Retention end date
+    retain_until_preview: "%{date} (if approved today)"
+    preconditions:
+      title: Conditions for closure
+      hint: Closure can be requested once all conditions are met. They are checked again at approval.
+      all_ok: All conditions are met.
+      count: " (now %{n})"
+      names:
+        study_active: The study is active
+        study_locked: The whole study is locked (lock, not freeze)
+        no_open_query: No unresolved queries (open or answered)
+        no_pending_query_draft: No pending AI query drafts
+        no_pending_lock_release: No pending unlock requests
+        no_pending_change_request: No pending production requests
+        no_pending_migration: No pending version migrations
+        no_running_check: No queued or running edit checks
+        exports_settled: No exports in progress
+      go_locks: Go to Freeze & Lock
+      go_queries: Go to Queries
+    kinds:
+      close: closure
+      reopen: reopening
+      finalize: finalization
+      dispose: disposal
+      extend: retention extension
+    request:
+      close: Request closure
+      reopen: Request reopening
+      close_title: Request to close the study
+      reopen_title: Request to reopen the study
+      reopen_hint: Returns the closed study to active. On approval, an archive being built or already built becomes void and is built again at the next closure.
+      reason: Reason for the request
+      reason_placeholder_close: e.g. Data has been fixed for the final analysis
+      reason_placeholder_reopen: e.g. Data must be corrected after an audit finding
+      finalize: Request finalization
+      finalize_title: Request to finalize the archive
+      finalize_hint: Finalizes the verified archive. On approval the study becomes archived and can no longer be reopened. Once the preconditions are met, a system administrator compares the database with the archive and then deletes the study data from the database.
+      reason_placeholder_finalize: e.g. The archive contents have been checked and are ready for retention
+      choose_title: Request
+      kind_label: Kind of request
+    reason: Reason
+    comment: Comment (optional)
+    decide_comment: Comment (optional for approval; for rejection, a reason of at least 5 characters)
+    reject_reason: Reason for rejection
+    approve: Sign and approve
+    reject: Reject
+    reject_title: Reject the request
+    withdraw: Withdraw the request
+    withdraw_confirm: Withdraw this request?
+    own_request: Your request (another person approves it)
+    waiting: Waiting for the approver's decision
+    global_request: Disposal and retention extension requests are decided or withdrawn on the global "Archives" screen (archive manager and approver admin privileges).
+    no_permission_to_decide: This request is approved by a person with the study-wide permission to approve closure, reopening and archiving.
+    preconditions_changed: The conditions for closure are no longer met, so this request cannot be approved. Meet the conditions again, or the requester withdraws it.
+    sign_title_close: Approve study closure (electronic signature)
+    sign_title_reopen: Approve study reopening (electronic signature)
+    sign_target_close: "Study %{study} (retention %{years} years, ends %{date})"
+    sign_target_reopen: "Study %{study}"
+    sign_title_finalize: Approve archive finalization (electronic signature)
+    sign_target_finalize: "Study %{study}, archive %{archive}"
+    sign_finalize:
+      snapshot_at: "Snapshot time: %{v}"
+      manifest: "SHA-256 of the manifest: %{v}"
+      tables: "SHA-256 of the table digests: %{v}"
+      retain_until: "End of retention: %{v}"
+    warning_close: On approval the study is closed, and data, settings and members can no longer be changed. Building the archive is requested.
+    warning_reopen: On approval the study returns to active, and an archive being built or already built becomes void.
+    warning_finalize: On approval the archive is finalized and the study can no longer be reopened. This approval also approves deleting the data from the database. Once the preconditions are met, a system administrator compares the database with the archive and then deletes the study data.
+    meanings:
+      close: Close the study and build the archive
+      reopen: Reopen the closed study (the archive built so far becomes void)
+      finalize: Finalize the archive and, after reconciliation, delete the study data from the database
+      dispose: Dispose of the archive whose retention period has ended
+      extend: Extend the retention period (also extends the retention of the archive and audit trail; never shortens it)
+    current: Request awaiting decision
+    requested_by: Requested
+    decided_by: Decided
+    signature: Electronic signature
+    history: Request history
+    no_history: No requests yet.
+    statuses:
+      pending: Pending
+      approved: Approved
+      rejected: Rejected
+      withdrawn: Withdrawn
+    archive:
+      title: Archive
+      none: No archive yet (approving closure requests one).
+      number: Archive number
+      requested_at: Requested at
+      snapshot_at: Snapshot at
+      built_at: Built at
+      unblinded_at: Unblinded part at
+      verified_at: Verified at
+      contents: Contents
+      contents_value: "%{files} files, %{rows} table rows"
+      location: Location
+      manifest_sha256: Manifest SHA-256
+      verification: Independent verification
+      verification_value: "%{tool} (checked %{files} files and %{tables} tables and chains)"
+      error: Error
+      pending_worker: Building the archive (blinded part, then unblinded part, then independent verification). This page reloads automatically.
+      pending_verify: The blinded part has been built. Building the unblinded part and verifying. This page reloads automatically.
+      retry: Rebuild
+      retry_title: Rebuild the archive
+      retry_hint: Building or verifying the archive failed. After removing the cause, you can rebuild it under a new number.
+      retry_confirm: The archive will be rebuilt from the beginning under a new archive number. The failed archive stays on record as failed.
+      retried: "Rebuilding the archive has been requested (%{number})."
+      tables_sha256: SHA-256 of the table digests
+      finalized_at: Finalized at
+      readiness:
+        title: Preconditions for deleting from the database
+        names:
+          object_lock: The retention lock (Object Lock) has been extended to the end of retention and recorded
+          audit_verify: The audit chain verification passed after the archive was built
+          sig_verify: The signature verification found no mismatch after the archive was built
+          audit_export: The audit trail has been stored externally up to the archive's range
+        done:
+          object_lock: "Locked until %{value} (recorded at %{at})"
+          audit_verify: "Passed at %{at}"
+          sig_verify: "Verified at %{at}"
+          audit_export: "Up to sequence %{value} (%{at})"
+        waiting:
+          object_lock: Recorded automatically after the finalization is approved
+          audit_verify: Checked by the daily job
+          sig_verify: Checked by the nightly job
+          audit_export: Stored by the daily job
+        all_ok: The preconditions are met. A system administrator runs the admin task that compares the database with the archive and then deletes the study data.
+        not_yet: Once the preconditions are met, a system administrator runs the admin task that compares the database with the archive and then deletes the study data (the verifications and the external storage run as daily jobs).
+      purge:
+        started_at: Deletion started at
+        detached: Partitioned tables detached
+        detached_value: "%{n} / %{total}"
+        verified_at: Verification after placing the addendum
+        finished_at: Deletion finished at
+        deleted: Rows deleted
+        deleted_value: "%{n} rows"
+        purging: A system administrator is deleting the study data from the database. This page reloads automatically.
+        purged: The study data has been deleted from the database. The study's role assignments are gone too, so this page can no longer be opened after the deletion.
+      statuses:
+        requested: Waiting to be built
+        built: Built (awaiting verification)
+        verified: Verified
+        finalized: Finalized
+        purging: Deleting from the database
+        purged: Deleted from the database
+        disposing: Disposing
+        disposed: Disposed
+        failed: Failed
+        void: Void
+    requested: Request submitted. Approvers have been notified by email.
+    approved_close: The study has been closed. Building the archive has been requested.
+    approved_reopen: The study has been reopened.
+    approved_finalize: The archive has been finalized. After the retention lock is recorded and the preconditions are met, a system administrator deletes the data from the database.
+    rejected: The request has been rejected.
+    withdrawn: The request has been withdrawn.
+    banner:
+      closed: "This study is closed (%{at}). Data, settings and members cannot be changed (only revoking grants is allowed). Changes require a reopening request and approval."
+      archived: "The archive of this study has been finalized (%{at}). Data cannot be changed and the study cannot be reopened."
+      disposed: "The archive of this study was disposed of at the end of its retention period."
+      link: Go to Close & Archive
+    errors:
+      reason: Enter a reason for the request (5–1000 characters).
+      reject_reason: Enter a reason for rejection (5–1000 characters).
+      comment: The comment can be up to 1000 characters.
+      kind: This kind of request is not available yet.
+      own_request: You cannot approve or reject your own request.
+      not_own: Only the requester can withdraw the request.
+      not_pending: This request is not awaiting a decision. Reload the page.
+      LIFECYCLE_PENDING: A request is awaiting a decision. Request again after it is decided or withdrawn.
+      LIFECYCLE_PRECONDITION: The conditions for closure are not met. Check "Conditions for closure" on the page.
+      LIFECYCLE_STATE: The study status does not allow this request. Reload the page.
+      ARCHIVE_STATE: The archive can be rebuilt only for a closed study whose archive failed. Reload the page.
+      FINALIZE_STATE: Finalization is possible only for a closed study whose archive has been verified. Reload the page.
+      STUDY_CLOSED: The study is closed. Changes require a reopening request and approval on the Close & Archive page.
+      revoke_busy: Grants cannot be revoked while the archive is being built or deleted from the database. Revoke after it finishes.
+    mail:
+      requested:
+        subject: "[EDC] Study %{kind} requested (%{study})"
+        body: |-
+          A request for study %{kind} was submitted for study %{study}.
+          Requested by: %{by}
+          Requested at: %{at}
+
+          Check it on the Close & Archive page, then approve (electronic signature) or reject it.
+          %{url}
+      decided:
+        subject: "[EDC] Study %{kind} request %{decision} (%{study})"
+        body: |-
+          The request for %{kind} of study %{study} was %{decision}.
+          Decided by: %{by}
+          Decided at: %{at}
+
+          Check it on the Close & Archive page.
+          %{url}

@@ -1,0 +1,26 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# CRF 仕様書（Excel）を Rails なしで作る。Python 版（spec/tools/spec_to_xlsx.py）との差分テスト（spec/tests/test_crf_spec_sheet_diff.py）が使う。
+#   bin/crf_spec_sheet <spec.yaml> <out.xlsx> "<YYYY-MM-DD HH:MM>"
+# 検証結果のシートは spec_to_xlsx.py と同じ検査（スキーマ・参照・エディットチェック・割付・署名・AI 生成の件数）で作る。
+# EDC の画面の出力（StudyBuild::CrfOutput）は、SDTM の 2 列を外し EDC のレビューの列を足し、検証結果は全部の検査で作る
+require "bundler/setup"
+require "time"
+require_relative "../lib/edc_spec"
+
+path, out, at = ARGV
+abort("使い方: bin/crf_spec_sheet <spec.yaml> <out.xlsx> \"<YYYY-MM-DD HH:MM>\"") unless at
+
+spec = SpecYaml.load(File.read(path, encoding: "UTF-8"))
+lint = EdcSpec.load_config(File.expand_path("..", __dir__)).lint
+r = EdcSpec::Lint::Report.new
+lint.check_schema(spec, r)
+abort("スキーマエラーがあるため出力しません") unless r.ok?
+ix = lint.check_refs(spec, r)
+lint.check_edit_checks(spec, ix, r)
+lint.check_randomization(spec, ix, r)
+lint.check_signatures(spec, ix, r)
+lint.report_ai(r)
+sheet = EdcSpec::CrfSpecSheet.new(spec, report: { errors: r.errors, warnings: r.warnings }, generated_at: Time.strptime(at, "%Y-%m-%d %H:%M"))
+File.binwrite(out, sheet.to_xlsx)

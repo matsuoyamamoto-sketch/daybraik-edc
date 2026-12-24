@@ -1,0 +1,147 @@
+[WARN ] origin: AI 生成（origin: ai）の要素が 143 件あります（フォーム 16 / 項目 84 / チェック 43）。EDC で人のレビューが済むまで UAT に展開できません（URS-PRT-005）
+[INFO ] forms/DM/MHPRSITO: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/MH/MHTERM: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/TU/TULNKID: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/TR/TRLNKID: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/TR/TRNTLNKID: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/RS/TULNKID: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/CM/CMTRT: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/CM/CMINDC: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] forms/AE/AETERM: 自由記載を伏せ字（日付・電話・6 桁以上の番号）付きで AI に渡します。氏名が書かれうる項目なら redact にしてください
+[INFO ] edit_checks/EC.DM.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.DM.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.DM.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.ECOG.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.ECOG.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.ECOG.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.IE.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.IE.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.IE.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.MH.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.MH.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.MH.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.VS.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.VS.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.VS.002.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.VS.002.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.VS.002.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.VS.003.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.VS.003.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.LB.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.LB.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.LB.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.RS.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.RS.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.RS.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.RS.002.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.RS.002.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.RS.002.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.RS.003.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.RS.003.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.RS.003.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.TU.001.tests[標的 5 個]: OK（pass）
+[INFO ] edit_checks/EC.TU.001.tests[標的 6 個]: OK（fail）
+[INFO ] edit_checks/EC.TU.001.tests[区分が未入力の行あり]: OK（skip）
+[INFO ] edit_checks/EC.TU.002.tests[肺 2 個・肝 1 個]: OK（pass）
+[INFO ] edit_checks/EC.TU.002.tests[肺 3 個]: OK（fail）
+[INFO ] edit_checks/EC.TU.002.tests[その他 3 個]: OK（pass）
+[INFO ] edit_checks/EC.TU.003.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.TU.003.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.TU.004.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.TU.004.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.TU.004.tests[病変の入力前]: OK（skip）
+[INFO ] edit_checks/EC.TR.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.TR.001.tests[非標的の ID]: OK（fail）
+[INFO ] edit_checks/EC.TR.001.tests[未登録の ID]: OK（fail）
+[INFO ] edit_checks/EC.TR.002.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.TR.002.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.TR.003.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.TR.003.tests[1 個測定漏れ]: OK（fail）
+[INFO ] edit_checks/EC.EX.003.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.EX.003.tests[Grade 3 が減量後]: OK（fail）
+[INFO ] edit_checks/EC.EX.003.tests[AE の発現日が部分日付]: OK（skip）
+[INFO ] edit_checks/EC.EX.003.tests[#4]: OK（skip）
+[INFO ] edit_checks/EC.AE.005.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.005.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.005.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.AE.006.tests[期間が重ならない]: OK（pass）
+[INFO ] edit_checks/EC.AE.006.tests[期間が重なる]: OK（fail）
+[INFO ] edit_checks/EC.AE.006.tests[継続中の事象と後の記録]: OK（fail）
+[INFO ] edit_checks/EC.AE.006.tests[別の事象名]: OK（pass）
+[INFO ] edit_checks/EC.AE.006.tests[部分日付]: OK（skip）
+[INFO ] edit_checks/EC.EX.004.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.EX.004.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.EX.005.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.EX.005.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.EX.006.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.EX.006.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.EX.007.tests[回復後に開始]: OK（pass）
+[INFO ] edit_checks/EC.EX.007.tests[回復前に開始]: OK（fail）
+[INFO ] edit_checks/EC.EX.007.tests[回復日が未入力]: OK（fail）
+[INFO ] edit_checks/EC.EX.007.tests[AE がサイクル開始後]: OK（pass）
+[INFO ] edit_checks/EC.EX.007.tests[休薬しない Grade 2]: OK（pass）
+[INFO ] edit_checks/EC.EX.007.tests[発現日が部分日付（前月なら判定できる）]: OK（pass）
+[INFO ] edit_checks/EC.EX.007.tests[発現日が部分日付（同じ月は判定できない）]: OK（skip）
+[INFO ] edit_checks/EC.AE.007.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.007.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.007.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.AE.008.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.008.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.008.tests[継続中]: OK（skip）
+[INFO ] edit_checks/EC.AE.009.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.009.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.009.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.EX.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.EX.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.EX.002.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.EX.002.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.CM.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.CM.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.CM.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.AE.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.AE.002.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.002.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.003.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.003.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.003.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.AE.004.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.AE.004.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.AE.004.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.DS.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.DS.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.DS.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.SURV.001.tests[#1]: OK（pass）
+[INFO ] edit_checks/EC.SURV.001.tests[#2]: OK（fail）
+[INFO ] edit_checks/EC.SURV.001.tests[#3]: OK（skip）
+[INFO ] edit_checks/EC.VW.001.tests[SCR Day -21]: OK（pass）
+[INFO ] edit_checks/EC.VW.001.tests[SCR Day 3]: OK（fail）
+[INFO ] edit_checks/EC.VW.001.tests[割付前]: OK（skip）
+[INFO ] edit_checks/EC.VW.002.tests[W4 Day 29]: OK（pass）
+[INFO ] edit_checks/EC.VW.002.tests[W4 Day 36]: OK（fail）
+[INFO ] edit_checks/EC.VW.002.tests[SCR Day 1（Day 0 はない）]: OK（fail）
+[INFO ] edit_checks/EC.VW.002.tests[RAND Day 1]: OK（pass）
+[INFO ] edit_checks/EC.VW.002.tests[RAND Day -1]: OK（fail）
+[INFO ] edit_checks/EC.VW.002.tests[EOT（ウィンドウなし）]: OK（skip）
+[INFO ] edit_checks/EC.VW.003.tests[W4 Day 27]: OK（pass）
+[INFO ] edit_checks/EC.VW.003.tests[W4 Day 22]: OK（fail）
+[INFO ] edit_checks/EC.VW.003.tests[EOT（ウィンドウなし）]: OK（skip）
+[INFO ] edit_checks/EC.VW.004.tests[SCR Day -26]: OK（pass）
+[INFO ] edit_checks/EC.VW.004.tests[RAND Day -2]: OK（fail）
+[INFO ] edit_checks/EC.VW.004.tests[割付前]: OK（skip）
+[INFO ] edit_checks/EC.VW.005.tests[SCR Day -27]: OK（pass）
+[INFO ] edit_checks/EC.VW.005.tests[SCR Day -31]: OK（fail）
+[INFO ] edit_checks/EC.VW.005.tests[割付前]: OK（skip）
+[INFO ] edit_checks/EC.VW.006.tests[TA 1 回目 Day 57]: OK（pass）
+[INFO ] edit_checks/EC.VW.006.tests[TA 2 回目 Day 113]: OK（pass）
+[INFO ] edit_checks/EC.VW.006.tests[TA 1 回目に Day 113]: OK（fail）
+[INFO ] edit_checks/EC.VW.006.tests[EOT（ウィンドウなし）]: OK（skip）
+[INFO ] randomization: 盲検試験: 割付群は MCP・盲検ロールの出力から除外されます（URS-RND-008）
+[INFO ] study.signatures: 責任医師の署名: 症例ごと（全フォームが入力完了の後）
+[INFO ] study.sdv: SDV の対象: 印 12 件、各施設の最初の 3 例は全項目
+[INFO ] roles: roles がないため、標準のロール 9 個（standard_roles.yaml）をそのまま使います
+[INFO ] roles: ロール 9 個（使用終了 0 個）、教育訓練の要件 4 件
+
+対象: EX-001  フォーム 16 / 項目 84 / エディットチェック 43
+結果: エラー 0 件、警告 1 件

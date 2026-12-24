@@ -1,0 +1,20 @@
+# ジョブを流すワーカー（bin/jobs。DS-01 10.6）。早く終わるものと長くかかるものを分け、長い処理がメールや版の移行を待たせないようにする。
+# 1 つのプロセスのスレッドの数は、database.yml の max_connections（RAILS_MAX_THREADS、既定 5）より 2 つ以上少なくする
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: [ mailers, default, release ]
+      threads: 3
+      polling_interval: 1
+    - queues: [ checks, randomization, exports, archives ]
+      threads: 2
+      polling_interval: 2
+
+development:
+  <<: *default
+test:
+  <<: *default
+production:
+  <<: *default

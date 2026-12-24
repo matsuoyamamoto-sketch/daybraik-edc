@@ -1,0 +1,49 @@
+# Identity の設定値（DS-02 2 章）。変更は変更管理（URS-ENV-003）の対象
+# OAuth（11 章）の値は MCP を作るときに足す
+shared:
+  # パスワード（DS-02 2 章、4 章）
+  password_min_length: 12
+  password_max_length: 64         # bcrypt は 72 バイトを超える部分を無視するため
+  password_min_classes: 3         # 英大文字・英小文字・数字・記号（空白を含む）の 4 種のうち
+  password_history: 5             # 直近 5 回（今のパスワードを含む）と同じものは使えない
+  password_min_age_hours: 24      # 本人の変更だけ（再設定・期限切れでは適用しない）
+  password_max_age_days: 365      # 有効期限（基本設計書 12 章 決定 3）
+  password_expiry_notice_days: [14, 3]
+  personal_token_min_length: 3    # 禁止語: ログイン ID・メールの @ の前・氏名（英字）を含むもの。この長さ未満の語は見ない
+  # よく使われるパスワードの一覧（DS-02 17 章 No.1。ユーザー決定 2026-12-04）。
+  #   出典: SecLists（MIT License）の Passwords/Common-Credentials/100k-most-used-passwords-NCSC.txt
+  #   （英国 NCSC が Have I Been Pwned から作った上位 10 万語）。コミット 7a5ba4399ce9ab6a41a87aff18faf8c44b2fc795。
+  #   ファイルは取得したまま置き、読み込みのときに SHA-256 を確かめる。照合は小文字にして完全一致
+  common_passwords_file: "config/identity/common_passwords_ncsc_100k.txt"
+  common_passwords_sha256: "c2e5696882c603b76bb67a47ee970897e5a76fc4c3f5547abe3d0ca340c576e0"
+  bcrypt_cost: 12
+  # ロック（DS-02 2 章、3.1）
+  lockout_threshold: 5            # 連続失敗の回数（パスワード・TOTP・署名の再認証の失敗を合わせて数える）
+  auto_unlock_minutes: 30         # ロックから自動で解除するまで（OI-A10）
+  # ログイン・セッション（DS-02 6 章、7 章）
+  pending_login_minutes: 5        # パスワードが合ってから TOTP を入れるまでの仮の状態
+  idle_timeout_minutes: 30        # 無操作のタイムアウト（URS-SEC-005）
+  idle_warning_minutes: 25        # 画面で予告する時点
+  absolute_timeout_hours: 12      # 操作していても再ログインを求めるまで
+  last_seen_interval_seconds: 60  # last_seen_at の更新は 1 分に 1 回まで
+  login_rate_per_ip: 10           # 同じ IP から 1 分に（超えたら 429）
+  login_rate_per_login: 5         # 同じログイン ID に 1 分に
+  link_rate_per_ip: 10            # 再設定の依頼・招待のリンクの操作（同じ IP から 1 分に）
+  # 多要素認証（DS-02 5 章）
+  totp_drift_steps: 1             # TOTP の時刻のずれの許容（前後 1 ステップ＝±30 秒）
+  totp_issuer: "EDC"              # 認証アプリの表示は EDC-<環境>（環境名は EDC_ENV_LABEL。UAT と本番を取り違えない）
+  recovery_code_count: 10
+  recovery_code_length: 10        # 紛らわしい文字（0・1・I・L・O）を除いた英大文字と数字
+  recovery_codes_low: 3           # 残りがこの数以下なら作り直しを促す
+  # リンク（DS-02 4.4、9 章）
+  invitation_hours: 72
+  password_reset_minutes: 60
+  password_reset_per_hour: 3      # 1 アカウントに 1 時間に
+  reset_verified_minutes: 10      # 再設定で TOTP が合ってから、新しいパスワードを入れるまで
+  # 長期未使用（DS-02 10 章、URS-USR-006）
+  inactivity_days: 90
+  # Cookie（DS-02 7.1）
+  session_cookie: "__Host-edc_session"
+  pending_cookie: "__Host-edc_pending"
+  reset_cookie: "__Host-edc_reset"
+  invitation_cookie: "__Host-edc_invite"

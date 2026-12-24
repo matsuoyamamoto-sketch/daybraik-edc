@@ -1,0 +1,58 @@
+name: 不具合の報告
+description: 動きがおかしい、誤りが出る、文書が間違っている など
+body:
+  - type: markdown
+    attributes:
+      value: |
+        個人で開発しています。返事や対応を約束することはできませんが、報告は歓迎します。
+        **弱点（セキュリティ）は、ここに書かないでください。** 「Security」のタブの「Report a vulnerability」から、非公開で送ってください。
+  - type: checkboxes
+    id: no-real-data
+    attributes:
+      label: 実在の情報を含めていないことの確認
+      description: Issues はだれでも読めます。架空のデータで起こし直したものを載せてください。
+      options:
+        - label: 実在の患者・試験・施設の情報や、それが写ったスクリーンショットを含めていません
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版
+      description: 画面の左下に出ます。画面が開けないときは、コミットの番号を書いてください。
+      placeholder: DaybrAIk 0123abc
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: 使った役割（CRC・DM など）と、したことを順に書いてください。
+      placeholder: |
+        1. DM でログインする
+        2. 「出力」を開く
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 起きたこと
+      description: 誤りの文やログがあれば、そのまま貼ってください（パスワード・鍵・実在の情報は消す）。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待したこと
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 環境
+      placeholder: |
+        - OS: Windows 11 と WSL2（Ubuntu 26.04）
+        - ブラウザ: Chrome 143
+        - 動かし方: 開発環境（bin/rails server）
+    validations:
+      required: false

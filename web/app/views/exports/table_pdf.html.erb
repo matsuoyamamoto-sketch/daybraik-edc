@@ -1,0 +1,74 @@
+<%# 記録の表の PDF（DS-12 4.7。15-6）: A4 横・人が読む列。Exports::TablePdf が I18n の言語を決めて描く。値はすべてエスケープする -%>
+<%- title = t("exports.kinds.#{kind}") -%>
+<%- study = job["study_id"].to_i.zero? ? t("exports.table.global") : job["study_oid"] -%>
+<%- cell = lambda do |value|
+      case value
+      when Hash
+        if value.key?(:hash)
+          content_tag(:span, value[:hash], class: "hash")
+        else
+          safe_join(Array(value[:lines]).compact.map { |line| line.is_a?(Hash) ? content_tag(:span, line[:hash], class: "hash") : line.to_s }, tag.br)
+        end
+      when nil then ""
+      else value.to_s
+      end
+    end -%>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+<head>
+<meta charset="utf-8">
+<title><%= title %> <%= job["number"] %></title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 12mm 10mm 13mm 10mm;
+    @top-left { content: "<%= css.(t("exports.table.header", study:, number: job["number"])) %>"; font-size: 7pt; color: #555; }
+    @top-right { content: "<%= css.(title) %>"; font-size: 7pt; color: #555; }
+    @bottom-center { content: counter(page) " / " counter(pages); font-size: 7pt; color: #555; }
+  }
+  body { font-size: 7.5pt; color: #111; line-height: 1.35; margin: 0; }
+  h1 { font-size: 13pt; margin: 0 0 4pt; }
+  p.note { margin: 3pt 0 6pt; font-size: 7pt; color: #444; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+  th, td { border: 1px solid #bbb; padding: 2pt 3pt; vertical-align: top; text-align: left; overflow-wrap: anywhere; word-break: break-word; }
+  thead th { background: #eee; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  table.kv { width: auto; min-width: 60%; margin-bottom: 4pt; table-layout: auto; }
+  table.kv th { background: #f4f4f4; font-weight: normal; white-space: nowrap; }
+  .hash { font-family: "DejaVu Sans Mono", monospace; font-size: 6.5pt; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1><%= title %></h1>
+<table class="kv">
+  <tr><th><%= t("exports.record.study") %></th><td><%= study %></td></tr>
+  <tr><th><%= t("exports.record.export_number") %></th><td><%= job["number"] %></td></tr>
+  <tr><th><%= t("exports.record.snapshot_at") %></th><td><%= fmt.time(job["snapshot_iso"]) %></td></tr>
+  <tr><th><%= t("exports.record.exporter") %></th><td><%= t("exports.record.exporter_value", name: requester.name_ja, login: requester.login) %></td></tr>
+  <%- conditions.each do |label, value| -%>
+  <tr><th><%= label %></th><td><%= value %></td></tr>
+  <%- end -%>
+  <tr><th><%= t("exports.table.count") %></th><td><%= number_with_delimiter(count) %></td></tr>
+</table>
+<p class="note"><%= t("exports.table.note", tz: fmt.tz) %></p>
+<%- if table[:rows].empty? -%>
+<p><%= t("exports.table.empty") %></p>
+<%- else -%>
+<%- total = table[:widths].sum.to_f -%>
+<table data-kind="<%= kind %>">
+  <colgroup>
+  <%- table[:widths].each do |w| -%>
+    <col style="width: <%= format("%.2f", w * 100 / total) %>%">
+  <%- end -%>
+  </colgroup>
+  <thead><tr><%- table[:columns].each do |c| -%><th><%= t("exports.table.columns.#{kind}.#{c}") %></th><%- end -%></tr></thead>
+  <tbody>
+  <%- table[:rows].each do |row| -%>
+    <tr><%- row.each do |v| -%><td><%= cell.(v) %></td><%- end -%></tr>
+  <%- end -%>
+  </tbody>
+</table>
+<%- end -%>
+</body>
+</html>

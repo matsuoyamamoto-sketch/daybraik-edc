@@ -1,0 +1,437 @@
+# Randomization (DS-09): screens, mails and errors. Keep the keys in step with randomization.ja.yml (spec/config/locales_spec.rb)
+en:
+  randomization:
+    site_factor: Site
+    design_label: Randomization %{id} (cohort %{cohorts})
+    design_label_stage: Randomization %{id} (stage %{stage})
+    arm_factor: Stage %{stage} arm
+    methods:
+      permuted_block: Permuted block
+      stratified_block: Stratified block
+      minimization: Minimization
+      list: Randomization list
+    card:
+      title: Randomization
+      title_stage: Stage %{stage} randomization (re-randomization)
+      method: Method
+      allocation_no: Randomization No.
+      allocated_on: Randomization date
+      allocated_by: Randomized by
+      stratum: Stratum
+      factors: Factors at randomization
+      factor: Factor
+      value: Value
+      level: Level
+      arm: Arm (open-label study)
+      readiness: Prerequisites
+      all_ok: All ✓
+      ready: All prerequisites are met.
+      not_ready: The subject can be randomized once all prerequisites are met.
+      allocate: Randomize
+      details: Allocation details
+      allocated: Randomized
+      allocated_summary: Allocation %{no}, randomized on %{on}
+      open_form: Open form
+      no_permission: Only users with the randomization permission at the subject's site (PI, sub-investigators, etc.) can randomize.
+      unblind: Emergency unblinding
+      unblindings: Emergency unblinding records
+      design: Randomization
+      cohort: Cohort
+      no_randomization: The subject's cohort (%{cohort}) has no randomization.
+      fixed_arm: "Fixed arm: %{arm} (not randomized; goes into ARMCD and ARM in exports)"
+      no_fixed_arm: The spec has no fixed arm for this cohort (ARMCD and ARM are empty in exports).
+      not_target: This subject is not a target of the stage %{stage} randomization.
+      ambiguous: This subject matches two or more stage %{stage} randomizations and cannot be randomized. Contact the DM.
+      unblind_all: Emergency unblinding discloses the arms of all stages of the subject.
+    confirm:
+      title: Confirm randomization
+      body: Randomize subject %{subject_no}.
+      irreversible: Randomization cannot be undone. The randomization date will be today (site date).
+      cancel: Cancel
+      submit: Randomize
+    readiness:
+      cohort: The cohort (%{item}) is determined
+      cohort_ng: Complete the form of the cohort item (%{item}); the randomization is not known until the cohort is determined
+      test_subject: Not a test subject
+      test_subject_ng: Test subjects are not randomized (UAT test data gives the randomization date via MCP)
+      status: Enrolled (eligibility confirmed)
+      status_ng: The subject status is "%{status}" (only enrolled subjects can be randomized)
+      status_stage: Randomized (before the end of treatment)
+      status_stage_ng: The subject status is "%{status}" (only randomized subjects before the end of treatment can be re-randomized)
+      target: Target of the stage %{stage} randomization
+      target_ng: Complete the form of %{item} (whether the subject is a target of the stage %{stage} randomization is not known)
+      site: The site accepts data entry
+      site_ng: The site status does not allow randomization
+      eligibility: Eligibility form (%{form}) is complete
+      eligibility_ng: Eligibility form (%{form}) is not complete
+      trigger: Randomization visit (%{event}) is open
+      trigger_ng: Open the randomization visit (%{event})
+      factor: "%{factor}: value and level determined"
+      factor_ng: "%{factor}: %{problem}"
+      problems:
+        no_form: no form record
+        not_complete: the form is not complete
+        no_value: no value (empty or not done)
+        no_level: the value does not match exactly one level (spec error; contact the DM)
+    allocate:
+      done: Subject %{subject_no} was randomized (No. %{allocation_no}, date %{date}).
+    errors:
+      RANDOMIZATION_NOT_CONFIGURED: This study has no randomization.
+      RANDOMIZATION_DESIGN_INVALID: The randomization design (spec) has an error. Contact the DM.
+      RANDOMIZATION_DESIGN_CHANGED: The randomization design changed after the first randomization, so randomization is stopped. Contact the DM.
+      ALREADY_RANDOMIZED: This subject is already randomized.
+      NOT_ELIGIBLE: Only enrolled subjects (eligibility confirmed) can be randomized.
+      ELIGIBILITY_INCOMPLETE: Complete the eligibility form.
+      TRIGGER_EVENT_MISSING: Open the randomization visit.
+      FACTOR_INCOMPLETE: Enter the stratification factor values and complete their forms.
+      FACTOR_LEVEL_UNDETERMINED: A stratification factor value does not match exactly one level (spec error). Contact the DM.
+      RANDOMIZATION_LIST_EXHAUSTED: The randomization list has run out. Contact the randomization manager (unblinded).
+      RANDOMIZATION_NOT_LIST: This study does not use a randomization list.
+      SITE_NOT_ACTIVE: The site status does not allow randomization.
+      NOT_RANDOMIZED: This subject is not randomized.
+      COHORT_INCOMPLETE: Complete the form of the cohort item (the subject cannot be randomized until the cohort is determined).
+      COHORT_NOT_RANDOMIZED: The subject's cohort has no randomization.
+      TARGET_INCOMPLETE: Complete the form of the re-randomization target item (the subject cannot be randomized until the target is known).
+      NOT_RAND_TARGET: This subject is not a target of the next stage randomization.
+      RAND_TARGET_AMBIGUOUS: This subject matches two or more next stage randomizations and cannot be randomized. Contact the DM.
+      RANDOMIZATION_NOT_FOUND: The randomization is not in the spec.
+    unblind:
+      title: Emergency unblinding
+      warning: The arm will be disclosed. The disclosure is recorded and notified to the study administrators and the randomization manager (the mail does not contain the arm, subject number or reason).
+      subject: Subject %{subject_no} (randomization No. %{allocation_no})
+      reason: Reason
+      reason_hint: At least 5 characters. e.g. To decide treatment of a serious adverse event
+      login: Login ID
+      password: Password
+      reauth_first: Enter your login ID and password to sign.
+      reauth: Enter your password to sign.
+      submit: Disclose
+      cancel: Cancel
+      close: Close
+      result: Arm
+      result_stage: Stage %{stage} arm (randomization No. %{allocation_no})
+      result_note: The arm is shown only in this dialog. It disappears when closed; to see it again, unblind again (another record is made).
+      reason_length: Write the reason in 5 to 1000 characters.
+      failed: The arm could not be disclosed.
+      locked: Your account was locked and you were signed out. Contact an administrator.
+      record: "%{at}  %{by}  Reason: %{reason}"
+    mismatches:
+      title: Stratification factor mismatches
+      intro: Subjects whose CRF value was corrected after randomization and differs from the value at randomization. Randomization and the level at randomization do not change (ITT). Use the CSV to record them as deviations.
+      empty: No mismatches.
+      download: Download CSV
+      open_form: Form
+      level_changed: Level changed
+      level_same: Same level
+      intro_cohort: With randomization by cohort, subjects whose cohort item was corrected are also listed (the level columns show the randomization; it does not change).
+      intro_stage: With re-randomization (stage 2 onward), subjects whose target condition item was corrected are also listed (the level columns show the randomization, empty if the current value no longer meets the condition; it does not change).
+      rand_changed: Different randomization
+      rand_same: Same randomization
+      columns:
+        site: Site
+        subject_no: Subject
+        allocation_no: Randomization No.
+        rand_id: Randomization
+        item: Factor
+        rand_value: Value at randomization
+        rand_level: Level at randomization
+        current_value: Current value
+        current_level: Current level
+        level_changed: Level
+      csv:
+        site: Site
+        subject_no: Subject No.
+        allocation_no: Randomization No.
+        rand_id: Randomization
+        item: Factor
+        item_label: Factor name
+        rand_value: Value at randomization
+        rand_level: Level at randomization
+        current_value: Current value
+        current_level: Current level
+        level_changed: Level changed
+        current_version: Version of current value
+    mail:
+      unblind:
+        subject: "[EDC] Emergency unblinding in %{study}"
+        body: |-
+          An emergency unblinding was performed in study %{study}.
+          Site: %{site}
+          Time: %{at}
+          By: %{by}
+
+          %{check}
+
+          (This mail does not contain the arm, subject number or reason.)
+        check_open: |-
+          Check the subject and the reason in the EDC:
+          %{url}
+        check_ask: |-
+          Ask someone who can open the subject page (such as the study administrator) for the subject and the reason.
+          Do not tell them the arm when you ask.
+      verify:
+        subject: "[EDC] Randomization replay verification of %{study} needs attention"
+        body: |-
+          The randomization replay verification (%{kind}) of study %{study} resulted in "%{result}".
+          Time: %{at}
+
+          %{check}
+
+          (This mail does not contain arms.)
+        check_open: |-
+          Check the result and the report on the randomization (unblinded) screen of the EDC:
+          %{url}
+        check_ask: |-
+          Ask the randomization manager (unblinded) to check the report.
+          The report shows arms, so do not receive the report itself or any arm.
+    unblinded:
+      banner: Unblinded — arms are shown. Take care when sharing the screen or when blinded staff are present.
+      title: Randomization (unblinded)
+      select: Randomization
+      tabs:
+        allocations: Allocations
+        lists: Randomization lists
+        verifications: Replay verification
+        simulations: Simulation
+        exports: Export
+      allocations:
+        intro: Arms and strata in order of randomization. Opening this screen is recorded in the access log.
+        empty: No randomizations yet.
+        totals: Allocations by arm
+        by_stratum: Allocations by stratum
+        designs: The design changed during the study (UAT design change). Counts are per design.
+        columns:
+          seq: Seq
+          allocation_no: Randomization No.
+          subject_no: Subject
+          site: Site
+          allocated_on: Date
+          stratum: Stratum
+          arm: Arm
+          design: Design
+          total: Total
+    exports:
+      intro: Exports the treatment assignments (site, subject, allocation number, date, stratum, levels, arm) as CSV. Only the requester can download them, from this screen, until 7 days after completion. Downloads are recorded in the access log and the audit trail.
+      new: Request a treatment assignment export
+      note: All randomized subjects are included (sites cannot be selected). Arm names are written as in the Japanese field of the spec. These exports are not listed on the blinded export screen and cannot be downloaded there.
+    lists:
+      intro: Randomization lists for the list method. Within each stratum, rows are used in order of upload, then sequence.
+      not_list: This study does not use the randomization list method (%{method}).
+      empty: No randomization lists yet.
+      remaining: Remaining rows by stratum (active lists)
+      columns:
+        id: List
+        rows: Rows
+        used: Used
+        uploaded: Uploaded
+        reason: Reason
+        sha256: SHA-256
+        status: Status
+        stratum: Stratum
+        total: Rows
+        remaining: Remaining
+      active: Active
+      retired_label: "Retired (%{at} %{by}: %{reason})"
+      upload_title: Upload a randomization list
+      upload_hint: CSV (UTF-8 or Shift_JIS) or Excel (.xlsx). Columns are stratum, seq (order within the stratum), arm (arm code) and rand_no (randomization number, optional).
+      file: File
+      reason: Reason (at least 5 characters)
+      preview: Check
+      register: Upload
+      preview_summary: "%{file} (%{format}, %{rows} rows)"
+      rand_no_yes: With randomization numbers
+      unknown_level: "The level %{level} of %{item} is not a level or choice in the spec."
+      changed_file: The file changed after the check. Check it again.
+      file_errors: The file has errors.
+      no_file: Choose a file.
+      uploaded: Randomization list %{id} was uploaded (%{rows} rows).
+      retire: Retire
+      retire_title: Retire randomization list %{id}
+      retire_hint: Only lists with no used rows can be retired.
+      retire_reason: Reason (at least 5 characters)
+      retired: Randomization list %{id} was retired.
+      cancel: Cancel
+      request_failed: The request failed. Check the connection and try again.
+      import:
+        too_large: The file can be up to %{max}.
+        empty: The file is empty.
+        extension: Use a .csv or .xlsx file (.xls and .xlsm are not accepted).
+        encoding: The character encoding cannot be read. Save the file as UTF-8 or Shift_JIS (CP932).
+        malformed: The CSV is malformed (%{detail}).
+        not_xlsx: The file cannot be read as Excel (.xlsx).
+        zip_entries: The xlsx has too many parts (up to %{max}).
+        zip_expanded: The expanded size of the xlsx exceeds %{max}.
+        macro: Files with macros are not accepted.
+        no_sheet: There is no sheet to read.
+        formula_header: Headings cannot be formulas.
+        cell_path: line %{line} (%{column})
+        line_path: line %{line}
+        extra_cells: A column without a heading has a value.
+        formula: Formula cells cannot be used. Enter values.
+        text_cell: Use a text cell (a number cell turns 01 into 1).
+        string_cell: Use a text cell.
+        integer_cell: Enter an integer.
+        unknown_columns: "Unknown columns: %{columns}"
+        duplicate_columns: "Duplicate columns: %{columns}"
+        required_columns: "Required columns are missing: %{columns}"
+        too_many_rows: Up to %{max} rows are allowed (%{count} rows).
+        seq_format: seq must be an integer of 1 or more.
+    verifications:
+      intro: Recalculates the randomizations with the reviewed R code from the recorded random values and levels and the spec design only, and compares them. Runs automatically every night at 2:00 (JST); run it here before interim or final analyses.
+      run: Verify now
+      running: Verifying…
+      empty: No verification records yet.
+      columns:
+        run_at: Time
+        kind: Kind
+        run_by: By
+        allocations: Allocations
+        result: Result
+        first_mismatch_seq: First mismatch
+        report: Report
+      open_report: Open report
+      back: Back to replay verification
+      report_title: Replay verification report (%{at})
+      no_report: No report.
+    # Randomization simulation (DS-09 chapter 11, URS-RND-011. Stage 22)
+    simulations:
+      intro: Repeats randomization many times with the version's design and your assumptions (subjects, sites, proportions of factor levels), and has R examine balance between arms and predictability in a validation report (tables and charts). No actual allocations or arms are used. Each run recalculates the first repetition with the reviewed replay verification R to confirm it follows the same rules. Requests are recorded in the audit trail.
+      new: Request a simulation
+      version: Version
+      version_hint: Versions with list randomization are not covered. The default is the version used for data entry.
+      method: Method
+      subjects: Subjects
+      sites: Sites
+      sites_hint: Subjects enter each site with equal probability.
+      reps: Repetitions
+      seed: Seed
+      seed_new: Use another value
+      work: Subjects × repetitions may be up to %{max}.
+      factors: Proportions of factor levels (%)
+      factors_hint: Share of subjects in each level of each factor. Make them total 100 (up to 1 decimal place).
+      factor_site: Equal across sites (per site)
+      site_groups: Sites are divided among the levels in these proportions (share of the number of sites).
+      sum: Total %{sum}%
+      no_factors: The design has no factors (no proportions to enter).
+      submit: Request
+      list_method: This version's randomization uses a list, so it cannot be simulated.
+      no_versions: No version has this randomization.
+      empty: No simulations yet.
+      requested: Simulation %{id} requested. Open the report when it finishes.
+      polling: A simulation is running. Reloading every 5 seconds.
+      open_report: Open report
+      columns:
+        id: No.
+        requested_at: Requested at
+        requested_by: Requested by
+        version: Version
+        conditions: Assumptions
+        status: Status
+        rule_check: Rule check
+        report: Report
+      conditions: "%{subjects} subjects, %{sites} sites, %{reps} repetitions, seed %{seed}"
+      statuses:
+        queued: Running
+        done: Done
+        failed: Failed
+      rule_checks:
+        match: Match
+        mismatch: Mismatch
+        error: Failed
+      errors:
+        version: Choose a version (one that has this randomization).
+        list_method: List randomization cannot be simulated.
+        subjects: Enter subjects as a whole number from %{min} to %{max}.
+        sites: Enter sites as a whole number from %{min} to %{max}.
+        reps: Enter repetitions as a whole number from %{min} to %{max}.
+        seed: Enter the seed as a whole number from %{min} to %{max}.
+        work: Subjects × repetitions must be %{max} or less.
+        percent: Enter the proportions of "%{item}" from 0 to 100 (up to 1 decimal place).
+        percent_sum: Make the proportions of "%{item}" total 100.
+        no_levels: The levels of "%{item}" are not known from the spec (factors entered as free text cannot be simulated).
+        site_groups: The site factor has %{groups} levels, so enter %{groups} or more sites.
+    verify:
+      results:
+        match: Match
+        mismatch: Mismatch
+        error: Failed
+      kinds:
+        nightly: Nightly
+        manual: Manual
+      done:
+        match: Recalculated %{allocations} allocations; all matched.
+        mismatch: The recalculation did not match the records (first mismatch at sequence %{seq}). Check the report.
+        error: The verification could not be run. Check the report.
+    # Key opening (DS-09 decision 21, 8.1). The key opening page in the sidebar and its mails
+    key_open:
+      title: Key opening
+      intro: At the end of the study, unblind the treatment assignments of all subjects in data exports. Request it (e-signature) while the whole study is locked; another person approves it (e-signature). Once approved, it cannot be undone. Screens stay blinded; the assignments appear only in data exports (columns ARMCD, ARM, RANDNO and STRAT of the subjects CSV).
+      states:
+        not_locked: Study lock required
+        ready: Ready to request
+        pending: Awaiting approval
+        done: Key opened
+      not_locked: Lock the whole study first (a lock, not a freeze). The study lock is applied on the Freeze & lock screen.
+      go_locks: Go to Freeze & lock
+      no_allocations: No subject has been randomized in this study yet.
+      done_note: Approved. Subjects CSVs of later data exports include the treatment assignment columns. This cannot be undone.
+      lock_released: The study lock was released after this request, so it cannot be approved. The requester should withdraw it and request again after locking.
+      allocations: "%{n} randomized"
+      reason: Reason for the request
+      reason_placeholder: e.g. The database is locked and the final analysis starts
+      comment: Comment
+      request: Sign and request
+      approve: Sign and approve
+      reject: Reject
+      withdraw: Withdraw the request
+      withdraw_confirm: Withdraw this request?
+      own_request: Your request (another person approves it)
+      waiting: Waiting for an approver
+      sign_title_request: Request key opening (e-signature)
+      sign_title_approve: Approve key opening (e-signature)
+      sign_target: "All subjects of study %{study} (%{n} randomized)"
+      warning: Approval cannot be undone. Data exports after approval include the treatment assignments of all subjects.
+      reject_title: Reject the key opening request
+      requested_by: Requested
+      decided_by: Decided
+      signatures: E-signatures
+      history: Earlier requests
+      statuses:
+        pending: Awaiting approval
+        approved: Approved
+        rejected: Rejected
+        withdrawn: Withdrawn
+      requested: Key opening requested. Approvers were notified by email.
+      approved: Key opening approved. Later data exports include the treatment assignments.
+      rejected: The key opening request was rejected.
+      withdrawn: The key opening request was withdrawn.
+      after_lock_release: This study is key opened. Releasing the lock does not undo the key opening (the release record says it came after the key opening).
+      errors:
+        reason: Enter a reason (2 to 1000 characters).
+        comment: Enter a comment (2 to 1000 characters).
+        own_request: You cannot approve or reject your own request.
+        not_own: Only the requester can withdraw the request.
+        KEY_OPEN_NOT_LOCKED: The study is not locked, or the lock was released after the request. Request again after locking.
+        KEY_OPEN_NO_ALLOCATIONS: No subject has been randomized in this study yet.
+        KEY_OPEN_DONE: This study is already key opened.
+        KEY_OPEN_PENDING: A request is awaiting approval.
+        KEY_OPEN_STATE: This request is not awaiting approval. Reload the page.
+      mail:
+        requested:
+          subject: "[EDC] Key opening requested (%{study})"
+          body: |-
+            In study %{study}, key opening (unblinding all subjects in data exports) was requested.
+            Requested by: %{by}
+            Requested at: %{at}
+
+            Check it on the key opening page and approve it (e-signature) or reject it. Approval cannot be undone.
+            %{url}
+        decided:
+          subject: "[EDC] Key opening request %{decision} (%{study})"
+          body: |-
+            The key opening request of study %{study} was %{decision}.
+            Decided by: %{by}
+            Decided at: %{at}
+
+            Check it on the key opening page.
+            %{url}

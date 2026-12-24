@@ -1,0 +1,41 @@
+# Bulk user operations (MCP user_plan and user_apply, production change requests. DS-02 chapter 9)
+en:
+  users:
+    summary:
+      invite: Awaiting identity verification
+      grant: Grants
+      revoke: Revocations
+      unchanged: Unchanged
+    changes:
+      invite: "Put %{email} (%{name}) on the identity verification list: %{role} (%{where})"
+      grant: "Grant %{role} to %{email} (%{where})"
+      revoke: "Revoke %{role} from %{email} (%{where})"
+      site: "site %{site}"
+      all_sites: all sites
+    plan:
+      no_rows: There are no rows.
+      too_many_rows: "Up to %{max} rows are allowed (%{count} rows)."
+      row_shape: Each row must be an object.
+      unknown_keys: "Unknown columns: %{keys}."
+      action: "action must be grant or revoke (%{value})."
+      email: "The email address is not valid (%{value})."
+      role_required: Give the role code.
+      name_too_long: "The name can be up to %{max} characters."
+      duplicate: "Row %{row} has the same role and site for %{email} (combine them into one row)."
+      unknown_role: "Role %{role} is not in this study."
+      unknown_site: "Site %{site} is not in this study."
+      role_inactive: "Role %{role} is retired and cannot be granted."
+      site_required: "Role %{role} is a site-level role, so give the site."
+      study_wide_role: "Role %{role} has permissions that do not work when limited to a site, so it cannot be granted for a site (leave the site empty to grant it for all sites)."
+      site_cancelled: "Site %{site} is cancelled, so roles cannot be granted there."
+      user_disabled: "The account %{email} is disabled and cannot be granted roles (enable it first)."
+      login_conflict: "The login ID %{email} is used (or was used before) by another user, so this person cannot be invited. Ask a user administrator."
+      sod: "Granting this to %{email} breaks segregation of duties (%{reasons})."
+      site_role_exclusive: "%{email} cannot hold both a site-level role and a grant not limited to sites."
+      name_required: "%{email} is not registered, so give the name (they go on the identity verification list)."
+      revoke_pending: "%{email} is awaiting identity verification and cannot be revoked here (cancel it on the study users screen)."
+      nothing_to_revoke: "%{email} has no active grant of %{role}, so nothing is revoked."
+      last_manager: This is the last person who can manage users in this study, so the role cannot be revoked. Grant user management to someone else first.
+      has_errors: Some rows have errors. Fix them and plan again.
+      no_changes: There is nothing to change.
+      digest_mismatch: The current state differs from the reviewed plan. Plan again.

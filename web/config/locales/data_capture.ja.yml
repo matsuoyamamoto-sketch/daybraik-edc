@@ -1,0 +1,160 @@
+ja:
+  # 症例とデータ入力（DS-05）・UAT 展開（DS-11 4 章）のサーバ側の文言。画面（React）の文言は frontend.ja.yml
+  data_capture:
+    saved: フォームを保存しました。
+    saved_unchanged: 変更はありませんでした。
+    saved_complete: 修正を保存しました（入力完了のまま）。
+    queries_issued: チェックに合わない %{n} 件をクエリにしました。
+    reopened: 入力完了を取り消し、入力中に戻しました。
+    row_saved: 行 %{n} を一時保存しました。
+    row_saved_complete: 行 %{n} の修正を保存しました（入力完了のまま）。
+    row_completed: 行 %{n} を入力完了にしました。
+    row_reopened: 行 %{n} の入力完了を取り消し、入力中に戻しました。
+    derived_reason: 自動計算（参照する値の変更）
+    auto_reopen_reason: 修正で表示中の必須項目が空になったため、入力中に戻しました
+    errors:
+      summary: 入力に誤りがあります（%{count} 件）。何も保存していません。
+      unknown_type: 知らないデータ型です（%{type}）。
+      too_long: "%{max} 文字以内で入力してください。"
+      control_chars: 使えない制御文字が含まれています。
+      not_integer: 整数で入力してください。
+      not_number: "数値で入力してください（例: 12.5）。"
+      too_many_digits: 桁が多すぎます。
+      too_many_decimals: 小数点以下は %{digits} 桁までです。
+      out_of_range: 範囲（%{min}〜%{max}）の外です。
+      not_date: 日付を YYYY-MM-DD で入力してください。
+      not_partial_date: 日付を YYYY-MM-DD・YYYY-MM・YYYY で入力してください（不明な日・月は UN）。
+      not_partial_date_day: 日付を YYYY-MM-DD・YYYY-MM で入力してください（不明な日は UN）。
+      partial_month_required: この項目は月まで入力してください（不明にできるのは日だけです）。
+      not_datetime: 日時を YYYY-MM-DD HH:MM で入力してください。
+      not_time: 時刻を HH:MM で入力してください。
+      not_choice: 選択肢にない値です。
+      retired_choice: 使用終了の選択肢は新しく選べません。
+      expression: 式を読めません（試験定義を確かめてください）。
+      evaluation: "式を評価できません: %{message}"
+      form_retired: このフォームは、この Visit では使用終了のため新しく作れません。
+      unknown_group: 項目グループ %{group} はこのフォームにありません。
+      unknown_row: 項目グループ %{group} の行が見つかりません（画面を開き直してください）。
+      not_repeating: 項目グループ %{group} は繰り返しではありません。
+      unknown_item: 項目 %{item} はこのグループにありません。
+      row_removed: 削除した行の値は変えられません。
+      item_retired: 使用終了の項目は変えられません。
+      hidden_has_value: 表示条件に当たらない項目です。値を消してください。
+      reason_required: 理由を 2 文字以上で入力してください。
+      required: 必須の項目です（値か未実施）。
+      confirm_reopen: この修正で表示中の必須項目が空になります。入力完了を取り消して入力中に戻すか確かめてください。
+      not_complete: 入力完了のフォームではありません。
+      row_mode: このフォームの保存と入力完了の取り消しは行ごとです（画面を開き直してください）。
+      row_empty: 値のない行は保存できません。
+      row_not_complete: 入力完了の行ではありません（画面を開き直してください）。
+      no_rows: 行がないため、入力完了にできません。
+      confirm_reopen_row: この修正で行の表示中の必須項目が空になります。行の入力完了を取り消して入力中に戻すか確かめてください。
+    # UAT のテストデータ（DS-05 11 章。MCP の uat_testdata_plan / apply）
+    test_data:
+      change: "%{subject}（施設 %{site}）: %{visits}、値 %{values} 件"
+      stale: plan の後に試験の版・施設・テスト症例が変わりました。plan を作り直してください。
+      no_version: 入力に使う UAT 版がありません。先に UAT に展開してください。
+      duplicate_subject: 症例 %{subject} が 2 回書かれています。
+      subject_exists: テスト症例 %{subject} は既にあります。入れ直すときは mode を replace にしてください。
+      unknown_site: 施設 %{site} はこの試験にありません。
+      site_not_enrolling: 施設 %{site} が登録中でないため、症例を作れません。
+      bad_date: "%{key} を YYYY-MM-DD で書いてください。"
+      no_randomization: 割付のない試験では SYS.RANDDT を指定できません。
+      rand_before_enrollment: SYS.RANDDT（割付日）が登録日より前です。
+      no_stage: "%{key} は %{stage} 段目の割付のない試験では指定できません。"
+      no_prev_stage: "%{key} は前の段の割付日（SYS.RANDDT・…）があるときだけ指定できます。"
+      stage_before_prev: "%{key} が前の段の割付日より前です。"
+      unknown_event: イベント %{event} は試験の今の版にないか、使用終了です。
+      not_repeating_event: イベント %{event} は繰り返せません（repeat は 1 だけ）。
+      duplicate_visit: イベント %{event} の %{repeat} 回目が 2 回書かれています。
+      duplicate_form: イベント %{event} の同じフォームが 2 回書かれています。
+      unknown_form: フォーム %{form} はイベント %{event} にないか、使用終了です。
+      unknown_item: 項目 %{item} はこのフォームにないか、使用終了です。
+      use_rows: 項目 %{item} は繰り返しグループの項目です。rows に書いてください。
+      not_in_group: 項目 %{item} はこの繰り返しグループの項目ではありません。
+      not_repeating_group: 項目グループ %{group} は繰り返しグループではありません（values に書いてください）。
+      derived_item: 項目 %{item} は自動計算のため指定できません。
+      bad_value: 値は文字列・数値・文字列の配列（複数選択）で書いてください。
+  subjects:
+    form_label: "%{name}（%{oid}）"           # 症例の日付のフォームの表示（DS-05 4.2）
+    schedule_mail:                           # Visit の予定の週 1 回のまとめ（DS-05 7.2。症例番号・日付は書かない）
+      subject: "[EDC] 入力期限を過ぎた Visit のお知らせ（%{study}）"
+      body: |
+        %{site} のご担当者様
+
+        試験 %{study} の %{site} に、入力期限を過ぎた Visit が %{count} 件あります。
+        入力期限は Visit の許容範囲の終わりから %{grace} 日後で、期限を過ぎてもその Visit のフォームがすべて入力完了になっていないものを数えています。
+        次のリンクから EDC にログインし、症例一覧で「期限切れ」の印の Visit を確かめてください。
+
+        %{url}
+
+        このメールは EDC から毎週月曜の朝に送っています。
+    schedule:                                # Visit の予定の起点の名前（DS-05 7.2。予定日未定のときに「…を入れると予定が出ます」と出す）
+      anchor_randdt: 割付日
+      anchor_randdt_stage: "%{stage} 段目の割付日"
+      anchor_enrldt: 登録日
+    statuses:
+      screening: スクリーニング中
+      enrolled: 組み入れ
+      randomized: 割付済み
+      treatment_ended: 治療終了（観察中）
+      completed: 完了
+      discontinued: 中止
+      screen_failed: スクリーニング脱落
+    fields:
+      date: 日付
+      eligibility_confirmed_on: 適格性の確認日
+      treatment_ended_on: 治療終了日
+      ended_on: 観察終了日
+      consent_withdrawn_on: 同意撤回日
+    register:
+      done: 症例 %{subject_no} を登録しました。
+    status:
+      done: 状態を「%{status}」にしました。
+    events:
+      opened: Visit を開きました。
+      closed: 「%{event}」を閉じて、開く前に戻しました。
+      repeat_label: "%{name}（第 %{n} 回）"
+    transfer:
+      done: 症例 %{subject_no} の施設を %{site} に移しました。
+    errors:
+      site_not_enrolling: 施設 %{site} は登録中ではないため、症例を登録できません。
+      no_version: UAT 版又は公開版がないため、症例の登録・入力はできません（試験定義を UAT に展開してください）。
+      reason_required: 理由を 2 文字以上で入力してください。
+      status: 知らない状態です（%{status}）。
+      date: "%{field}を YYYY-MM-DD で入力してください。"
+      date_required: "%{field}を入力してください。"
+      withdrawn_not_allowed: 同意撤回は中止・スクリーニング脱落のときだけ記録できます。
+      no_dates: この変更では日付を入力しません。
+      transition: "「%{from}」から「%{to}」には変えられません。"
+      by_form: 完了・中止と観察終了日は、観察終了のフォーム（%{form}）の入力完了で変わります。
+      unknown_event: イベント %{event} は試験定義にありません。
+      event_open: イベント %{event} はすでに開いています（繰り返しではありません）。
+      max_repeats: 繰り返しの上限（%{max} 回）に達しています。
+      withdrawn_follow_up: 同意撤回の症例では追跡調査を開けません。
+      close_log: 随時記録の Visit は登録で開くため、閉じられません。
+      close_forms: フォームを作った Visit は閉じられません。
+      close_allocated: 割付をした Visit は閉じられません。
+      close_not_last: 繰り返しの Visit は最後の回（第 %{n} 回）だけ閉じられます。
+      confirm_after_end: 症例は終了しています。観察終了日以前に実施した Visit であることを確かめて開いてください。
+      transfer_reason: 移動の理由を %{min} 文字以上で入力してください。
+      future_date: "%{field}に未来の日付は入れられません。"
+      before_enrolled: "%{field}は登録日（%{date}）より前にできません。"
+      transfer_target: 移動先の施設を選んでください。
+  release:
+    errors:
+      note: リリースの説明を %{min}〜%{max} 文字で入力してください。
+      stale: plan の後に下書き・UAT 版・公開版が変わりました。plan を作り直してください。
+    # MCP の release_plan(target: uat) の計算（DS-11 4 章、12 章）
+    plan_uat:
+      no_draft: 下書きの改訂 %{revision} がありません
+      same_as_uat: 下書きは今の UAT 版 %{version} と同じ内容です（展開しても定義は変わりません）。
+      unreviewed: 未レビューの AI 支援要素 %{count} 件
+    deploy_uat:
+      title: UAT に展開
+      hint: この下書きから UAT 版を作り、UAT のすべてのフォームを新しい UAT 版に付け替えます（今の UAT 版 %{latest}）。公開版がある試験では、公開版との差分の分類を移行の記録に残します。
+      none: なし
+      note: リリースの説明（5〜1000 文字）
+      submit: "%{label} を UAT に展開する"
+      done: UAT 版 %{label} を作り、UAT のフォームを付け替えました。
+      unreviewed: 未レビューの AI 支援要素が %{count} 件あります。「AI の変更とレビュー」のタブでレビュー（承認か差し戻し）してから展開します。

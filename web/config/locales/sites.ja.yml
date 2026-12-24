@@ -1,0 +1,333 @@
+# 施設（DS-04）の画面・サービスの文言
+ja:
+  sites:
+    none: なし
+    checked: 済
+    unchecked: 未
+    list_separator: "、"
+    reason: 変更理由（5 文字以上）
+    back_to_list: 施設の一覧へ
+    statuses:
+      pending: 準備中
+      enrolling: 登録中
+      enrollment_closed: 登録終了
+      closed: 終了
+      cancelled: 中止
+    fields:
+      site_code: 施設番号
+      name: 施設名
+      institution_code: 医療機関コード
+      name_ja: 施設名（日本語）
+      name_en: 施設名（英語）
+      status: 状態
+      irb_approved: 審査委員会の承認
+      head_approved: 実施医療機関の長の許可
+      contract_signed: 契約
+      timezone: 時刻帯
+      principal_investigator: 責任医師
+      subjects: 症例数
+      open_queries: 未解決のクエリ
+    summary:
+      add: 試験への追加
+      change: 属性の変更
+      status: 状態の変更
+      unchanged: 変更なし
+    status:
+      no_transition: "%{from} から %{to} には変えられません。"
+      not_ready: "%{to} にする条件が足りません: %{missing}。"
+      missing:
+        transition: 状態の遷移
+        irb_approved: 審査委員会の承認の確認
+        head_approved: 実施医療機関の長の許可の確認
+        contract_signed: 契約の確認
+        principal_investigator: 責任医師（この施設に限った付与で「電子署名をする」の権限を持つ有効な人）
+        open_queries: 未解決のクエリが 0 件であること
+        subjects: 症例が 0 例であること
+      pi_hint: 先にユーザーの一括登録（又は試験の利用者の画面）で、施設を指定して「電子署名をする」の権限を持つロールを付与してください。
+      title: 状態の変更
+      none: 変えられる状態はありません。
+      ready: 変えられます
+      to: 変更後の状態
+      cancel_hint: 中止した施設は、理由を入れて準備中に戻せます。中止の間は施設名などを変えられません。
+      close_hint: 終了にすると戻せません。終了の前に、未入力・未署名・SDV 未了の件数を確かめてください（未解決のクエリがあると終了にできません）。
+      submit: 状態を変える
+      changed: 状態を %{status} にしました。
+    # 施設の削除（DS-04 決定 11。2026-12-18）
+    delete:
+      title: 施設の削除
+      hint: 誤って追加した施設を消します。消した施設の値と理由は監査証跡に残り、施設番号と医療機関コードは次に追加する施設に使えます。元に戻せません。
+      reason: 削除の理由（5 文字以上）
+      submit: この施設を削除する
+      confirm_title: 施設 %{site} を削除しますか
+      confirm_body: 施設 %{site}（%{name}）を削除します。元に戻せません。
+      confirm_ok: 削除する
+      cancel: やめる
+      deleted: 施設 %{site} を削除しました。
+      blocked:
+        not_pending: 削除できるのは準備中の施設だけです。
+        assigned: 担当者の付与（取り消した付与・テスト用の役を含む）の記録があるため削除できません。要らない施設は中止にしてください。
+    plan:
+      has_errors: 行にエラーがあるため適用できません。
+      no_changes: 変更はありません。
+      digest_mismatch: 確かめた後に施設が変わりました。もう一度取り込んで差分を確かめてください。
+      no_rows: 行が 1 行もありません。
+      too_many_rows: 行は %{max} 行までです（%{count} 行あります）。
+      row_shape: 行の形が正しくありません。
+      unknown_keys: "知らない項目があります: %{keys}"
+      name_shape: 施設名は ja（日本語）と en（英語）で書きます。
+      site_required: 施設番号（site）は必須です。
+      name_too_long: 施設名は %{max} 文字までです。
+      format:
+        site: "施設番号「%{value}」は英大文字・数字で始まり、英大文字・数字・「-」の 10 文字までにしてください。"
+        institution_code: "医療機関コード「%{value}」は英数字で始まり、英数字・「-」の 20 文字までにしてください。"
+        status: "状態「%{value}」は pending・enrolling・enrollment_closed・closed・cancelled（準備中・登録中・登録終了・終了・中止）のどれかです。"
+        irb_approved: "審査委員会の承認「%{value}」は true・false（取り込みのファイルでは TRUE・FALSE か 済・未）で書いてください。"
+        head_approved: "実施医療機関の長の許可「%{value}」は true・false（取り込みのファイルでは TRUE・FALSE か 済・未）で書いてください。"
+        contract_signed: "契約「%{value}」は true・false（取り込みのファイルでは TRUE・FALSE か 済・未）で書いてください。"
+        timezone: "時刻帯「%{value}」は IANA の名前（例: Asia/Tokyo）にしてください。"
+      duplicate_site: "施設番号 %{value} が rows/%{row} と重複しています。"
+      duplicate_institution: "医療機関コード %{value} が rows/%{row} と重複しています。"
+      institution_auto: "S で始まる数字の医療機関コード「%{value}」はシステムが付けます（医療機関コードのない施設は空欄にしてください）。"
+      institution_taken: 医療機関コード %{value} は施設 %{site} で使われています。
+      closed: 施設 %{site} は終了しているため変えられません。
+      cancelled: 施設 %{site} は中止しているため変えられません。準備中に戻してから変えてください。
+      name_required: 新しい施設には施設名（日本語）が要ります。
+      same_name: "同じ名称「%{name}」の施設が試験にあります（施設番号 %{sites}）。同じ施設なら、その施設番号の行で直してください。"
+      cannot_uncheck: "施設 %{site} は登録中・登録終了のため、%{field}の確認を外せません。"
+      errors_title: エラー（%{count} 件）
+      warnings_title: 警告（%{count} 件）
+      changes_title: 変更（%{count} 件）
+      change_kind: 種類
+      change_path: 対象
+      change_summary: 内容
+    changes:
+      add: "施設 %{site} を追加（%{name}、準備中）"
+      change: "施設 %{site}: %{diffs}"
+      diff: "%{field} %{from} → %{to}"
+      status: "施設 %{site}: %{from} → %{to}"
+    import:
+      too_large: ファイルは %{max} までです。
+      empty: ファイルが空です。
+      extension: ファイルは .csv か .xlsx にしてください（.xls・.xlsm は受け付けません）。
+      encoding: 文字コードが読めません。UTF-8 か Shift_JIS（CP932）で保存してください。
+      malformed: "CSV の形式が正しくありません（%{detail}）。"
+      cell_path: "%{line} 行目（%{column}）"
+      line_path: "%{line} 行目"
+      row_path: "%{line} 行目 %{rest}"
+      extra_cells: 見出しのない列に値があります。
+      no_sheet: 読めるシートがありません。
+      not_xlsx: Excel（.xlsx）として読めません。
+      zip_entries: xlsx の中の要素が多すぎます（%{max} 個まで）。
+      zip_expanded: xlsx の展開後の大きさが %{max} を超えます。
+      macro: マクロを含むファイルは受け付けません。
+      formula_header: 見出しに数式は使えません。
+      formula: 数式のセルは使えません。値を入力してください。
+      text_cell: 文字列のセルで入力してください（数値のセルでは 01 が 1 になるため）。
+      string_cell: 文字列のセルで入力してください。
+      unknown_columns: "知らない列があります: %{columns}"
+      duplicate_columns: "列が重複しています: %{columns}"
+      too_many_rows: 行は %{max} 行までです（%{count} 行あります）。
+      title: "%{oid} 施設の一括取り込み"
+      title_short: 一括取り込み（CSV・Excel）
+      intro: テンプレートか現在の施設の書き出しに記入して取り込みます。取り込む前に差分・エラー・警告・件数を表示します（ファイルは保存しません）。
+      template_csv: テンプレート（CSV）
+      template_xlsx: テンプレート（Excel）
+      rules:
+        - 1 行目が見出し（site・institution_code・name_ja・name_en・status・irb_approved・head_approved・contract_signed・timezone。順不同）。
+        - 空欄は「変えない」です。一覧にない施設は変えません。確認の印（irb_approved・head_approved・contract_signed）は TRUE・FALSE か 済・未 で書きます。
+        - 変更理由は、登録再開・終了・中止・中止から戻す（準備中へ）の行があるときだけ求めます。
+        - 施設番号が試験にあればその施設の更新（施設名・医療機関コードも変えられます）、なければ追加です（name_ja が必須）。site を空欄にすると、001 からの連番を自動で付けて追加します。
+        - 医療機関コードのない施設は institution_code を空欄にします（S で始まる番号を自動で付けます）。
+        - CSV は UTF-8（BOM の有無を問わない）か Shift_JIS（CP932）。Excel はシート sites（なければ最初のシート）を読み、施設番号・医療機関コードは文字列のセル、数式は使えません。
+        - 2 MB・500 行までです。
+      file: ファイル
+      check: 差分を確かめる
+      file_errors: ファイルを読めませんでした。
+      no_file: ファイルを選んでください。
+      plan_title: "%{oid} 施設の一括取り込みの確認"
+      change_reason: 変更理由（5 文字以上）
+      change_reason_hint: 登録再開・終了・中止・中止から戻すの行があるため、変更理由が要ります。
+      apply_confirm: この内容で反映します（同じ内容を計算し直し、確かめた差分と同じときだけ反映します）。
+      apply: 反映する
+      not_applicable: エラーがあるか変更がないため、反映できません。ファイルを直して取り込み直してください。
+      back: ファイルを選び直す
+      applied: "施設の一括取り込みを反映しました（%{summary}）。"
+      expired: 確認の画面の期限（30 分）が切れたか、内容が正しくありません。もう一度取り込んでください。
+    list_edit:
+      start: 印と状態を入れる
+      intro: 確認の印と状態を変えて「確かめる」を押すと、一括取り込みと同じ確かめの画面に、変わる所・エラー・警告を出します（まだ保存しません）。終了・中止の施設の確認の印は変えられません。
+      check: 確かめる（%{count} 施設）
+      discard: やめる
+      changed: 変えた欄
+      plan_title: "%{oid} 施設一覧の入力の確認"
+      back: 一覧に戻って直す（入力は残ります）
+      not_applicable: エラーがあるか変更がないため、反映できません。一覧に戻って直してください。
+      row_path: "施設 %{site} %{rest}"
+      applied: "施設一覧の入力を反映しました（%{summary}）。"
+      expired: 確認の画面の期限（30 分）が切れたか、内容が正しくありません。一覧から入れ直してください。
+      invalid: 一覧にない施設か、変更のない入力です。一覧を開き直して入れ直してください。
+    sheet:
+      guide_name: 説明
+      guide_header:
+        column: 列
+        required: 必須
+        description: 内容
+        example: 例
+      required:
+        site: ""
+        institution_code: ""
+        name_ja: 新しい施設のとき
+        name_en: ""
+        status: ""
+        irb_approved: ""
+        head_approved: ""
+        contract_signed: ""
+        timezone: ""
+      description:
+        site: 試験の施設番号（英大文字・数字・「-」の 10 文字まで）。症例番号に使います。空欄なら新しい施設で、001 からの連番を自動で付けます。準備中のときだけ変えられます（施設の詳細の画面）
+        institution_code: 医療機関コード等（英数字・「-」の 20 文字まで。試験の中で重複しない）。空欄の新しい施設には S で始まる番号を自動で付けます
+        name_ja: 施設名（日本語、200 文字まで）。新しい施設では必須。試験の中の名称で、ほかの試験には影響しません
+        name_en: 施設名（英語、200 文字まで）
+        status: 状態。pending・enrolling・enrollment_closed・closed・cancelled、又は 準備中・登録中・登録終了・終了・中止
+        irb_approved: 審査委員会（GCP は IRB、非 GCP は倫理審査委員会）の承認を書類で確かめたか（TRUE・FALSE か 済・未。登録中にするときは TRUE）
+        head_approved: 実施医療機関の長（非 GCP は研究機関の長）の許可を書類で確かめたか（TRUE・FALSE か 済・未。登録中にするときは TRUE）
+        contract_signed: 契約を書類で確かめたか（TRUE・FALSE か 済・未。GCP で登録中にするときは TRUE）
+        timezone: 施設の時刻帯（IANA の名前。空欄なら Asia/Tokyo）
+      example:
+        site: "01"
+        institution_code: "1312345678"
+        name_ja: 架空病院
+        name_en: Example Hospital
+        status: 準備中
+        irb_approved: "TRUE"
+        head_approved: "TRUE"
+        contract_signed: "FALSE"
+        timezone: Asia/Tokyo
+      notes:
+        - 空欄は「変えない」です。一覧にない施設は変えません。
+        - 新しい施設は責任医師がまだいないため、同じ取り込みで登録中にはできません（GCP でない研究も同じ。先にユーザーの一括登録で責任医師を付与してください）。
+        - このシート（説明）は取り込みでは読みません。
+    add:
+      title: "%{oid} 施設の追加"
+      title_short: 施設の追加
+      intro: 施設は準備中で追加します。状態は追加の後、施設の詳細の画面で変えます。
+      site_code_auto: "施設番号は自動で付けます（次は %{code}）。準備中のうちは施設の詳細の画面で変えられます。"
+      institution_hint: 医療機関コードのない施設は空欄にしてください（S で始まる番号を自動で付けます）。
+      submit: 追加する
+      added: 施設 %{site} を追加しました。
+    edit:
+      no_changes: 変更がありません。
+      site_code_pending_only: 施設番号は準備中のときだけ変えられます。
+      site_code_taken: 施設番号 %{site} は試験の中ですでに使われています。
+      name_required: 施設名（日本語）を入力してください。
+      institution_taken: 医療機関コード %{value} は試験の中ですでに使われています。
+      institution_hint: 空欄にすると、S で始まる番号（システムが付ける番号）に戻します。
+      title: 属性の変更
+      submit: 変更する
+      updated: 施設を変更しました。
+    index:
+      title: "%{oid} 施設"
+      title_short: 施設
+      limited: 施設を限った付与のため、あなたの施設だけを表示しています。
+      pending_requests: "承認待ちの申請が %{count} 件あります。"
+      export_csv: 書き出し（CSV）
+      export_xlsx: 書き出し（Excel）
+      empty: 施設はまだありません。
+      pi_yes: あり
+      pi_no: なし
+    show:
+      title: "%{oid} 施設 %{site}"
+      status_changed: "（%{at}、%{by}）"
+      closed: 終了した施設は変えられません（読み取りだけ）。
+      cancelled: 中止した施設です。準備中に戻すと、施設名・確認の印などを変えられます。
+    mail:                                    # 登録開始・登録終了・登録再開の知らせ（DS-04 4.4。変更理由・症例番号は書かない）
+      opened:
+        subject: "[EDC] 施設の登録開始のお知らせ（%{study} %{site}）"
+        body: |
+          %{site} のご担当者様
+
+          試験 %{study} の %{site} が登録中になりました（%{at}）。この施設で症例を登録できます。
+          次のリンクから EDC にログインしてください。
+
+          %{url}
+
+          このメールは EDC から自動で送っています。
+      closed:
+        subject: "[EDC] 施設の登録終了のお知らせ（%{study} %{site}）"
+        body: |
+          %{site} のご担当者様
+
+          試験 %{study} の %{site} の症例の登録を終了しました（%{at}）。新しい症例は登録できません。
+          登録済みの症例の入力・クエリへの回答・署名は続けられます。
+          次のリンクから EDC にログインしてください。
+
+          %{url}
+
+          このメールは EDC から自動で送っています。
+      reopened:
+        subject: "[EDC] 施設の登録再開のお知らせ（%{study} %{site}）"
+        body: |
+          %{site} のご担当者様
+
+          試験 %{study} の %{site} の症例の登録を再開しました（%{at}）。この施設で症例を登録できます。
+          次のリンクから EDC にログインしてください。
+
+          %{url}
+
+          このメールは EDC から自動で送っています。
+  change_requests:
+    back: 申請の一覧へ
+    errors:
+      decided: この申請はすでに決定されています。
+      kind: この画面では %{kind} の申請を決定できません。
+      sod: 申請は申請者とは別の人が承認・却下します。
+      stale: 申請の後に施設が変わったため、申請のときと同じ変更になりません。却下して申請し直してください。
+      comment_required: 却下・取り下げには 5 文字以上のコメントが要ります。
+      requester_only: 取り下げは申請者だけが行えます。
+    index:
+      title: "%{oid} 申請"
+      intro: 本番の MCP の一括操作は反映待ちの申請になります。施設の一括は「参加施設を登録・変更し、症例の施設を移す」の権限を持つ人（申請した本人も可）が内容を確かめて反映し、担当者の一括は「担当者を招待し、ロールを付与する」の権限を持つ人（申請した本人も可）が内容を確かめて反映します（新しい人は反映の後に本人確認待ちに入ります）。
+      empty: 申請はありません。
+    fields:
+      id: 番号
+      kind: 種類
+      status: 状態
+      summary: 件数
+      requester: 申請者
+      requested_at: 申請日時
+      decider: 決定した人
+      change_reason: 申請の理由
+      plan: plan
+      request_id: 要求 ID
+      decision_comment: コメント
+    kinds:
+      site_bulk: 施設の一括
+      user_bulk: ユーザーの一括
+      publish: 公開
+    statuses:
+      pending: 承認待ち
+      approved: 承認
+      rejected: 却下
+      withdrawn: 取り下げ
+    channels:
+      web: 画面
+      mcp: MCP
+      system: システム
+    origins:
+      human: 人
+      system: システム
+      ai_assisted: AI 支援
+    show:
+      title: "%{oid} 申請 %{ref}"
+      recompute_hint: 承認すると、現在の状態で同じ行から計算し直し、変更が申請のときと同じときだけ反映します。違うときは承認できません（却下して申請し直します）。
+      decide: 決定
+      comment_hint: 却下・取り下げでは 5 文字以上が必須です。
+      no_actions: この申請を決定できるのは、施設の一括は「参加施設を登録・変更し、症例の施設を移す」の権限を持つ人（申請した本人も可）、担当者の一括は「担当者を招待し、ロールを付与する」の権限を持つ人（申請した本人も可）です。取り下げは申請者本人ができます。
+    actions:
+      approve: 内容を確かめて反映する
+      reject: 却下する
+      withdraw: 取り下げる
+    decided:
+      approve: 内容を確かめて反映しました。
+      reject: 申請を却下しました。
+      withdraw: 申請を取り下げました。

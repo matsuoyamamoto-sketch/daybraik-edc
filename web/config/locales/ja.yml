@@ -1,0 +1,587 @@
+ja:
+  app:
+    name: "DaybrAIk"
+    # 並べる文の区切りと括弧（ListText。英語は ", " と半角の括弧。2026-12-21）
+    text:
+      dot: "・"
+      comma: "、"
+      paren: "（%{text}）"
+  identity:
+    login_title: "ログイン"
+    login_id: "ログイン ID"
+    submit_login: "ログイン"
+    otp_title: "確認コードの入力"
+    otp_hint: "認証アプリに表示されている 6 桁の数字を入力してください。"
+    otp_code: "確認コード"
+    submit_otp: "確認"
+    logout: "ログアウト"
+    invalid_credentials: "ログイン ID 又はパスワードが違います。"
+    invalid_otp: "確認コードが違います。"
+    login_restart: "もう一度、ログイン ID とパスワードから入力してください。"
+    auto_unlock_reason: "自動解除（ロックから 30 分）"
+    inactivity_reason: "%{days} 日間使われなかったため（自動）"
+    password_policy:
+      rules: "%{min}〜%{max} 文字。英大文字・英小文字・数字・記号のうち %{classes} 種以上。ログイン ID・メール・氏名を含まないもの、よく使われるパスワード、直近 %{history} 回のパスワードは使えません。"
+      length: "パスワードは %{min}〜%{max} 文字にしてください。"
+      characters: "パスワードに使えるのは、半角の英字・数字・記号・空白だけです。"
+      classes: "英大文字・英小文字・数字・記号のうち %{classes} 種以上を使ってください。"
+      personal: "ログイン ID・メールアドレス・氏名を含むパスワードは使えません。"
+      common: "よく使われるパスワードは使えません。"
+      reused: "直近 %{history} 回に使ったパスワードは使えません。"
+      min_age: "パスワードを変えてから %{hours} 時間は、もう一度変えられません。"
+    password:
+      label: "パスワード"
+      current: "今のパスワード"
+      new: "新しいパスワード"
+      confirmation: "新しいパスワード（確認）"
+      confirmation_mismatch: "新しいパスワードと確認が一致しません。"
+      current_invalid: "今のパスワードが違います。"
+      change_title: "パスワードの変更"
+      change_submit: "変更する"
+      change_link: "パスワードを変更する"
+      changed: "パスワードを変更しました。ほかの場所のログインは終了しました。"
+      expired: "パスワードの有効期限が切れています。変更してから使ってください。"
+    mfa:
+      already_enrolled: "多要素認証は登録済みです。"
+      not_enrolled: "多要素認証が登録されていません。"
+      recovery_hint: "端末が手元にないときは、復旧コード（XXXXX-XXXXX）も入力できます。"
+      enroll_title: "多要素認証の登録"
+      reenroll_intro: "多要素認証がリセットされました。認証アプリをもう一度登録してください。"
+      step_app: "スマートフォンに認証アプリ（Google Authenticator、Microsoft Authenticator など）を用意します。"
+      step_scan: "認証アプリで次の QR コードを読み取ります。"
+      manual_entry: "読み取れないときは、次のキーを手で入力します:"
+      step_code: "認証アプリに表示された 6 桁の数字を入力します。"
+      submit_enroll: "登録する"
+      codes_title: "復旧コード"
+      codes_once: "この画面は一度しか表示されません。印刷するか、安全な場所に書き写してください。"
+      codes_usage: "端末を失くしたときに、確認コードの代わりに使えます。%{count} 個あり、それぞれ 1 回だけ使えます。"
+      codes_continue: "書き写したので次へ進む"
+      codes_low: "復旧コードの残りが %{remaining} 個です。作り直してください。"
+      recovery_used: "復旧コードでログインしました。残りは %{remaining} 個です。"
+      recovery_used_low: "復旧コードでログインしました。残りは %{remaining} 個です。アカウントの画面で作り直してください。"
+      regenerate_link: "復旧コードを作り直す"
+      regenerate_title: "復旧コードの作り直し"
+      regenerate_intro: "新しい復旧コードを作ると、今の復旧コードはすべて使えなくなります。"
+      regenerate_submit: "作り直す"
+    reauth:
+      invalid_id_password: "ログイン ID 又はパスワードが違います。"
+      invalid_password: "パスワードが違います。"
+    reset:
+      title: "パスワードの再設定"
+      forgot_link: "パスワードを忘れたとき"
+      intro: "ログイン ID 又はメールアドレスを入力してください。登録があれば、再設定のリンクをメールで送ります（1 時間有効）。"
+      identifier: "ログイン ID 又はメールアドレス"
+      request_submit: "送る"
+      requested: "登録があれば、再設定のリンクをメールで送りました。"
+      verify_intro: "本人の確認のため、認証アプリの 6 桁の数字、又は復旧コードを入力してください。"
+      submit: "再設定する"
+      completed: "パスワードを再設定しました。新しいパスワードでログインしてください。"
+      invalid_link: "このリンクは使えません（期限切れ・使用済み、又はアカウントがロック中です）。もう一度、再設定を依頼してください。"
+    invite:
+      invited: "%{email} を招待しました。本人に招待のメールを送りました。"
+      granted: "%{email} は登録済みのため、ロールを付与しました。"
+      resent: "招待のメールを送り直しました（前のリンクは使えなくなります）。"
+      invalid_link: "この招待のリンクは使えません（期限切れ・使用済み・送り直し）。招待した人に送り直しを依頼してください。"
+      accept_title: "アカウントの有効化"
+      accept_intro: "%{name} さん、EDC へようこそ。ログイン ID は %{login} です。パスワードを決め、多要素認証を登録してください。"
+      step_password: "1. パスワードを決める"
+      password_submit: "次へ"
+      step_mfa: "2. 多要素認証を登録する"
+      errors:
+        email_format: "メールアドレスの形式が違います。"
+        login_format: "このメールアドレスはログイン ID の形式に合いません（英数字と . _ @ - だけ、64 文字まで）。"
+        name_required: "氏名を入力してください。"
+        locale: "言語を選んでください。"
+        verification_method: "本人確認の方法を選んでください。"
+        verification_note: "本人確認の方法が「その他」のときは、内容を入力してください。"
+        already_registered: "このメールアドレスは登録済みです。付ける管理者権限があれば選んでください。"
+        disabled_account: "このメールアドレスには無効のアカウントがあります。管理者が再有効化してから付与してください。"
+        login_taken: "このメールアドレスと同じログイン ID が使われています。管理者に相談してください。"
+        login_retired: "このメールアドレスと同じログイン ID はほかの利用者が前に使っていたため、使えません（ログイン ID は再利用しません）。管理者に相談してください。"
+        not_invited: "招待中の利用者ではありません。"
+        not_verified: "本人確認が記録されていません。"
+    bootstrap:
+      no_role: "標準の管理者権限 USER_ADMIN がこの環境にありません。"
+      admin_exists: "利用者の管理者が既にいます（%{logins}）。管理者権限は利用者の管理の画面で付けます。"
+    admin:
+      self_not_allowed: "自分自身には行えません。"
+      errors:
+        not_locked: "ロックされていません。"
+        already_disabled: "既に無効です。"
+        not_disabled: "無効ではありません。"
+        not_active: "有効なアカウントではありません。"
+        locked: "ロック中です。先にロックを解除してください。"
+        reset_limit: "再設定のメールは 1 時間に 3 回までです。"
+        grant_not_active: "有効な接続ではありません（既に失効しています）。"
+        no_change: "変わったところがありません。"
+        email_taken: "このメールアドレスはほかの利用者が使っています。"
+        login_taken: "このメールアドレスと同じログイン ID をほかの利用者が使っています。"
+        login_retired: "このメールアドレスと同じログイン ID はほかの利用者が前に使っていたため、使えません（ログイン ID は再利用しません）。"
+      done:
+        unlock: "ロックを解除しました。"
+        disable: "無効にしました。"
+        enable: "再び有効にしました。"
+        reset_mfa: "多要素認証をリセットしました。次のログインで登録し直します。"
+        end_sessions: "セッションを終了しました。"
+        send_password_reset: "再設定のリンクを本人に送りました。"
+        revoke_oauth: "接続（OAuth の認可）を失効させました。"
+        profile: "利用者情報を変えました。本人に知らせました。"
+        profile_moved: "利用者情報を変えました。ログイン ID は %{login} になりました。変更前と変更後の両方のアドレスに知らせました。"
+        profile_moved_invited: "利用者情報を変えました。ログイン ID は %{login} になりました。前の招待のリンクは使えなくなり、新しいアドレスに招待を送り直しました。"
+      profile:
+        errors:
+          name_required: "氏名を入力してください。"
+          name_too_long: "氏名は %{max} 文字までです。"
+          email_format: "メールアドレスの形式が違います。"
+          login_format: "このメールアドレスはログイン ID の形式に合いません（英数字と . _ @ - だけ、64 文字まで）。"
+    ended:
+      logout: "ログアウトしました。"
+      idle_timeout: "30 分間操作がなかったため、ログアウトしました。"
+      absolute_timeout: "ログインから 12 時間が過ぎたため、ログアウトしました。もう一度ログインしてください。"
+      superseded: "別の場所でログインしたため終了しました。"
+      password_changed: "パスワードが変わったため終了しました。"
+      mfa_reset: "多要素認証がリセットされたため終了しました。"
+      locked: "アカウントがロックされたため終了しました。"
+      disabled: "アカウントが無効になったため終了しました。"
+      admin: "管理者がセッションを終了しました。"
+  home:
+    title: "試験の一覧"
+    no_studies: "参加している試験はありません。"
+    oid: "試験 ID"
+    name: "試験名"
+    status: "状態"
+    review_title: "署名・SDV・ロック・公開"
+    review:
+      signatures: "署名待ち %{n}"
+      sdv: "SDV 未了 %{n}"
+      unlock: "解除の承認待ち %{n}"
+      key_open: "キーオープンの承認待ち %{n}"
+      lifecycle: "試験の終了・再開の承認待ち %{n}"
+      publish: "公開の承認待ち %{n}"
+      identity_pending: "本人確認待ち %{n}"
+  account:
+    title: "アカウント"
+    email: "メールアドレス"
+    password_expires: "パスワードの有効期限"
+    recovery_remaining: "復旧コードの残り"
+    name: "氏名"
+    name_ja: "氏名"
+    name_en: "氏名（英字）"
+    name_edit: "氏名を変える"
+    name_hint: "氏名は自分で変えられます。メールアドレス（とログイン ID）の変更は、利用者の管理者に依頼してください。"
+    name_save: "保存する"
+    name_updated: "氏名を変えました。"
+    # 表示の設定（言語・タイムゾーン。DS-02 3.1。段階 20 の 20-6）
+    locale: "言語"
+    time_zone: "タイムゾーン"
+    time_zone_option: "%{name}（UTC%{offset}）"
+    display_edit: "表示の設定"
+    display_hint: "画面とメールの言語と、日時を表示するタイムゾーンを選びます。記録の日時は UTC で保存し、ここで選んだタイムゾーンで表示します。"
+    display_save: "保存する"
+    display_updated: "表示の設定を変えました。"
+    errors:
+      locale: "言語は日本語か English を選んでください。"
+      time_zone: "タイムゾーンは一覧から選んでください。"
+  members:
+    link: "利用者と招待"
+    title: "%{oid} の利用者"
+    name: "氏名"
+    status: "状態"
+    role: "ロール"
+    site: "施設"
+    all_sites: "（全施設）"
+    site_limited: "施設を限った利用者の管理の権限のため、その施設の施設単位のロール（責任医師・分担医師・CRC など）の付与だけを表示し、招待・取り消しできます。"
+    resend: "招待を送り直す"
+    invite_title: "利用者の招待"
+    invite_intro: "メールアドレスがログイン ID になります。登録済みのメールアドレスなら、ロールの付与だけを行います。"
+    email: "メールアドレス"
+    name_ja: "氏名"
+    name_en: "氏名（英字）"
+    locale: "言語"
+    verification: "本人確認（必須）"
+    verification_hint: "電子署名を使えるアカウントを作る前に、本人であることを確かめ、方法を記録します（21 CFR 11.100(b)）。"
+    verification_note: "本人確認の備考"
+    reason: "理由"
+    invite_submit: "招待する"
+    revoke: "取り消す"
+    revoke_hint: "付与を取り消す理由"
+    revoked: "付与を取り消しました。"
+    pending:
+      title: "本人確認待ち"
+      intro: "AI の一括（MCP の user_apply。本番は申請の承認の後）で、まだアカウントのない人です。本人であることを確かめて方法を記録し、招待してください（招待のメールが送られ、ロールが付与されます）。氏名・言語は直せます。不要なら理由を入れて取り消します。"
+      source: "AI の理由・作成"
+      invite: "本人確認して招待"
+      invite_title: "%{email} を本人確認して招待"
+      cancel: "取り消す"
+      cancel_hint: "取り消す理由"
+      cancelled: "本人確認待ちを取り消しました。"
+      decided: "この本人確認待ちは、ほかの人が招待か取り消しを済ませています。"
+      origins:
+        mcp: "MCP"
+        web: "申請の承認"
+    statuses:
+      invited: "招待中"
+      active: "有効"
+      disabled: "無効"
+    methods:
+      staff_directory: "職員名簿・人事情報"
+      photo_id: "顔写真付きの身分証"
+      institution_letter: "所属機関の長の依頼文書"
+      other: "その他（備考に書く）"
+  admin:
+    users:
+      title: "利用者の管理"
+      search: "ログイン ID・メール・氏名"
+      search_submit: "検索"
+      locked: "ロック"
+      locked_until: "ロック中（%{time} に自動で解除）"
+      last_login: "最後のログイン"
+      flag_yes: "あり"
+      flag_no: "なし"
+      mfa: "多要素認証"
+      reenroll_required: "次のログインで登録し直す"
+      sessions: "有効なセッション"
+      assignments: "試験のロール"
+      no_assignments: "試験のロールはありません。"
+      global_roles: "管理者権限"
+      global_roles_hint: "試験に属さない権限（利用者の管理・試験の作成など）のロールです。付け外しには理由が必要で、監査証跡に残り、本人とほかの利用者の管理者にメールで知らせます。"
+      no_global_roles: "管理者権限はありません。"
+      granted_at: "%{time} に付与"
+      global_role: "付ける管理者権限"
+      grant: "付ける"
+      revoke: "外す"
+      global_granted: "管理者権限を付けました。"
+      global_revoked: "管理者権限を外しました。"
+      resend: "招待を送り直す"
+      invite_title: "利用者を招待"
+      invite_roles_hint: "試験だけで使う人には付けません。選ばずに招待できます。"
+      invite_intro: "試験に入らない人（利用者の管理者・全体の監査証跡を見る人など）と、これから作る試験の DM・LEAD_DM を招待します。メールアドレスがログイン ID になります。登録済みのメールアドレスなら、選んだ管理者権限を付けるだけです。DM・LEAD_DM のロールは試験を作るときに、ほかの試験のロールは試験の「利用者と招待」で付けます。"
+      operations: "操作"
+      reason_required: "どの操作も理由が必要です。"
+      reset_mfa_hint: "端末と復旧コードの両方を失くしたときに使います。本人であることを確かめ、方法を記録してください。"
+      ops:
+        unlock: "ロックを解除する"
+        disable: "無効にする"
+        enable: "再び有効にする"
+        end_sessions: "セッションを終了する"
+        send_password_reset: "再設定のリンクを送る"
+        reset_mfa: "多要素認証をリセットする"
+      profile:
+        title: "利用者情報の変更"
+        hint: "メールアドレスを変えると、ログイン ID も新しいメールアドレス（小文字）に変わり、前のログイン ID は使えなくなります（ほかの人にも使わせません）。変更前と変更後の両方のアドレスに知らせます。招待中の人には、新しいアドレスに招待を送り直します。本人は氏名だけをアカウントの画面で変えられます。"
+        self: "自分の氏名はアカウントの画面で変えます（メールアドレスはほかの利用者の管理者に依頼します）。"
+        submit: "変える"
+        confirm_title: "メールアドレスとログイン ID を変えますか"
+        confirm_body: "ログイン ID が %{old} から %{new} に変わります。前のログイン ID ではログインできなくなり、ほかの人にも使わせません。変更前と変更後の両方のアドレスに知らせます。"
+        confirm_ok: "変える"
+      previous_logins: "前のログイン ID"
+      previous_login: "%{login}（%{time} まで）"
+  access:
+    # 画面で権限を並べる区分の名前と、権限の短い説明（config/access/permissions.yml の group。試験の画面のロールの表）
+    permission_groups:
+      data: "データ"
+      query: "クエリ"
+      sign: "署名・ロック"
+      export: "エクスポート"
+      rand: "割付"
+      build: "試験の構築・公開"
+      manage: "試験の運営"
+      global: "全体"
+    permissions:
+      study:
+        read: "試験の情報・定義を見る"
+        lifecycle: "試験の終了・再開・アーカイブを申請する"
+        lifecycle_approve: "試験の終了・再開・アーカイブを承認する（電子署名）"
+        create: "試験を作る"
+      data:
+        view: "臨床データを見る"
+        entry: "症例の登録・データの入力"
+        read_ai: "AI（MCP）で仮名化したデータを読む"
+      sdv:
+        record: "SDV を記録する"
+      kri:
+        read: "施設別の KRI を見る"
+      query:
+        read: "クエリを見る"
+        raise: "クエリを発行・クローズする"
+        answer: "クエリに回答する"
+        draft: "AI でクエリの下書きを作る"
+        approve_draft: "AI の下書きを承認・却下する"
+      form:
+        sign: "電子署名をする"
+        lock: "ロックする・解除を申請する"
+        unlock_approve: "ロックの解除を承認する"
+      export:
+        blinded: "盲検のままエクスポートする"
+        identifiable: "識別情報を含めてエクスポートする"
+      rand:
+        allocate: "割付を実行する"
+        unblinded_view: "割付群・割付表を見る（非盲検）"
+        emergency_unblind: "緊急キーオープンをする"
+        list_upload: "割付表を登録する"
+        key_open_request: "キーオープン（全症例の割付群をデータの出力に開く）を申請する（電子署名）"
+        key_open_approve: "キーオープンを承認する（電子署名）"
+      spec:
+        define: "試験定義を作る・変える"
+        review: "AI が作った定義をレビューする"
+      uat:
+        test: "UAT でテストデータ・チェックを試す・テスト用の役に切り替える"
+      check:
+        run: "チェックを全例で手動実行する"
+      release:
+        request: "UAT に展開する・本番公開を申請する"
+        approve: "本番公開を承認する（電子署名）"
+      site:
+        manage: "参加施設を登録・変更し、症例の施設を移す"
+      user:
+        manage: "担当者を招待し、ロールを付与する"
+        admin: "アカウントを管理する"
+      alert:
+        receive: "試験の管理者への知らせを受け取る（MCP の読み取りの警告・割付の通知）"
+      audit:
+        read: "監査証跡を見る・出力する"
+        read_global: "全体の監査証跡・アクセスログを見る"
+      library:
+        manage: "CRF ライブラリを管理する"
+      institution:
+        manage: "医療機関の辞書（施設名の補完）を取り込み・入れ替える"
+      archive:
+        manage: "アーカイブを管理する"
+        approve: "アーカイブの廃棄・延長を承認する（電子署名）"
+    grant:
+      role_not_in_study: "このロールは、この試験のロールではありません。"
+      already_granted: "既に付与されています。"
+      study_closed: "終了した試験には付与できません。"
+      role_inactive: "使用を終了したロールは付与できません。"
+      site_required: "施設単位のロールは、施設を指定して付与します。"
+      study_wide_role: "ロール %{role} には施設を限ると効かない権限（%{permissions}）があるため、施設を限って付与できません。全施設で付与します。"
+      and_more: "ほか %{count} 件"
+      permission_name: "「%{name}」"
+      system_user: "システム利用者には付与できません。"
+      user_disabled: "無効のアカウントには付与できません。"
+      sod_violation: "職務分離の規則に反します（%{reasons}）。"
+      site_manager_only: "施設を限った利用者の管理の権限では、その施設の施設単位のロールだけを付与できます。"
+      site_role_exclusive: "施設単位のロール（PI・SUBI・CRC など）と試験全体のロールは、同じ人に併せて付与できません（研究事務局のように見るだけのロールを除く。職務分離）。"
+    revoke:
+      already_revoked: "既に取り消されています。"
+      last_manager: "この試験で利用者を管理する最後の人のため、取り消せません。先に別の人に利用者の管理の権限を付けてください。"
+    test_role:
+      choose: "施設とロールを選んでください。"
+      invalid_choice: "選べるのは UAT 用の施設（T01〜T03）と、施設単位の有効なロールだけです。"
+      started: "テスト用の役（施設 %{site} の %{role}）に切り替えました。"
+      ended: "テスト用の役をやめ、ふだんの権限に戻りました。"
+    global:
+      no_roles: "付ける管理者権限を選んでください。"
+      not_grantable: "この環境で付けられる標準の管理者権限ではありません。"
+      last_admin: "最後の利用者の管理者のため、外せません。先に別の人に利用者の管理者を付けてください。"
+  errors:
+    codes:
+      UNAUTHENTICATED: "ログインしてください。"
+      PERMISSION_DENIED: "この操作の権限がありません。"
+      NOT_FOUND: "対象が見つかりません。"
+      INVALID_INPUT: "入力に誤りがあります。"
+      REASON_REQUIRED: "変更の理由を入力してください。"
+      STATE_CONFLICT: "今の状態ではこの操作はできません。"
+      STALE_OBJECT: "他の人が先に更新しました。画面を読み込み直してください。"
+      SOD_VIOLATION: "職務分離の規則に反します。"
+      REAUTH_REQUIRED: "署名のため、もう一度認証してください。"
+      RATE_LIMITED: "試行が多すぎます。しばらく待ってからやり直してください。"
+      INTERNAL: "システムのエラーが起きました。"
+  identity_mailer:
+    disabled_reasons:
+      admin: "管理者が無効にしました。"
+      inactivity: "90 日間使われなかったため、自動で無効にしました。"
+    invitation:
+      subject: "[EDC] アカウントの招待"
+      body: |
+        %{name} 様
+
+        EDC のアカウントに招待されました。ログイン ID は %{login} です。
+        次のリンクから、パスワードの設定と多要素認証の登録を行ってください（%{expires_at} まで有効、1 回だけ使えます）。
+
+        %{url}
+
+        心当たりがない場合は、このメールを破棄してください。
+    password_reset:
+      subject: "[EDC] パスワードの再設定"
+      body: |
+        %{name} 様
+
+        パスワードの再設定の依頼を受け付けました。次のリンクから再設定してください（%{expires_at} まで有効、1 回だけ使えます）。
+        再設定には、認証アプリの 6 桁の数字又は復旧コードも必要です。
+
+        %{url}
+
+        心当たりがない場合は、このメールを破棄してください（パスワードは変わりません）。
+    password_changed:
+      subject: "[EDC] パスワードが変更されました"
+      body: |
+        %{name} 様
+
+        %{at} に、EDC のパスワードが変更されました。
+        心当たりがない場合は、すぐに管理者へ連絡してください。
+    password_expiring:
+      subject: "[EDC] パスワードの有効期限が近づいています"
+      body: |
+        %{name} 様
+
+        EDC のパスワードの有効期限は %{expires_at} です。期限までに変更してください。
+
+        %{url}
+    account_locked:
+      subject: "[EDC] アカウントがロックされました"
+      body: |
+        %{name} 様
+
+        ログインの失敗が続いたため、EDC のアカウント（%{login}）をロックしました。
+        %{unlock_at} を過ぎると、次のログインで自動で解除されます。
+        心当たりがない場合は、すぐに管理者へ連絡してください。
+    account_locked_admin:
+      subject: "[EDC] 利用者のアカウントがロックされました"
+      body: |
+        利用者の管理者の皆様
+
+        ログインの失敗が続いたため、%{user_name}（%{login}）のアカウントを %{locked_at} にロックしました。
+        不審な試みの可能性があれば、確認してください。
+
+        %{login_url}
+    account_unlocked:
+      subject: "[EDC] アカウントのロックが解除されました"
+      body: |
+        %{name} 様
+
+        管理者が EDC のアカウントのロックを解除しました。
+
+        %{login_url}
+    account_disabled:
+      subject: "[EDC] アカウントが無効になりました"
+      body: |
+        %{name} 様
+
+        EDC のアカウントが無効になりました。%{reason}
+        引き続き使う必要がある場合は、管理者へ連絡してください。
+    account_enabled:
+      subject: "[EDC] アカウントが再び有効になりました"
+      body: |
+        %{name} 様
+
+        管理者が EDC のアカウントを再び有効にしました。
+
+        %{login_url}
+    profile_changed:
+      subject: "[EDC] 利用者情報が変わりました"
+      body: |
+        %{name} 様
+
+        %{at} に、利用者の管理者が EDC のアカウント（%{login}）の氏名を変えました。今の氏名は「%{name}」です。
+        心当たりがない場合は、利用者の管理者へ連絡してください。
+
+        %{login_url}
+    email_changed_old:
+      subject: "[EDC] メールアドレスが変わりました"
+      body: |
+        %{name} 様
+
+        %{at} に、利用者の管理者が EDC のアカウント（%{login}）のメールアドレスを変えました。
+        ログイン ID も新しいメールアドレスに変わり、前のログイン ID（%{login}）ではログインできなくなりました。
+        これからのお知らせは新しいアドレスに送ります。
+
+        心当たりがない場合は、すぐに利用者の管理者へ連絡してください。
+    email_changed_new:
+      subject: "[EDC] メールアドレスとログイン ID が変わりました"
+      body: |
+        %{name} 様
+
+        %{at} に、利用者の管理者が EDC のアカウントのメールアドレスをこのアドレスに変えました。
+        ログイン ID も変わり、これからは %{login} でログインします（前のログイン ID %{old_login} は使えません）。
+        パスワードと多要素認証は変わりません。認証アプリに出る名前は前のログイン ID のままですが、そのまま使えます。
+
+        心当たりがない場合は、すぐに利用者の管理者へ連絡してください。
+
+        %{login_url}
+    recovery_code_used:
+      subject: "[EDC] 復旧コードが使われました"
+      body: |
+        %{name} 様
+
+        %{at} に、復旧コードを使って EDC にログインしました。残りの復旧コードは %{remaining} 個です。
+        心当たりがない場合は、すぐに管理者へ連絡してください。
+    mfa_reset:
+      subject: "[EDC] 多要素認証がリセットされました"
+      body: |
+        %{name} 様
+
+        管理者が EDC の多要素認証をリセットしました。次のログインで、認証アプリを登録し直してください。
+        心当たりがない場合は、すぐに管理者へ連絡してください。
+
+        %{login_url}
+    oauth_connected:
+      subject: "[EDC] アプリが EDC に接続されました"
+      body: |
+        %{name} 様
+
+        %{at} に、%{client} があなたのアカウントで EDC に接続しました（OAuth の認可）。
+        心当たりがない場合は、次の画面で接続を失効させ、パスワードを変更して、利用者の管理者に連絡してください。
+
+        %{url}
+    token_reuse_detected:
+      subject: "[EDC] 接続のトークンの再利用を検出しました"
+      body: |
+        %{name} 様
+
+        %{at} に、すでに使われた認可コード又はリフレッシュトークンがもう一度使われました。漏えいの疑いがあるため、
+        その接続（OAuth の認可）を失効させました。続けて使うには、Claude Code などから接続し直してください。
+        心当たりがない場合は、パスワードを変更して、利用者の管理者に連絡してください。
+
+        %{url}
+    token_reuse_detected_admin:
+      subject: "[EDC] 接続のトークンの再利用を検出しました（利用者の管理者へ）"
+      body: |
+        利用者の管理者の皆様
+
+        %{at} に、%{user_name}（%{login}）の接続で、すでに使われたトークンの再利用を検出し、その接続を失効させました。
+        漏えいの可能性があるため、アクセスログ（token_reuse_detected）を確認してください。
+
+        %{login_url}
+    global_role_ops:
+      grant: "付けました"
+      revoke: "外しました"
+    global_role_grant:
+      subject: "[EDC] 管理者権限が付きました"
+      body: |
+        %{name} 様
+
+        利用者の管理者（%{actor}）が、あなたのアカウント（%{login}）に次の管理者権限を付けました。
+        %{roles}
+        理由: %{reason}
+
+        心当たりがない場合は、利用者の管理者へ連絡してください。
+
+        %{login_url}
+    global_role_revoke:
+      subject: "[EDC] 管理者権限が外れました"
+      body: |
+        %{name} 様
+
+        利用者の管理者（%{actor}）が、あなたのアカウント（%{login}）から次の管理者権限を外しました。
+        %{roles}
+        理由: %{reason}
+
+        心当たりがない場合は、利用者の管理者へ連絡してください。
+
+        %{login_url}
+    global_role_admin:
+      subject: "[EDC] 管理者権限が変わりました（利用者の管理者へ）"
+      body: |
+        利用者の管理者の皆様
+
+        %{actor} が、%{user_name}（%{login}）の次の管理者権限を%{op}。
+        %{roles}
+        理由: %{reason}
+
+        %{login_url}
+  time:
+    formats:
+      long: "%Y-%m-%d %H:%M（%Z）"
+      # 監査証跡・アクセスログ（秒まで。DS-12 8.1）
+      seconds: "%Y-%m-%d %H:%M:%S（%Z）"

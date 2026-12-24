@@ -1,0 +1,228 @@
+# EC-DSL の共通テストケース（Python の参照実装と Ruby 版で同じ結果になること。基本設計 5.3）
+#
+#   python spec/tests/test_ecdsl_cases.py
+#   ruby   spec/ruby/test_ecdsl.rb
+#
+# 書き方:
+#   expr + expect          … 式を評価した値。型も比べる（3 と 3.0、1 と true、0.0 と -0.0 は違う）。null は不明
+#   expr + expect_error    … 評価が誤り（DslError）。値は true
+#   expr + parse_error     … 構文の誤り。文言も一致すること
+#   expr + refs            … 構文解析が返す参照の一覧（出てくる順）
+#   check + expect_check   … run_check（condition・assert）の結果 pass / fail / skip
+#   data                   … 項目の値。繰り返し項目はリスト
+#   row / target_group     … 評価する行（1 始まり）とそのグループ。event / repeat … 評価する Visit
+# 文脈（_groups・_windows）は下の groups・windows から、spec_lint のテストと同じ組み立てで作る。
+# ランダムな差分テスト（spec/tests/test_ecdsl_diff.py）で見つかった不一致も、ここに足して回帰テストにする。
+
+groups:
+  AE.AETERM: AE
+  AE.AESTDAT: AE
+  AE.AEENDAT: AE
+  AE.AETOXGR: AE
+  AE.AEONGO: AE
+  TU.TULNKID: TU
+  TU.TUCLASS: TU
+  TU.TULOC: TU
+  TR.LDIAM: TR
+  TR.TRLNKID: TRH
+
+windows:
+  W4: {anchor: SYS.RANDDT, target_day: 29, minus: 3, plus: 3}
+  TA: {anchor: SYS.RANDDT, target_day: 57, interval_days: 56, minus: 7, plus: 7}
+  FU: {anchor: IC.ICDAT, target_day: 85, minus: 14, plus: 14, interval_days: 84}   # 項目の日付が起点（DS-05 7.2）
+
+cases:
+  # ---------------------------------------------------------------- 数値の計算
+  - {name: 整数の割り算は小数, expr: "7 / 2", expect: 3.5}
+  - {name: 割り切れても小数, expr: "4 / 2", expect: 2.0}
+  - {name: 整数の足し算は整数, expr: "1 + 2", expect: 3}
+  - {name: 整数と小数の足し算は小数, expr: "1 + 2.0", expect: 3.0}
+  - {name: 2 進の小数の誤差はそのまま, expr: "0.1 + 0.2", expect: 0.30000000000000004}
+  - {name: 0 で割ると不明, expr: "5 / 0", expect: null}
+  - {name: 0.0 で割ると不明, expr: "5 / 0.0", expect: null}
+  - {name: 符号を 2 回, expr: "- -3", expect: 3}
+  - {name: 掛け算は足し算より先, expr: "1 + 2 * 3", expect: 7}
+  - {name: 空欄の計算は不明, expr: "DM.AGE * 2", data: {DM.AGE: null}, expect: null}
+  - {name: 空の文字列は空欄, expr: "DM.AGE * 2", data: {DM.AGE: ""}, expect: null}
+  - {name: 大きな整数も正確, expr: "10000000000000000000000 + 1", expect: 10000000000000000000001}
+  - {name: 文字列の連結はできない, expr: "'a' + 'b'", expect_error: true}
+  - {name: 真偽値は計算できない, expr: "true + 1", expect_error: true}
+  - {name: 文字列の符号は誤り, expr: "-'a'", expect_error: true}
+  - {name: リストの足し算はできない, expr: "[1] + [2]", expect_error: true}
+  - {name: 文字列の値の計算は誤り, expr: "DM.AGE + 1", data: {DM.AGE: "45"}, expect_error: true}
+
+  # ---------------------------------------------------------------- 比較
+  - {name: 数値と文字列は文字列で比べる, expr: "DM.AGE == '45'", data: {DM.AGE: 45}, expect: true}
+  - {name: 小数の文字列の表記は Python と同じ, expr: "VS.WEIGHT == '60'", data: {VS.WEIGHT: 60.0}, expect: false}
+  - {name: 小数の表記（60.0）, expr: "VS.WEIGHT == '60.0'", data: {VS.WEIGHT: 60.0}, expect: true}
+  - {name: 大きな小数の表記（1e+16）, expr: "VS.WEIGHT == '1e+16'", data: {VS.WEIGHT: 1.0e+16}, expect: true}
+  - {name: 小さな小数の表記（1e-05）, expr: "VS.WEIGHT == '1e-05'", data: {VS.WEIGHT: 1.0e-05}, expect: true}
+  - {name: 小さな小数の表記（0.0001）, expr: "VS.WEIGHT == '0.0001'", data: {VS.WEIGHT: 0.0001}, expect: true}
+  - {name: 整数と小数は値で比べる, expr: "1 == 1.0", expect: true}
+  - {name: 真偽値は 1 と 0 として比べる, expr: "true == 1", expect: true}
+  - {name: 真偽値と文字列は True・False の表記で比べる, expr: "true == 'True'", expect: true}
+  - {name: 文字列は文字の順, expr: "'10' < '9'", expect: true}
+  - {name: 数値は大きさの順, expr: "10 < 9", expect: false}
+  - {name: 日本語の文字列, expr: "AE.AETERM == '悪心'", data: {AE.AETERM: "悪心"}, expect: true}
+  - {name: リストは比べられない, expr: "[1, 2] == [1, 2]", expect: null}
+  - {name: 空欄との比較は不明, expr: "DM.AGE >= 18", data: {}, expect: null}
+
+  # ---------------------------------------------------------------- 部分日付
+  - {name: 部分日付は共通の精度で比べる（判定できる）, expr: "'2026-10' < '2026-11-20'", expect: true}
+  - {name: 部分日付は共通の精度で比べる（判定できない）, expr: "'2026-12' == '2026-12-05'", expect: null}
+  - {name: UN は不明の部分, expr: "'2026-UN-UN' < '2027'", expect: true}
+  - {name: 年だけの文字列と数値, expr: "'2027' == 2027", expect: true}
+  - {name: 末尾に改行のある文字列は日付でない, expr: "DM.X == '2027-01-01'", data: {DM.X: "2027-01-01\n"}, expect: false}
+
+  # ---------------------------------------------------------------- in・リスト
+  - {name: in（文字列）, expr: "'Y' in ['Y', 'N']", expect: true}
+  - {name: in は値で比べる（1 と 1.0）, expr: "1 in [1.0, 2]", expect: true}
+  - {name: in は文字列と数値を区別する, expr: "'1' in [1, 2]", expect: false}
+  - {name: in の右側が文字列なら誤り, expr: "'a' in 'abc'", expect_error: true}
+  - {name: in の右側が数値なら誤り, expr: "1 in 1", expect_error: true}
+  - {name: in の左側が空欄なら不明, expr: "DM.AGE in [1]", data: {DM.AGE: null}, expect: null}
+  - {name: 繰り返し項目は全行のリスト, expr: "AE.AETOXGR", data: {AE.AETOXGR: [1, null, 3]}, expect: [1, null, 3]}
+  - {name: リストの中の空欄はそのまま, expr: "[1, DM.AGE]", data: {}, expect: [1, null]}
+
+  # ---------------------------------------------------------------- 三値論理・真偽
+  - {name: false and 不明 = false, expr: "false and DM.AGE > 1", data: {}, expect: false}
+  - {name: true and 不明 = 不明, expr: "true and DM.AGE > 1", data: {}, expect: null}
+  - {name: true or 不明 = true, expr: "true or DM.AGE > 1", data: {}, expect: true}
+  - {name: not 不明 = 不明, expr: "not DM.AGE > 1", data: {}, expect: null}
+  - {name: not 0 は真, expr: "not 0", expect: true}
+  - {name: and は false だけを偽として扱う, expr: "1 and true", expect: true}
+  - {name: and の右側も評価する（誤りは誤り）, expr: "false and 'a' + 1 > 0", expect_error: true}
+
+  # ---------------------------------------------------------------- 数値の関数
+  - {name: round は 2 進の値を丸める, expr: "round(2.675, 2)", expect: 2.67}
+  - {name: round のちょうど半分は偶数へ（0.125）, expr: "round(0.125, 2)", expect: 0.12}
+  - {name: round のちょうど半分は偶数へ（0.375）, expr: "round(0.375, 2)", expect: 0.38}
+  - {name: round(2.5, 0), expr: "round(2.5, 0)", expect: 2.0}
+  - {name: 整数の 10 の位への丸め（25）, expr: "round(25, -1)", expect: 20}
+  - {name: 整数の 10 の位への丸め（15）, expr: "round(15, -1)", expect: 20}
+  - {name: 小数の 100 の位への丸め, expr: "round(1234.5678, -2)", expect: 1200.0}
+  - {name: 負の数を丸めて 0 なら -0.0, expr: "round(-0.001, 2)", expect: -0.0}
+  - {name: 整数の小数点以下への丸めは整数のまま, expr: "round(7, 2)", expect: 7}
+  - {name: round の桁は小数点以下を切り捨て, expr: "round(2.25, 1.9)", expect: 2.2}
+  - {name: round の桁が文字列なら誤り, expr: "round(2.5, '1')", expect_error: true}
+  - {name: 細かすぎる桁の丸めは値を変えない, expr: "round(0.1, 400)", expect: 0.1}
+  - {name: pow（整数）, expr: "pow(2, 10)", expect: 1024}
+  - {name: pow（負の整数乗は小数）, expr: "pow(2, -1)", expect: 0.5}
+  - {name: pow（0 の負の累乗は不明）, expr: "pow(0, -1)", expect: null}
+  - {name: pow（負の数の小数乗は不明）, expr: "pow(-8, 0.5)", expect: null}
+  - {name: pow（負の数の整数乗）, expr: "pow(-8, 3)", expect: -512}
+  - {name: pow（負の数の整数の値の小数乗）, expr: "pow(-8.0, 2.0)", expect: 64.0}
+  - {name: pow（桁あふれは不明）, expr: "pow(10.0, 400)", expect: null}
+  - {name: pow（大きな整数は正確）, expr: "pow(10, 30) + 1", expect: 1000000000000000000000000000001}
+  - {name: 桁あふれは不明（小数）, expr: "VS.WEIGHT * 10", data: {VS.WEIGHT: 1.0e+308}, expect: null}
+  - {name: 桁あふれは不明（小数にできない大きな整数）, expr: "pow(10, 400) - 0.5", expect: null}
+  - {name: 大きな整数どうしの割り算, expr: "pow(10, 400) / pow(10, 399)", expect: 10.0}
+  - {name: 大きな整数と整数の比較は正確, expr: "pow(10, 400) > pow(10, 400) - 1", expect: true}
+  - {name: abs, expr: "abs(-2.5)", expect: 2.5}
+  - {name: abs（文字列は誤り）, expr: "abs('a')", expect_error: true}
+
+  # ---------------------------------------------------------------- 集計
+  - {name: sum は正確に丸めた和, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: [0.1, 0.2, 0.3]}, expect: 0.6}
+  - {name: sum（整数）, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: [1, 2, 3]}, expect: 6}
+  - {name: sum（桁あふれは不明）, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: [1.0e+308, 1.0e+308]}, expect: null}
+  - {name: sum（大きな値と小さな値）, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: [1.0e+308, 0.0001, 2.675]}, expect: 1.0e+308}
+  - {name: sum（整数と小数）, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: [1, 2.5]}, expect: 3.5}
+  - {name: sum（1 件でも空欄なら不明）, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: [1, null]}, expect: null}
+  - {name: sum（行がなければ不明）, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: []}, expect: null}
+  - {name: sum（文字列は誤り）, expr: "sum(TR.LDIAM)", data: {TR.LDIAM: ["1", 2]}, expect_error: true}
+  - {name: count は空欄の行も数える, expr: "count(AE.AETERM)", data: {AE.AETERM: ["悪心", null, "頭痛"]}, expect: 3}
+  - {name: count（繰り返しでない値は 1 件）, expr: "count(DM.AGE)", data: {DM.AGE: 45}, expect: 1}
+  - {name: count（where）, expr: "count(AE.AETERM where AE.AETOXGR >= 3)", data: {AE.AETERM: [a, b, c], AE.AETOXGR: [1, 3, 4]}, expect: 2}
+  - {name: count（where の条件が判定できない行があれば不明）, expr: "count(AE.AETERM where AE.AETOXGR >= 3)", data: {AE.AETERM: [a, b, c], AE.AETOXGR: [1, null, 4]}, expect: null}
+  - {name: where の結果はリスト, expr: "(AE.AETERM where AE.AETOXGR >= 3)", data: {AE.AETERM: [a, b, c], AE.AETOXGR: [1, 3, 4]}, expect: [b, c]}
+  - {name: max_freq, expr: "max_freq(TU.TULOC)", data: {TU.TULOC: [LUNG, LIVER, LUNG, null]}, expect: 2}
+  - {name: max_freq（1 と 1.0 と true は同じ値）, expr: "max_freq(TU.TULOC)", data: {TU.TULOC: [1, 1.0, true]}, expect: 3}
+  - {name: max_freq（行がなければ 0）, expr: "max_freq(TU.TULOC)", data: {TU.TULOC: []}, expect: 0}
+  - {name: is_unique（空欄は除く）, expr: "is_unique(TU.TULNKID)", data: {TU.TULNKID: [T01, T02, null, null]}, expect: true}
+  - {name: is_unique（重複）, expr: "is_unique(TU.TULNKID)", data: {TU.TULNKID: [T01, T01]}, expect: false}
+  - {name: max_freq（リストの値は誤り）, expr: "max_freq([[1]])", expect_error: true}
+  - {name: is_blank（空の文字列）, expr: "is_blank(DM.AGE)", data: {DM.AGE: ""}, expect: true}
+  - {name: is_blank（0 は空欄でない）, expr: "is_blank(DM.AGE)", data: {DM.AGE: 0}, expect: false}
+  - {name: is_blank（行のない繰り返し項目）, expr: "is_blank(AE.AETERM)", data: {AE.AETERM: []}, expect: true}
+  - {name: is_present（空欄の行がある）, expr: "is_present(AE.AETERM)", data: {AE.AETERM: [null]}, expect: true}
+
+  # ---------------------------------------------------------------- 日付の関数
+  - {name: days_between, expr: "days_between('2027-01-01', '2027-03-01')", expect: 59}
+  - {name: days_between（部分日付は不明）, expr: "days_between('2027-01', '2027-03-01')", expect: null}
+  - {name: days_between（暦にない日付は誤り）, expr: "days_between('2027-02-30', '2027-03-01')", expect_error: true}
+  - {name: age（年月の生年で決まる）, expr: "age('1956-07', '2027-04-05')", expect: 70}
+  - {name: age（決まらない）, expr: "age('1956-04', '2027-04-05')", expect: null}
+  - {name: age（年だけの生年で年末）, expr: "age('1956', '2027-12-31')", expect: 71}
+  - {name: age（基準日が部分日付なら不明）, expr: "age('1956-01-01', '2027-04')", expect: null}
+  - {name: study_day（同じ日は Day 1）, expr: "study_day('2027-01-10', '2027-01-10')", expect: 1}
+  - {name: study_day（前の日は Day -1）, expr: "study_day('2027-01-09', '2027-01-10')", expect: -1}
+  - {name: study_day（グレゴリオ暦で数える）, expr: "study_day('1582-10-15', '1582-10-04')", expect: 12}
+  - {name: in_window（Day 29）, expr: "in_window(VS.VSDAT)", event: W4, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-02-07"}, expect: true}
+  - {name: in_window（Day 36）, expr: "in_window(VS.VSDAT)", event: W4, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-02-14"}, expect: false}
+  - {name: in_window（繰り返しの 2 回目）, expr: "in_window(TR.TRDAT)", event: TA, repeat: 2, data: {SYS.RANDDT: "2027-01-10", TR.TRDAT: "2027-05-02"}, expect: true}
+  - {name: in_window（Visit がなければ不明）, expr: "in_window(VS.VSDAT)", data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-02-07"}, expect: null}
+  - {name: in_window（割付前は不明）, expr: "in_window(VS.VSDAT)", event: W4, data: {VS.VSDAT: "2027-02-07"}, expect: null}
+  - {name: in_window（起点が項目。Day 85）, expr: "in_window(VS.VSDAT)", event: FU, data: {SYS.RANDDT: "2026-01-10", IC.ICDAT: "2027-01-10", VS.VSDAT: "2027-04-04"}, expect: true}
+  - {name: in_window（起点が項目。割付日では判定しない）, expr: "in_window(VS.VSDAT)", event: FU, data: {SYS.RANDDT: "2027-01-10", IC.ICDAT: "2026-01-10", VS.VSDAT: "2027-04-04"}, expect: false}
+  - {name: in_window（起点が項目。2 回目は Day 169）, expr: "in_window(VS.VSDAT)", event: FU, repeat: 2, data: {IC.ICDAT: "2027-01-10", VS.VSDAT: "2027-06-27"}, expect: true}
+  - {name: in_window（起点の項目が空なら不明）, expr: "in_window(VS.VSDAT)", event: FU, data: {SYS.RANDDT: "2027-01-10", VS.VSDAT: "2027-04-04"}, expect: null}
+
+  # ---------------------------------------------------------------- 行の文脈・this()・@EVENT
+  - name: 評価中の行の値
+    expr: "AE.AEENDAT >= AE.AESTDAT"
+    row: 2
+    target_group: AE
+    data: {AE.AESTDAT: ["2027-01-05", "2027-01-10"], AE.AEENDAT: ["2027-01-20", "2027-01-08"]}
+    expect: false
+  - name: 評価中の行の外の行は不明
+    expr: "AE.AETERM"
+    row: 3
+    target_group: AE
+    data: {AE.AETERM: [a, b]}
+    expect: null
+  - name: this() は他の行と比べる（重複あり）
+    expr: "count(AE.AETERM where AE.AETERM == this(AE.AETERM)) == 0"
+    row: 2
+    target_group: AE
+    data: {AE.AETERM: ["悪心", "悪心"]}
+    expect: false
+  - name: this() は他の行と比べる（重複なし）
+    expr: "count(AE.AETERM where AE.AETERM == this(AE.AETERM)) == 0"
+    row: 2
+    target_group: AE
+    data: {AE.AETERM: ["悪心", "頭痛"]}
+    expect: true
+  - name: where の条件は左側のイベントを引き継ぐ（当たる）
+    expr: "TR.TRLNKID in (TU.TULNKID@SCR where TU.TUCLASS == 'TARGET')"
+    data: {TU.TULNKID@SCR: [T01, T02], TU.TUCLASS@SCR: [TARGET, NON-TARGET], TU.TUCLASS: [NON-TARGET, TARGET], TR.TRLNKID: T01}
+    expect: true
+  - name: where の条件は左側のイベントを引き継ぐ（当たらない）
+    expr: "TR.TRLNKID in (TU.TULNKID@SCR where TU.TUCLASS == 'TARGET')"
+    data: {TU.TULNKID@SCR: [T01, T02], TU.TUCLASS@SCR: [TARGET, NON-TARGET], TU.TUCLASS: [NON-TARGET, TARGET], TR.TRLNKID: T02}
+    expect: false
+
+  # ---------------------------------------------------------------- 構文
+  - {name: 参照の一覧（出てくる順）, expr: "count(AE.AETERM where AE.AETOXGR >= 3) + DM.AGE", refs: [AE.AETERM, AE.AETOXGR, DM.AGE]}
+  - {name: 文字列の中の引用符, expr: "'it\\'s'", expect: "it's"}
+  - {name: 式の途中で終わる, expr: "DM.AGE >", parse_error: "式が不正です（位置 8、'EOF'）"}
+  - {name: 未定義の関数, expr: "foo(1)", parse_error: "未定義の関数 'foo'（使用可能: abs, age, count, days_between, in_window, is_blank, is_present, is_unique, max_freq, pow, round, study_day, sum, this）"}
+  - {name: 引数の数, expr: "round(1)", parse_error: "関数 round の引数は 2 個です（1 個指定）"}
+  - {name: 比較は続けられない, expr: "1 < 2 < 3", parse_error: "'eof' が必要です（位置 6、実際: '<'）"}
+  - {name: where は括弧の中だけ, expr: "AE.AETERM where AE.AETOXGR > 1", parse_error: "where は関数の引数か括弧の中でだけ使えます（例: count(AE.AETERM where AE.AETOXGR >= 3)）（位置 10）"}
+  - {name: where の左側は参照, expr: "count(1 where true)", parse_error: "where の左側は繰り返し項目の参照にしてください（位置 8）"}
+  - {name: 全角の空白は使えない, expr: "DM.AGE　> 1", parse_error: "不正な文字 '　'（位置 6）"}
+  - {name: 全角の数字は使えない, expr: "DM.AGE > １", parse_error: "不正な文字 '１'（位置 9）"}
+  - {name: 閉じ括弧がない, expr: "[1, 2", parse_error: "']' が必要です（位置 5、実際: 'EOF'）"}
+  - {name: 小文字の参照は使えない, expr: "dm.age > 1", parse_error: "不正な文字 '.'（位置 2）"}
+  - {name: 点のない大文字, expr: "AB > 1", parse_error: "不正な文字 'A'（位置 0）"}
+  - {name: 空の式, expr: "", parse_error: "式が不正です（位置 0、'EOF'）"}
+
+  # ---------------------------------------------------------------- run_check
+  - {name: condition が偽なら skip, check: {condition: "false", assert: "false"}, expect_check: skip}
+  - {name: condition が不明なら skip, check: {condition: "DM.AGE > 1", assert: "false"}, data: {}, expect_check: skip}
+  - {name: condition は true だけ（1 は skip）, check: {condition: "1", assert: "false"}, expect_check: skip}
+  - {name: assert が偽なら fail, check: {condition: "true", assert: "false"}, expect_check: fail}
+  - {name: assert が 0 なら fail, check: {assert: "0"}, expect_check: fail}
+  - {name: assert が文字列なら pass, check: {assert: "'x'"}, expect_check: pass}
+  - {name: assert が行のない繰り返し項目なら fail, check: {assert: "AE.AETERM"}, data: {AE.AETERM: []}, expect_check: fail}
+  - {name: assert が不明なら skip, check: {assert: "DM.AGE >= 18"}, data: {}, expect_check: skip}

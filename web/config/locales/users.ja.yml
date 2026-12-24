@@ -1,0 +1,41 @@
+# 利用者の一括（MCP の user_plan・user_apply、本番の申請の内容。DS-02 9 章）
+ja:
+  users:
+    summary:
+      invite: 本人確認待ち
+      grant: 付与
+      revoke: 取り消し
+      unchanged: 変更なし
+    changes:
+      invite: "%{email}（%{name}）を本人確認待ちに入れる: %{role}（%{where}）"
+      grant: "%{email} に %{role} を付与（%{where}）"
+      revoke: "%{email} の %{role} を取り消す（%{where}）"
+      site: "施設 %{site}"
+      all_sites: 全施設
+    plan:
+      no_rows: 行がありません。
+      too_many_rows: "行は %{max} 行までです（%{count} 行）。"
+      row_shape: 行はオブジェクトで書きます。
+      unknown_keys: "知らない列です: %{keys}。"
+      action: "action は grant か revoke です（%{value}）。"
+      email: "メールアドレスの形式が正しくありません（%{value}）。"
+      role_required: ロールのコードを書きます。
+      name_too_long: "氏名は %{max} 文字までです。"
+      duplicate: "%{email} の同じロール・施設の行が %{row} 行目にもあります（1 行にまとめます）。"
+      unknown_role: "ロール %{role} はこの試験にありません。"
+      unknown_site: "施設 %{site} はこの試験にありません。"
+      role_inactive: "ロール %{role} は使用終了のため付与できません。"
+      site_required: "ロール %{role} は施設単位のため、施設を指定します。"
+      study_wide_role: "ロール %{role} には施設を限ると効かない権限があるため、施設を限って付与できません（施設を書かずに全施設で付与します）。"
+      site_cancelled: "施設 %{site} は中止のため付与できません。"
+      user_disabled: "%{email} のアカウントは無効のため付与できません（再び有効にしてから付与します）。"
+      login_conflict: "%{email} と同じログイン ID がほかの利用者に使われている（前に使われていた）ため、招待できません。利用者の管理者に相談してください。"
+      sod: "%{email} に付与すると職務分離に反します（%{reasons}）。"
+      site_role_exclusive: "%{email} には施設単位のロールと施設を限らない付与を併せて持たせられません。"
+      name_required: "%{email} は登録がないため、氏名を書きます（本人確認待ちに入れます）。"
+      revoke_pending: "%{email} は本人確認待ちのため取り消せません（試験の利用者の画面で取り消します）。"
+      nothing_to_revoke: "%{email} には %{role} の有効な付与がないため、取り消しません。"
+      last_manager: この試験で利用者を管理する最後の人のため、取り消せません。先に別の人に利用者の管理の権限を付けてください。
+      has_errors: 行にエラーがあります。直してから計画し直してください。
+      no_changes: 変える内容がありません。
+      digest_mismatch: 確かめた計画と今の状態が違います。計画し直してください。

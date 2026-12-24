@@ -1,0 +1,160 @@
+en:
+  # Subjects and data capture (DS-05), UAT deployment (DS-11 ch. 4). Screen (React) texts are in frontend.en.yml
+  data_capture:
+    saved: The form has been saved.
+    saved_unchanged: Nothing has changed.
+    saved_complete: The corrections have been saved and the form stays complete.
+    queries_issued: "%{n} query(ies) were raised for values that do not pass the edit checks."
+    reopened: The form is back to in progress.
+    row_saved: Row %{n} has been saved as a draft.
+    row_saved_complete: Row %{n} has been corrected and stays complete.
+    row_completed: Row %{n} has been marked complete.
+    row_reopened: Row %{n} is back to in progress.
+    derived_reason: Derived value (a referenced value changed)
+    auto_reopen_reason: Returned to in progress because a visible required item became empty
+    errors:
+      summary: There are %{count} input errors. Nothing has been saved.
+      unknown_type: Unknown data type (%{type}).
+      too_long: Enter at most %{max} characters.
+      control_chars: The value contains control characters.
+      not_integer: Enter an integer.
+      not_number: "Enter a number (e.g. 12.5)."
+      too_many_digits: Too many digits.
+      too_many_decimals: At most %{digits} decimal places.
+      out_of_range: Out of range (%{min} to %{max}).
+      not_date: Enter the date as YYYY-MM-DD.
+      not_partial_date: Enter the date as YYYY-MM-DD, YYYY-MM or YYYY (UN for an unknown day or month).
+      not_partial_date_day: Enter the date as YYYY-MM-DD or YYYY-MM (UN for an unknown day).
+      partial_month_required: Enter at least the year and month (only the day can be unknown for this item).
+      not_datetime: Enter the date and time as YYYY-MM-DD HH:MM.
+      not_time: Enter the time as HH:MM.
+      not_choice: The value is not one of the choices.
+      retired_choice: A retired choice cannot be newly selected.
+      expression: The expression cannot be read (check the study definition).
+      evaluation: "The expression cannot be evaluated: %{message}"
+      form_retired: This form is retired at this visit and cannot be created.
+      unknown_group: Item group %{group} is not in this form.
+      unknown_row: A row of item group %{group} was not found (reopen the screen).
+      not_repeating: Item group %{group} is not repeating.
+      unknown_item: Item %{item} is not in this group.
+      row_removed: Values of a removed row cannot be changed.
+      item_retired: A retired item cannot be changed.
+      hidden_has_value: This item is hidden by its display condition. Clear the value.
+      reason_required: Enter a reason of at least 2 characters.
+      required: Required (a value or not done).
+      confirm_reopen: This change empties a visible required item. Confirm to return the form to in progress.
+      not_complete: The form is not complete.
+      row_mode: This form is saved and reopened row by row (reopen the screen).
+      row_empty: A row without values cannot be saved.
+      row_not_complete: The row is not complete (reopen the screen).
+      no_rows: The form has no rows, so it cannot be marked complete.
+      confirm_reopen_row: This change leaves a visible required item of the row empty. Confirm that the row goes back to in progress.
+    # UAT test data (DS-05 chapter 11. MCP uat_testdata_plan / apply)
+    test_data:
+      change: "%{subject} (site %{site}): %{visits}, %{values} values"
+      stale: The study version, sites or test subjects changed after the plan. Create the plan again.
+      no_version: There is no UAT version for data entry. Deploy to UAT first.
+      duplicate_subject: Subject %{subject} is written twice.
+      subject_exists: Test subject %{subject} already exists. To load it again, set mode to replace.
+      unknown_site: Site %{site} is not in this study.
+      site_not_enrolling: Site %{site} is not enrolling, so subjects cannot be created.
+      bad_date: "Write %{key} as YYYY-MM-DD."
+      no_randomization: SYS.RANDDT cannot be specified in a study without randomization.
+      rand_before_enrollment: SYS.RANDDT (randomization date) is before the enrollment date.
+      no_stage: "%{key} cannot be specified in a study without a stage %{stage} randomization."
+      no_prev_stage: "%{key} can be specified only with the previous stage randomization date (SYS.RANDDT, ...)."
+      stage_before_prev: "%{key} is before the previous stage randomization date."
+      unknown_event: Event %{event} is not in the current version of the study or is retired.
+      not_repeating_event: Event %{event} does not repeat (repeat must be 1).
+      duplicate_visit: Occurrence %{repeat} of event %{event} is written twice.
+      duplicate_form: The same form of event %{event} is written twice.
+      unknown_form: Form %{form} is not in event %{event} or is retired.
+      unknown_item: Item %{item} is not in this form or is retired.
+      use_rows: Item %{item} belongs to a repeating group. Write it in rows.
+      not_in_group: Item %{item} is not in this repeating group.
+      not_repeating_group: Item group %{group} is not repeating (write it in values).
+      derived_item: Item %{item} is derived and cannot be specified.
+      bad_value: Write values as a string, a number or an array of strings (multiple choice).
+  subjects:
+    form_label: "%{name} (%{oid})"
+    schedule_mail:
+      subject: "[EDC] Overdue visits (%{study})"
+      body: |
+        To the staff of %{site}
+
+        Study %{study} has %{count} overdue visits at %{site}.
+        A visit is overdue when its forms are not all complete %{grace} days after the end of its visit window.
+        Log in to EDC from the link below and check the visits marked "Overdue" in the subject list.
+
+        %{url}
+
+        EDC sends this email every Monday morning.
+    schedule:
+      anchor_randdt: Randomization date
+      anchor_randdt_stage: "Stage %{stage} randomization date"
+      anchor_enrldt: Enrollment date
+    statuses:
+      screening: Screening
+      enrolled: Enrolled
+      randomized: Randomized
+      treatment_ended: Treatment ended (follow-up)
+      completed: Completed
+      discontinued: Discontinued
+      screen_failed: Screen failure
+    fields:
+      date: Date
+      eligibility_confirmed_on: Eligibility confirmation date
+      treatment_ended_on: Treatment end date
+      ended_on: Observation end date
+      consent_withdrawn_on: Consent withdrawal date
+    register:
+      done: Subject %{subject_no} has been registered.
+    status:
+      done: The status is now "%{status}".
+    events:
+      opened: The visit has been opened.
+      closed: "%{event} has been closed and returned to not opened."
+      repeat_label: "%{name} (repeat %{n})"
+    transfer:
+      done: Subject %{subject_no} has been moved to site %{site}.
+    errors:
+      site_not_enrolling: Site %{site} is not enrolling, so subjects cannot be registered.
+      no_version: There is no UAT or published version. Deploy the study definition to UAT first.
+      reason_required: Enter a reason of at least 2 characters.
+      status: Unknown status (%{status}).
+      date: Enter the %{field} as YYYY-MM-DD.
+      date_required: Enter the %{field}.
+      withdrawn_not_allowed: Consent withdrawal can be recorded only with discontinuation or screen failure.
+      no_dates: This change takes no dates.
+      transition: The status cannot change from "%{from}" to "%{to}".
+      by_form: Completion, discontinuation and the observation end date change when the end-of-study form (%{form}) is marked complete.
+      unknown_event: Event %{event} is not in the study definition.
+      event_open: Event %{event} is already open (not repeating).
+      max_repeats: The maximum number of repeats (%{max}) has been reached.
+      withdrawn_follow_up: Follow-up visits cannot be opened for a subject who withdrew consent.
+      close_log: Log visits are opened at registration and cannot be closed.
+      close_forms: A visit with forms cannot be closed.
+      close_allocated: The visit where the subject was randomized cannot be closed.
+      close_not_last: Only the last repeat (repeat %{n}) of a repeating visit can be closed.
+      confirm_after_end: The subject has ended. Confirm that the visit took place on or before the observation end date.
+      transfer_reason: Enter a transfer reason of at least %{min} characters.
+      future_date: The %{field} cannot be in the future.
+      before_enrolled: The %{field} cannot be before the registration date (%{date}).
+      transfer_target: Select the destination site.
+  release:
+    errors:
+      note: Enter a release note of %{min} to %{max} characters.
+      stale: The draft, UAT version or published version changed after the plan. Create the plan again.
+    # MCP release_plan(target: uat) (DS-11 chapters 4 and 12)
+    plan_uat:
+      no_draft: There is no draft revision %{revision}
+      same_as_uat: The draft has the same content as the current UAT version %{version} (deploying does not change the definition).
+      unreviewed: "%{count} AI-assisted elements not reviewed"
+    deploy_uat:
+      title: Deploy to UAT
+      hint: Creates a UAT version from this draft and moves all UAT forms to it (current UAT version %{latest}). If the study has a published version, the change classes against it are recorded in the migration records.
+      none: none
+      note: Release note (5 to 1000 characters)
+      submit: Deploy %{label} to UAT
+      done: UAT version %{label} has been created and UAT forms have been moved to it.
+      unreviewed: "%{count} AI-assisted elements are not reviewed. Review them (approve or reject) on the \"AI changes and review\" tab before deploying."

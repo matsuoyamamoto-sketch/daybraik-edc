@@ -1,0 +1,92 @@
+# 医療機関の辞書（DS-04 21 章）: 管理者権限の画面（Admin::InstitutionsController）、取り込みの CSV の誤り（Institutions::CsvFile）、
+# 施設の追加の画面の施設名の補完。英語は institutions.en.yml（項目をそろえる。spec/config/locales_spec.rb）
+ja:
+  institutions:
+    statuses:
+      staged: 入れ替え待ち
+      applied: 今の辞書
+      superseded: 前の辞書
+      discarded: 取り消し
+    kinds:
+      hospital: 病院
+      clinic: 診療所
+    sources:
+      code_list: 地方厚生局「コード内容別医療機関一覧表」（医科）
+      navii: 厚生労働省「医療情報ネット」オープンデータ（病院・診療所の施設票）
+    attribution: 出典は次の公開データ（公共データ利用規約（第1.0版））で、EDC の施設名の補完のために加工して作りました（休止中の医療機関を除き、英語名とフリガナは名称と所在地で当てた医療機関だけ）。
+    admin:
+      title: 医療機関の辞書
+      intro: 施設の追加の画面で施設名を入れると、この辞書から施設名・英語名・医療機関コードの候補を出します。辞書は候補を示すだけで、登録した施設は辞書の入れ替えで変わりません。辞書の CSV は tools/institutions/make_institutions.py で作ります（web/README.md）。
+      current: 今の辞書
+      no_current: 辞書はまだありません（施設の追加の画面では候補を出しません）。
+      staged_title: 取り込んだ辞書（入れ替え待ち）
+      staged_help: 今の辞書との増減を確かめて、入れ替えるか取り消してください。入れ替えると辞書全体が置き換わります。
+      upload_title: 辞書の CSV を取り込む
+      upload_help: 取り込んでもすぐには使いません。今の辞書との増減を確かめてから入れ替えます。
+      columns: "列: %{columns}"
+      file: CSV ファイル
+      upload: 取り込む
+      apply: この辞書に入れ替える
+      apply_title: 医療機関の辞書を入れ替えますか
+      apply_body: "辞書全体を取り込んだ辞書（%{count} 件、基準日 %{as_of}）に置き換えます。前の辞書の行は消えます（取り込みの記録は残ります）。"
+      discard: 取り消す
+      discard_title: 取り込んだ辞書を取り消しますか
+      discard_body: 取り込んだ辞書の行を消します（取り込みの記録は残ります）。今の辞書は変わりません。
+      history: 取り込みの記録
+      no_history: 取り込みの記録はまだありません。
+      file_errors_title: "ファイルの誤り（%{count} 件。最初の 20 件まで）"
+      line: "%{line} 行目"
+      diff_title: 今の辞書との増減
+      diff_added: 増える
+      diff_removed: 減る
+      diff_changed: 変わる
+      diff_samples: 例（医療機関コードの順に 10 件まで）
+      diff_none: なし
+      changed_from: "前: %{name}"
+      fields:
+        status: 状態
+        file_name: ファイル名
+        file_sha256: SHA-256
+        row_count: 件数
+        hospital_count: うち病院
+        name_en_count: うち英語名あり
+        code_as_of: 医療機関コード・名称の基準日
+        name_en_as_of: 英語名・フリガナの基準日
+        staged: 取り込んだ人・日時
+        decided: 入れ替えた人・取り消した人・日時
+        superseded_at: 前の辞書になった日時
+        code: 医療機関コード
+        name: 施設名
+        kind: 種類
+        address: 所在地
+      no_file: CSV ファイルを選んでください。
+      file_errors: ファイルに誤りがあるため取り込みませんでした。下の一覧を直して、もう一度取り込んでください。
+      staged_exists: 入れ替え待ちの辞書があります。先に入れ替えるか取り消してください。
+      not_staged: この辞書は入れ替え待ちではありません（ほかの人が入れ替えたか取り消した可能性があります）。
+      staged: "辞書を取り込みました（%{count} 件）。今の辞書との増減を確かめて、入れ替えるか取り消してください。"
+      applied: "医療機関の辞書を入れ替えました（%{count} 件）。"
+      discarded: 取り込んだ辞書を取り消しました。
+    search:
+      placeholder: 施設名・フリガナ・英語名・医療機関コード・所在地で探す（2 文字から）
+      hint: "医療機関の辞書（医療機関コード・名称の基準日 %{as_of}）から候補を出します。選ぶと施設名・英語名・医療機関コードを入れます（入れた後に直せます）。"
+      no_match: 辞書に当てはまる医療機関がありません（そのまま入力できます）。
+      failed: 候補を読めませんでした（そのまま入力できます）。
+      no_name_en: 英語名なし
+    file:
+      too_large: "ファイルが大きすぎます（%{max} MB まで）。"
+      not_utf8: 文字コードが UTF-8 ではありません（tools/institutions/make_institutions.py が作った CSV をそのまま使ってください）。
+      malformed: CSV の形が正しくありません（引用符の閉じ忘れなど）。
+      header: "1 行目の列名が違います（%{columns} の順）。"
+      too_many_rows: "行が多すぎます（%{max} 行まで）。"
+      column_count: "列の数が %{count} です（%{expected} 列）。"
+      prefecture: "都道府県コード %{value} は 01〜47 の 2 桁ではありません。"
+      code: "医療機関コード %{value} は、都道府県コードで始まる医科の 10 桁（3 桁目が 1）ではありません。"
+      name_ja: 施設名（name_ja）がないか、200 文字を超えています。
+      too_long: "%{column} が %{max} 文字を超えています。"
+      kind: "種類 %{value} は hospital（病院）か clinic（診療所）にしてください。"
+      postal_code: "郵便番号 %{value} は 7 桁の数字ではありません。"
+      date: "%{column} の %{value} は YYYY-MM-DD の日付ではありません。"
+      name_en_as_of_required: 英語名・フリガナのある行には name_en_as_of（医療情報ネットの基準日）が要ります。
+      duplicate_code: "医療機関コード %{code} が %{first} 行目と重なっています。"
+      no_rows: 辞書の行がありません。
+      mixed_dates: "%{column} がそろっていません（%{dates}）。すべての行で同じ基準日にしてください。"

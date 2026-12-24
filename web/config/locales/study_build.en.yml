@@ -1,0 +1,831 @@
+# Screens for study creation and study build (DS-01 5.2, DS-03). Keys must match study_build.ja.yml (spec/config/locales_spec.rb)
+en:
+  studies:
+    new:
+      title: New study
+      intro: Creating a study adds the standard roles (PI, SUBI, CRC, MONITOR, DM, LEAD_DM, STUDY_OFFICE, STAT, RAND_MGR) and grants DM and LEAD_DM (Lead Data Manager) to the first members. Grant the Study Office (STUDY_OFFICE, progress only) later in member management if needed. Study roles are changed by publishing the roles in the spec (approval with an electronic signature).
+      oid_hint: 2-20 characters; starts with an uppercase letter, then uppercase letters, digits, "_" or "-" (same as study.oid in the spec)
+      initial_members: First members
+      initial_members_hint: DM (builds the definition) and LEAD_DM (reviews and approves releases) must be different people (segregation of duties). Enter their login IDs.
+      uat_sites: In this environment, UAT sites %{first}-%{last} (test sites, in preparation) are also created. They are not carried to production. Cancel any site you do not need on the site details.
+      production: This creates the production study (no UAT sites). Forms, roles and the rest of the definition arrive from UAT as a release package; when LEAD_DM approves the first release, the roles are aligned with the spec. Use the same study OID, regulatory category and blinding as the UAT study (otherwise the release package cannot be imported; they cannot be changed afterwards).
+      submit: Create study
+    fields:
+      oid: Study OID
+      name_ja: Study name (Japanese)
+      name_en: Study name (English)
+      regulatory_category: Regulatory category
+      blinding: Blinding
+      retention_years: Retention (years)
+      dm_login: DM login ID
+      lead_login: LEAD_DM (Lead Data Manager) login ID
+      reason: Reason (optional)
+      status: Status
+    categories:
+      gcp: Clinical trial (GCP)
+      non_gcp: Other clinical research
+    blindings:
+      open: Open label
+      single: Single blind
+      double: Double blind
+    statuses:
+      setup: Setup
+      active: Active
+      closed: Closed
+      archived: Archived
+      disposed: Disposed
+    show:
+      latest_draft: Latest draft
+      latest_published: Latest published version
+      subjects: Subjects (registration and data entry)
+      none: None
+      roles: Study roles
+      roles_hint: Roles are copied from the spec roles when a release is published (not changed from screens or MCP).
+      roles_hover: Hover over a role code for its name and type, or over a permission for the permission code used in the spec.
+      role_permissions: Permissions
+      role_has: "Yes"
+      site_scoped: Site-scoped
+      unblinded: Unblinded
+      inactive: Retired
+      back: Back to study
+    read_warning:
+      title: MCP read warning
+      hint: When one person reads more subjects than this through AI (MCP) in a day, the people who receive study alerts (such as LEAD_DM) are notified by email. Reading is not stopped. Changes are kept in the audit trail.
+      limit: Daily limit (number of subjects)
+      reason: Reason for change
+      submit: Change limit
+      saved: The MCP read warning limit was changed.
+      range: The limit must be a whole number from 1 to %{max}.
+      reason_length: The reason must be 5-1000 characters.
+      closed: The limit cannot be changed for a closed study.
+      no_change: The limit is the same as the current one.
+    create:
+      oid_format: The study OID must be 2-20 characters, start with an uppercase letter, and use uppercase letters, digits, "_" or "-".
+      name_required: Enter the study name (Japanese), up to 200 characters.
+      invalid_choice: Choose from the list.
+      retention_range: Retention must be 1-25 years.
+      user_required: Enter the login ID of the member.
+      same_person: DM and LEAD_DM must be different people (building and approving are separated).
+      oid_taken: The study OID %{oid} is already used.
+      user_not_found: The member's login ID was not found.
+      initial_grant: Study creation (first member)
+      uat_sites: Study creation (UAT sites)
+      created: Created study %{oid}.
+  study_build:
+    plan:
+      reason_length: The reason for change must be 5-1000 characters.
+      sources_invalid: Up to 20 source documents, each up to 200 characters.
+      study_closed: Drafts cannot be created because the study is %{status}.
+      stale: The base revision (%{base}) is not the latest (%{latest}). Someone else updated it first. Get the latest revision again.
+      oid_mismatch: study.oid in the spec (%{spec}) differs from the study OID (%{study}).
+      attribute_mismatch: study.%{name} in the spec (%{spec}) differs from the value set when the study was created (%{study}). Study attributes cannot be changed in the spec.
+      key_format: The element key %{key} is not valid (OIDs are up to 40 characters).
+      nul_char: The spec contains a NUL character (U+0000).
+      origin_ai: "%{key} is an AI-generated element. origin: ai cannot be removed (review records mark it as reviewed)."
+      not_allowed: This change cannot be migrated from the published version %{label} (%{summary}). Create an element with a new OID and retire the old one.
+      role_missing: The study role %{code} is missing from the spec roles. Retire roles instead of removing them.
+      role_site_scoped: Role %{code} has %{count} active all-site assignments, so it cannot be site_scoped.
+      role_grants: The permissions of %{count} active assignments of this role change when the release is approved.
+      protocol_missing: No original of protocol %{version} is registered (this is an error when requesting a release).
+      protocol_sha256_mismatch: The original's SHA-256 in the spec (%{sha256}) differs from the usable registered original of protocol %{version} (this is an error when requesting a release). Get the original again with protocol_get over MCP.
+      unreviewed: After applying, %{count} AI-assisted elements will have no review record (review is required before requesting a release).
+    apply:
+      has_errors: It cannot be applied because there are errors.
+      digest_mismatch: The content changed after you checked it. Check the differences again.
+    review:
+      web_only: Reviews can be recorded only from the screen.
+      nothing: This revision has no elements that need a review record.
+      no_keys: Choose the elements to mark as reviewed.
+      comment_length: The comment can be up to %{max} characters.
+      not_pending: Some elements are not unreviewed (%{keys}). Reload the screen.
+      not_latest: Reviews (mark as reviewed, reject) are done on the latest revision %{latest}.
+      approved: Marked as reviewed.
+      approved_all: Marked all unreviewed elements as reviewed.
+      own_notice: You changed this element. You can review your own changes; check the content before deciding.
+      library_match: Same as an approved library form
+      authors: Unreviewed changes by %{names}
+      baseline_hint: '"Before" is the content approved in an earlier review, or the content before AI changed it. Rejecting restores this content.'
+      before: Before
+      after: Now
+      content: Current content
+      removed_content: Content before removal
+      all_attrs: Current content (all attributes)
+      comment: Comment (optional)
+      approve: Mark as reviewed
+      reject: Reject
+      reject_reason: Reason for rejecting (5 characters or more; Claude Code can read it)
+      reject_hint: Rejecting creates a new revision %{next} with this element restored to the "Before" content (added elements are removed, removed elements come back).
+      reject_form_hint: Rejecting a form also restores the unreviewed items that AI added to or removed from the form.
+      approve_all: Mark all unreviewed as reviewed (%{count})
+      approve_all_body: Marks the %{count} unreviewed elements of this revision as reviewed. Check the content before recording.
+      cancel: Cancel
+      next: Next unreviewed element
+      not_latest_notice: Reviews (mark as reviewed, reject) are done on the latest revision %{label}.
+      open_latest: Open %{label}
+      readonly: Reviewing needs the permission "Review AI-generated definitions".
+      reverted: Restored to the "Before" content in %{label}.
+      open_rejected: Open the rejected revision %{label}
+      decided_by: Decided by
+      reason: Reason
+    reject:
+      reason_length: Enter a reason for rejecting of %{min} to %{max} characters.
+      not_pending: Only unreviewed elements can be rejected. Reload the screen.
+      change_reason: "Restored an element rejected in review: %{name} (%{key}). Reason: %{reason}"
+      done: Rejected and created revision %{label} with the previous content restored.
+      errors:
+        form_missing: To restore "%{name}", reject form %{form} first.
+        group_missing: The item group %{group} (form %{form}) for "%{name}" does not exist. Reject the form first.
+        item_placement: Restoring form %{form} leaves no item group for item %{item}. Fix the item first.
+        unsupported: This element cannot be rejected (%{key}).
+        plan: 'Restoring "%{name}" causes these problems: %{problems}. Reject the elements that use it first, or ask Claude Code to fix it.'
+        no_change: Rejecting "%{name}" does not change the content.
+    edit:
+      web_only: Screen edits can be made only on screen.
+      not_latest: Screen edits are made on the latest revision %{latest}.
+      no_change: The edited content is the same as the current revision.
+      digest_mismatch: The revision or the published version changed after you checked. Press "Check changes" again.
+      applied: Applied the screen edits and created revision %{label}.
+      button: Edit
+      button_label: "Edit %{name}"
+      pending: Pending edit
+      panel_title: "Edit %{name}"
+      panel_hint: Only the agreed attributes can be edited here (labels, help, translations, hard ranges, required, cutoff reference dates, choice labels and their order, enabling or disabling checks and their messages, names). Change expressions or the structure with Claude Code or a YAML import.
+      put: Add to pending edits
+      remove: Remove this element's edit
+      cancel: Close
+      no_diff: Nothing has changed from the current content.
+      ja: Japanese
+      en: English (optional)
+      label: Label
+      help: Help
+      range: Hard range (values outside cannot be saved)
+      range_min: Minimum
+      range_max: Maximum
+      range_hint: Soft ranges are checked by edit checks. Leave both empty to remove the hard range.
+      required: Required
+      cutoff_date: Cutoff reference date (data export)
+      cutoff_hint: When the data export is cut at a cutoff date, this date decides whether the rows and values of this dataset are included (one per dataset). End dates, replacement values and the items each date covers are written with Claude Code or a YAML import.
+      cutoff_items: "Items covered by this date: %{items} (unchecking removes them too)"
+      name: Name
+      instructions: Instructions
+      group_label: "Heading of item group %{oid}"
+      decodes: Choice labels
+      order_hint: Use ↑↓ to reorder the choices. Adding or removing choices is not available on screen; use YAML or Claude Code.
+      move_up: "Move %{code} up"
+      move_down: "Move %{code} down"
+      forms_order: Form order (as shown on the subject screen and the CRF sample)
+      forms_order_hint: Use ↑↓ to reorder the forms of this visit. Adding, removing or retiring forms is not available on screen; use YAML or Claude Code.
+      forms_order_retired: Retired
+      active: Active (turn off to stop running this check)
+      message: Message (query text)
+      bar: "You have %{count} pending edits (kept in this browser on this PC)."
+      bar_stale: "You have %{count} pending edits based on %{base}. They cannot be applied because %{latest} was created since. Discard them and edit %{latest} again."
+      check: Check changes
+      discard: Discard all
+      discard_confirm: Discard all pending edits?
+      modal_title: "Check screen edits (%{from} → %{to})"
+      loading: Calculating the differences and checks…
+      load_failed: Could not check the edits.
+      errors_title: Errors (must be fixed before applying)
+      unreviewed: After applying, %{count} AI-created elements remain unreviewed (a revision with unreviewed elements cannot be deployed to UAT).
+      comments_lost: The spec YAML of the new revision is rebuilt from the edited content. Comments in the original YAML are not kept. Claude Code should fetch it again with spec_get before the next task.
+      changes_title: Differences after the edits
+      change_reason: Reason for change (5–1000 characters; kept in the audit trail)
+      apply: Apply
+      field_errors:
+        text_required: The Japanese text cannot be empty.
+        range_order: The minimum must not be greater than the maximum.
+      errors:
+        not_hash: Could not read the edits. Reopen the page.
+        not_hash_attrs: "Could not read the edits of %{key}."
+        empty: There are no pending edits.
+        too_many: You can edit up to %{max} elements at once.
+        unknown_element: "%{key} cannot be edited on screen or is not in the current revision."
+        unknown_attr: "%{attr} of %{key} cannot be edited on screen (change expressions and the structure with Claude Code or a YAML import)."
+        unknown_group: "%{key} has no item group %{group}."
+        unknown_code: "%{key} has no code %{code}."
+        invalid_value: "The value of %{attr} of %{key} is invalid."
+        order_mismatch: "The choice order of %{key} must list every current choice exactly once (add or remove choices with YAML or Claude Code)."
+        form_order_mismatch: "The form order of %{key} must list every current form exactly once (add or remove forms with YAML or Claude Code)."
+        text_required: "The Japanese text of %{attr} of %{key} cannot be empty."
+        text_too_long: "%{attr} of %{key} must be %{max} characters or fewer."
+        range_order: "The minimum of the hard range of %{key} must not be greater than the maximum."
+        range_not_numeric: "%{key} is not a numeric item, so it cannot have a hard range."
+    versions:
+      title: CRF & study setup of %{oid}
+      title_short: CRF & study setup
+      csv: Download CSV
+      none: No versions yet.
+      label: Version
+      kind: Kind
+      created_at: Created at
+      created_by: Created by
+      channel: Channel
+      change_reason: Reason for change
+      unreviewed: Unreviewed
+    site_overview:
+      hint: "Overview of the version in use (%{kind}). Open or download the blank CRF from \"Blank CRF\" at the top right."
+      none: No version is in use yet.
+      crf_sample: Blank CRF
+    version:
+      title: CRF & study setup %{label} of %{oid}
+      export: Export spec YAML
+      source_documents: Source documents
+      based_on: Based on
+      warnings: Warnings when applied
+      changes: Differences from the previous revision (%{base})
+    output:
+      menu: Output
+      crf_spec: CRF specification (Excel)
+      crf_spec_pdf: CRF specification (PDF, for submission)
+      crf_sample: Blank CRF / aCRF…
+      title: Output a blank CRF or aCRF
+      kind: Type
+      kinds:
+        blank: Blank CRF
+        cdash: aCRF (CDASH variables)
+      kind_notes:
+        blank: The form as sites enter it. Retired elements are omitted.
+        cdash: Annotates each item with its CDASH variable (the spec's cdash, or the item OID) and each choice with its collected code. Retired elements stay, greyed out.
+      format: Format
+      formats:
+        html: HTML (new tab)
+        pdf: PDF (download)
+      lang: Language
+      langs:
+        ja: Japanese
+        en: English
+      forms: Forms
+      forms_all: All (%{count} forms)
+      forms_pick: Choose
+      forms_placeholder: Choose forms
+      forms_required: Choose at least one form.
+      submit: Output
+      cancel: Cancel
+      working: Creating the PDF…
+      failed: Could not output (%{status}).
+      invalid: The output request is not valid.
+      pdf_unavailable: The server has no browser to create PDFs. Contact the administrator (EDC_CHROME_PATH).
+      pdf_failed: Could not create the PDF. Try again, and contact the administrator if it keeps failing.
+      office_unavailable: The server has no LibreOffice to convert Excel to PDF. Contact the administrator (EDC_SOFFICE_PATH).
+      pdf_done: The PDF was downloaded.
+    # Blank CRF / annotated CRF (CDASH) page (StudyVersions/CrfSample; drawn with the data entry components)
+    crf_sample:
+      titles:
+        blank: Blank CRF
+        cdash: Annotated CRF (CDASH)
+      note: This document is a sample of the data entry screens, generated from the study specification.
+      print: Print
+      cover:
+        protocol: Protocol
+        spec_version: Spec version
+        edc_version: EDC version
+        generated: Generated
+      legend: Legend
+      legend_cdash: CDASH variable (cdash in the spec; the item OID if none)
+      legend_dataset: Dataset the values are exported to (EDC CSV/SAS dataset name)
+      legend_code: The value in ( ) after a choice is the collected code
+      legend_retired: Retired (collected values remain; no new entry)
+      legend_show_if: Items with a display condition appear on the entry screen only when the condition is met
+      soa: Schedule of Forms
+      form: Form
+      visits: "Visits: %{list}"
+      no_visits: "Visits: none"
+      visits_sep: ", "
+      show_if: "Shown when: %{text}"
+      derivation: "Derived: %{text}"
+      choices: "Choices: %{list}"
+      repeating: Log form. Add as many rows as needed (the first row is shown).
+      row: Row 1
+      add_row: Add row
+      retired_mark: " (retired)"
+      retired:
+        head: Retired
+        from: from protocol v%{version}
+        replaced_by: "replaced by %{oid}"
+        sep: "; "
+        wrap: "%{head} (%{parts})"
+    kinds:
+      draft: Draft
+      uat: UAT version
+      published: Published version
+    channels:
+      web: Screen
+      mcp: MCP
+      system: System
+    changes:
+      none: No changes.
+      op: Operation
+      path: Location
+      summary: Description
+      migration: Migration
+      notes: Notes
+      breaking: (affects existing data)
+      ops:
+        add: Add
+        change: Change
+        remove: Remove
+    migrations:
+      relabel: Relabel
+      constraint: Constraint
+      recheck: Recheck
+      add: Add
+      retire: Retire
+      not_allowed: Not allowed
+    import:
+      title: Import spec into %{oid}
+      title_short: Import spec
+      intro: Send a spec YAML to see the differences from the current draft and the check results (nothing is changed yet). Apply after checking.
+      base: The base revision is %{label}.
+      no_draft: none (first import)
+      file: YAML file
+      paste: Or paste YAML
+      change_reason: Reason for change (5-1000 characters, kept in the audit trail)
+      source_documents: Source documents
+      source_documents_hint: One per line (protocol version, extraction notes, etc.)
+      check: Check differences
+      no_yaml: Choose a YAML file or paste YAML.
+      applied: Created revision %{label}.
+      plan_title: Differences of the spec for %{oid}
+      base_label: Revision
+      published_base: Published version based on
+      no_published: none (not yet published)
+      counts: Counts
+      count_names:
+        forms: forms
+        items: items
+        edit_checks: checks
+        ai_elements: AI-generated
+      unreviewed: Unreviewed after applying
+      errors: Errors (%{count}; cannot be applied)
+      changes: Changes (%{count})
+      apply_confirm: Create revision %{label} with this content.
+      apply: Apply
+      not_applicable: It cannot be applied because there are errors. Fix the spec and import it again.
+      back: Back to import
+    warnings:
+      new: Warnings added by this change (%{count})
+      all: Warnings (%{count})
+      existing: Warnings already in the previous revision (%{count}; click to open)
+    ai_changes:
+      title: Elements created or changed by AI
+      hint: 'Elements applied through MCP and elements marked as AI-generated (origin: ai) in the spec. Choose a row to open the "Before" and "Now" table on the right. A person with the permission "Review AI-generated definitions" decides for each element: mark as reviewed, or reject (restore the previous content). A revision with unreviewed elements cannot be deployed to UAT.'
+      count: "%{count} (%{unreviewed} not reviewed, %{rejected} rejected)"
+      none: No element in this version was created or changed by AI.
+      filter: Status
+      filters:
+        unreviewed: Not reviewed
+        rejected: Rejected
+        approved: Reviewed
+        all: All
+      empty: No elements in this status.
+      element: Element
+      change: Change
+      review_state: Review
+      place: Place
+      human: Elements created or changed by people (%{count})
+      changed: "%{op} in %{label} by %{by} %{via}"
+      rejected_in: Rejected in %{label}
+      via:
+        web: on screen
+        mcp: via MCP
+        system: by the system
+      ops:
+        create: Created
+        add: Added
+        change: Changed
+        remove: Removed
+      states:
+        unreviewed: Not reviewed
+        rejected: Rejected
+        approved: Reviewed
+    kind_names:
+      study: Study
+      codelist: Codelist
+      event: Visit
+      form: Form
+      item: Item
+      check: Check
+      randomization: Randomization
+      role: Role
+    preview:
+      button: Preview
+      title: "Preview of %{name} (%{label})"
+      note: This looks the same as the entry screen. Values are not saved. Values from other forms, other visits and system values (consent date, randomization date, etc.) are treated as empty.
+      load_failed: Could not open the preview.
+      eval_failed: Could not evaluate display conditions and derivations. Enter the value again or reopen the window.
+      row: "Row %{n}"
+      add_row: Add a row
+      remove_row: Remove the row
+      clear: Clear the values
+      checks_title: Edit checks
+      run_checks: "Try the checks (%{count})"
+      no_checks: No edit check targets this form.
+      stale: The values have changed. Press "Try the checks" again to evaluate the current values.
+      check: Check
+      outcome: Result
+      message: Query text
+      external: "References treated as empty: %{refs}"
+      outcomes:
+        pass: Passes
+        fail: Would raise a query
+        skip: Cannot evaluate
+        void: Target hidden
+    viewer:
+      filter:
+        search: Search
+        form: Form
+        all_forms: All forms
+        category: Category
+        all_categories: All categories
+        state: Status
+        all_states: All statuses
+        states:
+          active: Active
+          inactive: Inactive
+          ai: AI-generated
+          deviation: Deviation
+        hide_retired: Hide retired choices
+        count: "%{shown} of %{n}"
+        none: Nothing matches the filter.
+      tabs:
+        info: Version
+        overview: Overview
+        forms: Forms
+        codelists: Codelists
+        checks: Checks
+        changes: Changes
+        elements: AI changes and review
+      readable_hint: Expressions show a readable form with item names and the original expression (grey). Checks run on the original expression.
+      study: Study
+      study_name: Study name
+      phase: Phase
+      protocol: Protocol
+      blinding: Blinding
+      languages: Languages
+      retention_years: Retention (years)
+      matrix: Visits and forms
+      matrix_hint: "● used   × retired at this visit only"
+      event: Visit
+      event_type: Type
+      visitnum: VISITNUM
+      window: Window
+      form: Form
+      form_count: Forms (%{count})
+      instructions: Instructions
+      used_in: Visits
+      group_repeating: Repeating (add rows)
+      group_summary: "Collapsed row summary: %{items}"
+      group_summary_default: "Collapsed row summary: %{items} (not set; first 3 items)"
+      item: Item
+      label: Label
+      data_type: Data type
+      codelist: Codelist
+      unit: Unit
+      range: Range
+      required: Required
+      control: Control
+      show_if: Show if
+      derivation: Derivation
+      help: Help
+      identifiable: Identifiable
+      ai_exposure: AI exposure
+      sdv: SDV
+      retired: Retired
+      origin_ai: AI generated
+      cutoff_date: Cutoff reference
+      cutoff_end: Cutoff end date
+      cutoff_items: "Covers: %{items}"
+      cutoff_end_detail: If later than the cutoff, the export leaves it empty and flags the row as ongoing (CUTONGO)
+      cutoff_end_set: "If later than the cutoff, the export leaves it empty, flags the row as ongoing (CUTONGO) and sets %{set}"
+      source: Source
+      length: Length
+      digits: Decimals
+      code: Code
+      decode: Decode
+      used_by: Used by
+      subjects:
+        box: Subjects
+        form_name: Subject Information
+        intro: Columns of the subject table in data exports (csv/wide/SUBJECTS.csv) and dummy exports. This shows the shape of the columns and where the values come from, not subject data.
+        rand_note: Columns marked "Randomization" appear only in randomized studies, in data exports after key open and in dummy exports (dummy values, not the actual assignment; labels start with "Dummy").
+        rand: Randomization
+        length: Length %{n} bytes
+        length_auto: Length set from the values
+        source: Source of values
+        sources:
+          STUDYID: Study OID (%{oid})
+          SITEID: Site number of the subject's current site
+          SUBJID: Subject number
+          STATUS: Subject status code (screening, enrolled, randomized, treatment_ended, completed, discontinued, screen_failed)
+          TESTFL: Y for test subjects
+          ENRLDT_after_consent: Date the subject was registered in the EDC (SYS.ENRLDT; registered after consent)
+          ENRLDT_after_eligibility: Date the subject was registered in the EDC (SYS.ENRLDT; registered after eligibility)
+          ELIGDT_after_consent: Date the subject was enrolled on the subject page (eligibility confirmation)
+          ELIGDT_after_eligibility: Same as the enrollment date (studies that register eligible subjects only)
+          RANDDT: Randomization date (SYS.RANDDT)
+          RANDDT_none: Empty (study without randomization)
+          TRTEDT_item: Item %{item} of the treatment end form (set when the form is completed)
+          TRTEDT_none: Empty (no study.subjects.treatment_end in the spec)
+          ENDDT_item: Item %{item} of the observation end form (set when the form is completed). For screen failures, the date entered on the subject page
+          ENDDT_screen: Date entered on the subject page when the subject was completed, discontinued or screen-failed
+          WDDT_item: Item %{item} of the observation end form (discontinued only). For screen failures, the date entered on the subject page
+          WDDT_failed_only: Date entered on the subject page for screen failures (empty when discontinued, as the spec has no observation_end.withdrawal_date)
+          WDDT_screen: Consent withdrawal date recorded on the subject page with discontinuation or screen failure
+          WDUSE: Use of data after consent withdrawal (retain or exclude; %{value} in the current spec)
+          EXCLFL: Y when the use of data after withdrawal is exclude
+          ARMCD: Code of the assigned arm (randomization arms in the spec)
+          ARM: Name of the assigned arm (randomization arms in the spec; in the export label language)
+          ARMCD_fixed: Code of the assigned arm (randomization arms in the spec). For non-randomized cohorts, the fixed arm (also in exports before key open)
+          ARM_fixed: Name of the assigned arm (randomization arms in the spec; in the export label language). For non-randomized cohorts, the fixed arm
+          RANDNO: Allocation number
+          STRAT: Level code of factor %{item} at randomization
+          STRAT_rand: Level code of factor %{item} at randomization %{rand} (empty for subjects of other randomizations)
+          RANDDT_stage: "Date of the stage %{stage} randomization (re-randomization) (SYS.RANDDT%{stage}); empty if not randomized at that stage"
+          ARMCD_stage: "Code of the arm assigned at stage %{stage} (arms of the stage %{stage} randomizations in the spec)"
+          ARM_stage: "Name of the arm assigned at stage %{stage} (in the export label language)"
+          RANDNO_stage: "Stage %{stage} allocation number"
+      common:
+        title: Common columns (added by exports)
+        count: "%{n} columns"
+        intro: Columns that exports add automatically to dataset %{datasets} besides the item columns. NOTDONE and the columns after it come after the item columns.
+        num: Numeric
+        lengths: Length %{list}
+        length_each: "%{n} bytes (%{dataset})"
+        separator: ", "
+        only: " (dataset %{datasets} only)"
+        no_visits: none
+        sources:
+          STUDYID: Study OID (%{oid})
+          SITEID: Site number of the subject's current site
+          SUBJID: Subject number
+          EXCLFL: Y if the subject's data use after withdrawal is exclude (same as EXCLFL in Subject Information)
+          VISIT: "Visit OID (visits that use this form: %{visits})"
+          VISITNUM: visitnum of the visit in the spec
+          VISITREP: Visit repeat number (which occurrence of a repeating visit)
+          IGSEQ: Row number in the repeating group
+          NOTDONE: OIDs of items marked not done (comma-separated)
+          FORMSTAT: Entry status (complete, in_progress). Only in exports that include in-progress data
+          CUTONGO: Y if ongoing at the cutoff. In exports with a cutoff, added to datasets that have an end-date item
+          CUTITEMS: OIDs of items blanked or replaced by the cutoff (comma-separated). Only in exports with a cutoff
+      auto_codelist: Generated from the randomization design (randomization.arms in the spec; cannot be edited here)
+      ct: CDISC CT
+      check: Check
+      category: Category
+      target: Target
+      condition: Condition
+      assert: Must hold
+      message: Query text
+      run_on: Runs
+      inactive: Inactive
+      deviation: Treated as deviation
+      tests: "%{count} tests"
+      none: None.
+      no_base: This is the first revision; there is no earlier revision to compare.
+      form_itself: The form itself (name, item groups, etc.)
+      change_count: Changes (%{count})
+      attr: Attribute
+      before: Before
+      after: After
+      protocol_version: v%{version}
+      repeats: Repeating (up to %{max})
+      window_text: "Day %{day} from %{anchor} (-%{minus} to +%{plus} days)"
+      window_interval: ", then every %{days} days"
+      "yes": "Yes"
+      "no": "No"
+      blindings:
+        open: Open
+        single_blind: Single blind
+        double_blind: Double blind
+      event_types:
+        scheduled: Scheduled
+        unscheduled: Unscheduled
+        log: Log
+        follow_up: Follow-up
+      data_types:
+        text: Text
+        integer: Integer
+        float: Decimal
+        date: Date
+        partial_date: Partial date
+        datetime: Date and time
+        time: Time
+        single_choice: Single choice
+        multi_choice: Multiple choice
+      partial_dates:
+        day: Partial date (day may be unknown)
+        month_day: Partial date (month and day may be unknown)
+      controls:
+        auto: Auto
+        text: Single line
+        textarea: Multi-line
+        radio: Radio buttons
+        dropdown: Dropdown
+        checkbox: Checkboxes
+      ai_exposures:
+        pass: As is
+        mask: Masked
+        relative_date: Relative day
+        redact: Not given
+      categories:
+        range: Range
+        required: Required
+        consistency: Consistency
+        cross_form: Cross-form
+        cross_visit: Cross-visit
+        protocol: Protocol
+        visit_window: Visit window
+      run_on_labels:
+        entry: On entry
+        batch: Batch
+      system_values:
+        randdt: Randomization date
+        enrldt: Enrollment date
+      attrs:
+        label: Label
+        help: Help
+        control: Control
+        cdash: CDASH
+        sdtm: SDTM annotation
+        not_submitted: Not submitted
+        source: Source
+        origin: Origin
+        identifiable: Identifiable
+        ai_exposure: AI exposure
+        sdv: SDV
+        range: Range
+        required: Required
+        length: Length
+        significant_digits: Decimals
+        allow_unknown: Unknown parts allowed
+        show_if: Show if
+        derivation: Derivation
+        data_type: Data type
+        codelist: Codelist
+        unit: Unit
+        item_group: Item group
+        retired: Retired
+        name: Name
+        instructions: Instructions
+        domains: Domains
+        item_groups: Item groups
+        visitnum: VISITNUM
+        window: Window
+        max_repeats: Max repeats
+        allow_after_end: Entry after end
+        type: Type
+        repeating: Repeating
+        forms: Forms
+        cdisc_ct: CDISC CT
+        items: Choices
+        condition: Condition
+        assert: Must hold
+        message: Query text
+        target: Target
+        run_on: Runs
+        active: Active
+        deviation: Deviation
+        tests: Test cases
+        oid: OID
+        phase: Phase
+        protocol: Protocol
+        regulatory_category: Regulatory category
+        blinding: Blinding
+        languages: Languages
+        retention_years: Retention years
+        code: Code
+        category: Category
+        permissions: Permissions
+        blinded: Blinded
+        site_scoped: Site scoped
+        roles: Roles
+        decode: Label
+        submission_value: Submission value
+        ct_code: CT code
+        layout: Layout
+        sample_rows: Sample rows
+        summary_items: Summary items
+        order_of: "Order of %{of}"
+        member: "%{of} %{key}"
+        member_attr: "%{member}: %{attr}"
+      expr:
+        or: "%{a} OR %{b}"
+        and: "%{a} AND %{b}"
+        not: "NOT (%{a})"
+        in: "%{a} is one of %{b}"
+        where: "%{a} (rows where %{b})"
+        coded: "%{decode} (%{code})"
+        "null": blank
+        "true": "true"
+        "false": "false"
+        ref: "[%{label}]"
+        other_form: "%{form}: %{label}"
+        event: " (%{event})"
+        functions:
+          is_blank: "%{a} is blank"
+          is_present: "%{a} is entered"
+          abs: "absolute value of %{a}"
+          round: "%{a} rounded to %{b} decimals"
+          pow: "%{a} to the power of %{b}"
+          days_between: "days from %{a} to %{b}"
+          age: "age at %{b} (date of birth %{a})"
+          count: "number of %{a}"
+          sum: "sum of %{a}"
+          study_day: "study day of %{a} (Day 1 = %{b})"
+          in_window: "%{a} is within the visit window"
+          max_freq: "largest count of one value of %{a}"
+          is_unique: "%{a} has no duplicates"
+          this: "%{a} of this row"
+  protocol_documents:
+    title: Protocol originals of %{oid}
+    title_short: Protocol originals
+    none: No originals yet.
+    version: Version
+    kind: Kind
+    date: Date
+    file: File
+    scan: Scan
+    uploaded: Uploaded
+    kinds:
+      protocol: Protocol
+      appendix: Appendix
+    scans:
+      pending: Waiting for scan
+      clean: Scanned
+      infected: Problem found (cannot be used)
+    withdrawn: Withdrawn (%{date}; %{reason})
+    withdraw_reason: Reason for withdrawal (5 characters or more)
+    withdraw_submit: Withdraw
+    upload_title: Register an original
+    upload_hint: Word (.docx) or PDF, up to 100 MB. Registered originals cannot be deleted (withdraw a wrong one).
+    upload_submit: Register
+    upload:
+      kind_invalid: Choose a kind.
+      version_format: The version must start with a letter or digit and use letters, digits, ".", "_" or "-" (up to 20 characters, e.g. 2.0).
+      name_invalid: The file name is not valid.
+      type_invalid: Choose a Word (.docx) or PDF file.
+      empty: The file is empty.
+      too_large: The file is larger than 100 MB.
+      content_mismatch: The file content does not match its extension (PDF or Word).
+      date_invalid: The date is not valid.
+      study_closed: Originals cannot be registered for a closed study.
+      duplicate: An original with the same version, kind and format already exists. Withdraw it first to replace it.
+      done: Registered the original.
+    withdraw:
+      reason_length: The reason for withdrawal must be 5-1000 characters.
+      already: It is already withdrawn.
+      done: Withdrew the original.
+  library:
+    title: CRF library
+    intro: Approved forms (form, codelists, checks) can be built into a study spec (MCP library_list and library_get). Forms are not added to a study from the screen.
+    new_link: Register in the library
+    filter: Status
+    all: All
+    statuses:
+      draft: Waiting for approval
+      approved: Approved
+      rejected: Rejected
+      retired: Retired
+    none: No library forms.
+    form_oid: Form OID
+    version: Version
+    name: Name
+    status: Status
+    registered_at: Registered
+    show_title: CRF library %{label}
+    back: Back to the library
+    description: Description
+    decided_at: Approved or rejected
+    retired_at: Retired
+    content: Content (spec YAML fragment)
+    decide_title: Approve or reject
+    decide_hint: Done by someone other than the registrant. Rejection needs a reason. No electronic signature (record only).
+    approve: Approve
+    reject: Reject
+    comment: Comment (required to reject)
+    decide_submit: Record
+    retire_title: Retire
+    retire_reason: Reason (5 characters or more)
+    retire_submit: Retire
+    new_title: Register in the CRF library
+    new_intro: Register a spec YAML fragment for one form (one entry in forms, the codelists it uses, and checks). origin and source are removed. Checks that refer to other forms, SYS.* or visits are not included.
+    file: YAML file
+    paste: Or paste YAML
+    register_submit: Register
+    register:
+      source_required: Give either a YAML fragment, or a study version and a form.
+      description_too_long: The description must be up to 2000 characters.
+      same_content: A form with the same content is already approved.
+      invalid_fragment: The YAML fragment has errors.
+      form_not_found: The version has no form %{form}.
+      fragment_shape: Use the shape forms (exactly one), codelists and edit_checks.
+      done: Registered %{label} (waiting for approval).
+      excluded: "Checks not included (refer to other forms, SYS.* or visits): %{checks}"
+    decide:
+      not_draft: It is not waiting for approval.
+      own: You cannot approve or reject a form you registered.
+      approved: Approved.
+      rejected: Rejected.
+    retire:
+      not_approved: Only approved forms can be retired.
+      done: Retired.

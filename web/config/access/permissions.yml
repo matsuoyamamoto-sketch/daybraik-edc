@@ -1,0 +1,49 @@
+# 権限の一覧（DS-01 5.1）。アプリの正本。
+#   scope: study = 試験、study_site = 試験・施設（施設を限った付与ができる）、global = 全体（管理者権限だけ）
+#   spec/schema/access_rules.yaml（運用マスタの検査が使う写し）と一致することを spec/config/access_rules_spec.rb で確かめる。
+#   MCP の権限（mcp/schema/tools.yaml）はこの一覧の部分集合であること。
+#   group: 画面で権限を並べる区分（試験の画面のロールの表）。区分の順は groups。画面の説明は言語ファイルの
+#   access.permissions.<権限>、区分の名前は access.permission_groups.<区分>（spec/config/access_rules_spec.rb で確かめる）
+groups: [data, query, sign, export, rand, build, manage, global]
+permissions:
+  study.read: {scope: study_site, group: data}
+  data.view: {scope: study_site, group: data}
+  data.entry: {scope: study_site, group: data}
+  data.read_ai: {scope: study, group: data}
+  query.read: {scope: study_site, group: query}
+  query.raise: {scope: study_site, group: query}
+  query.answer: {scope: study_site, group: query}
+  query.draft: {scope: study, group: query}
+  query.approve_draft: {scope: study, group: query}
+  sdv.record: {scope: study_site, group: data}
+  form.sign: {scope: study_site, group: sign}
+  form.lock: {scope: study_site, group: sign}
+  form.unlock_approve: {scope: study, group: sign}
+  export.blinded: {scope: study, group: export}
+  export.identifiable: {scope: study, group: export}
+  rand.allocate: {scope: study_site, group: rand}
+  rand.unblinded_view: {scope: study, group: rand}
+  rand.emergency_unblind: {scope: study_site, group: rand}
+  rand.list_upload: {scope: study, group: rand}
+  rand.key_open_request: {scope: study, group: rand}
+  rand.key_open_approve: {scope: study, group: rand}
+  spec.define: {scope: study, group: build}
+  spec.review: {scope: study, group: build}
+  uat.test: {scope: study, group: build}
+  check.run: {scope: study, group: build}
+  release.request: {scope: study, group: build}
+  release.approve: {scope: study, group: build}
+  site.manage: {scope: study, group: manage}
+  user.manage: {scope: study_site, group: manage}
+  alert.receive: {scope: study, group: manage}
+  kri.read: {scope: study, group: data}
+  audit.read: {scope: study, group: manage}
+  study.lifecycle: {scope: study, group: manage}
+  study.lifecycle_approve: {scope: study, group: manage}
+  user.admin: {scope: global, group: global}
+  study.create: {scope: global, group: global}
+  library.manage: {scope: global, group: global}
+  audit.read_global: {scope: global, group: global}
+  institution.manage: {scope: global, group: global}
+  archive.manage: {scope: global, group: global}
+  archive.approve: {scope: global, group: global}

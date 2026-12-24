@@ -1,0 +1,110 @@
+# AI に返す値の変換（URS-MCP-007）のテストベクトル
+# 参照実装 mcp/tools/ai_view.py と Rails 実装の両方が、全ケースで expect と同じ結果を返すこと。
+#
+# anchor_cases: 症例ごとの起点の決め方
+# value_cases:  値の変換。anchor は起点の日付（null = 起点なし）
+
+codelists:
+  CL.NY:
+    items:
+      - {code: "Y", decode: {ja: はい, en: "Yes"}}
+      - {code: "N", decode: {ja: いいえ, en: "No"}}
+  CL.SITE:
+    items:
+      - {code: LUNG, decode: {ja: 肺, en: Lung}}
+      - {code: LIVER, decode: {ja: 肝臓, en: Liver}}
+
+anchor_cases:
+  - name: 割付あり・既定（割付日）
+    study_ai: {}
+    has_randomization: true
+    values: {SYS.RANDDT: "2027-01-10", IC.DSSTDAT: "2026-12-20"}
+    expect: {anchor: "2027-01-10", basis: reference}
+  - name: 割付なし・既定（登録日）
+    study_ai: {}
+    has_randomization: false
+    values: {SYS.ENRLDT: "2027-02-01"}
+    expect: {anchor: "2027-02-01", basis: reference}
+  - name: 割付前の症例はフォールバック（同意日）
+    study_ai: {reference_date: SYS.RANDDT, reference_fallback: IC.DSSTDAT}
+    has_randomization: true
+    values: {IC.DSSTDAT: "2026-12-20"}
+    expect: {anchor: "2026-12-20", basis: fallback}
+  - name: 起点もフォールバックもない
+    study_ai: {reference_date: SYS.RANDDT}
+    has_randomization: true
+    values: {IC.DSSTDAT: "2026-12-20"}
+    expect: {anchor: null, basis: none}
+  - name: 項目を起点にする
+    study_ai: {reference_date: IC.DSSTDAT}
+    has_randomization: false
+    values: {IC.DSSTDAT: "2026-12-20", SYS.ENRLDT: "2027-01-05"}
+    expect: {anchor: "2026-12-20", basis: reference}
+
+value_cases:
+  # ---- 日付
+  - {name: 起点当日は Day 1, item: {data_type: date}, anchor: "2027-01-10", value: "2027-01-10", expect: {dy: 1}}
+  - {name: 4 週目, item: {data_type: date}, anchor: "2027-01-10", value: "2027-02-07", expect: {dy: 29}}
+  - {name: 前日は Day -1（Day 0 はない）, item: {data_type: date}, anchor: "2027-01-10", value: "2027-01-09", expect: {dy: -1}}
+  - {name: 起点より前（スクリーニング）, item: {data_type: date}, anchor: "2027-01-10", value: "2026-12-20", expect: {dy: -21}}
+  - {name: 部分日付（年月）, item: {data_type: partial_date}, anchor: "2027-01-10", value: "2027-02", expect: {dy_min: 23, dy_max: 50, precision: month}}
+  - {name: 部分日付（年月）が起点をまたぐ, item: {data_type: partial_date}, anchor: "2027-03-10", value: "2027-03", expect: {dy_min: -9, dy_max: 22, precision: month}}
+  - {name: 部分日付（年月）うるう年の 2 月, item: {data_type: partial_date}, anchor: "2028-01-01", value: "2028-02", expect: {dy_min: 32, dy_max: 60, precision: month}}
+  - {name: 部分日付（年のみ）, item: {data_type: partial_date}, anchor: "2027-01-10", value: "2026", expect: {dy_min: -374, dy_max: -10, precision: year}}
+  - {name: 日付が全部不明, item: {data_type: partial_date}, anchor: "2027-01-10", value: "UNK", expect: {unknown: true}}
+  - {name: 未実施（日付）, item: {data_type: date}, anchor: "2027-01-10", value: null, state: not_done, expect: {not_done: true}}
+  - {name: 未実施（自由記載でも記載の有無ではなく未実施を返す）, item: {data_type: text}, value: null, state: not_done, expect: {not_done: true}}
+  - {name: 未実施でも識別情報は伏せる, item: {data_type: text, identifiable: true}, value: null, state: not_done, expect: {masked: true, reason: identifiable}}
+  - {name: 日時, item: {data_type: datetime}, anchor: "2027-01-10", value: "2027-01-11T08:05", expect: {dy: 2, time: "08:05"}}
+  - {name: 日時の時刻が未入力, item: {data_type: datetime}, anchor: "2027-01-10", value: "2027-01-11", expect: {dy: 2}}
+  - {name: 起点がない症例の日付, item: {data_type: date}, anchor: null, value: "2027-01-11", expect: {masked: true, reason: no_anchor}}
+  - {name: 日付が空欄, item: {data_type: date}, anchor: "2027-01-10", value: null, expect: null}
+  - {name: 日付項目に pass が指定されていても相対日にする, item: {data_type: date, ai_exposure: pass}, anchor: "2027-01-10", value: "2027-01-12", expect: {dy: 3}}
+  - {name: 日付項目の mask, item: {data_type: date, ai_exposure: mask}, anchor: "2027-01-10", value: "2027-01-12", expect: {masked: true, reason: ai_exposure}}
+  - {name: 生年月日（identifiable・mask）, item: {data_type: partial_date, identifiable: true, ai_exposure: mask}, anchor: "2027-01-10", value: "1960-05", expect: {masked: true, reason: identifiable}}
+  # ---- 自由記載
+  - {name: 自由記載は既定で秘匿化, item: {data_type: text}, anchor: "2027-01-10", value: "頭痛", expect: {redacted: true, present: true}}
+  - {name: 自由記載が空欄, item: {data_type: text}, anchor: "2027-01-10", value: "", expect: {redacted: true, present: false}}
+  - {name: identifiable の自由記載は既定で mask, item: {data_type: text, identifiable: true}, anchor: "2027-01-10", value: "山田", expect: {masked: true, reason: identifiable}}
+  - name: pass の自由記載は日付・電話・番号を伏せる
+    item: {data_type: text, ai_exposure: pass}
+    anchor: "2027-01-10"
+    value: "2027/3/15に入院。電話 03-1234-5678、カルテ番号 1234567"
+    expect: "[日付]に入院。電話 [電話]、カルテ番号 [番号]"
+  - name: 和暦・月日・メール
+    item: {data_type: text, ai_exposure: pass}
+    anchor: "2027-01-10"
+    value: "令和9年3月15日に転院（3月20日退院、連絡 taro@example.jp、3/22 再診）"
+    expect: "[日付]に転院（[日付]退院、連絡 [メール]、[日付] 再診）"
+  - name: 年月だけの記載
+    item: {data_type: text, ai_exposure: pass}
+    anchor: "2027-01-10"
+    value: "2026年12月から内服"
+    expect: "[日付]から内服"
+  - name: 医学用語と短い数値はそのまま
+    item: {data_type: text, ai_exposure: pass}
+    anchor: "2027-01-10"
+    value: "Grade 3 の好中球減少（ANC 450/μL）"
+    expect: "Grade 3 の好中球減少（ANC 450/μL）"
+  # ---- 選択肢・数値・時刻
+  - {name: 単一選択, item: {data_type: single_choice, codelist: CL.NY}, anchor: "2027-01-10", value: "Y", expect: {code: "Y", decode: はい}}
+  - {name: 複数選択, item: {data_type: multi_choice, codelist: CL.SITE}, anchor: "2027-01-10", value: [LUNG, LIVER], expect: [{code: LUNG, decode: 肺}, {code: LIVER, decode: 肝臓}]}
+  - {name: 英語の表示, item: {data_type: single_choice, codelist: CL.NY}, lang: en, anchor: "2027-01-10", value: "N", expect: {code: "N", decode: "No"}}
+  - {name: 整数, item: {data_type: integer}, anchor: "2027-01-10", value: 120, expect: 120}
+  - {name: 実数, item: {data_type: float}, anchor: "2027-01-10", value: 36.8, expect: 36.8}
+  - {name: 時刻, item: {data_type: time}, anchor: "2027-01-10", value: "09:30", expect: "09:30"}
+  - {name: 数値の mask, item: {data_type: integer, ai_exposure: mask}, anchor: "2027-01-10", value: 120, expect: {masked: true, reason: ai_exposure}}
+
+# クエリ下書きの文面の検査（query_draft_plan の除外理由）。日付は項目名で示す
+query_text_cases:
+  - {name: 項目名で書いた文面, blinded: true, text: "転帰日が発現日より前になっています。ご確認ください。", expect: []}
+  - {name: 実日付, blinded: false, text: "2027/03/15 の転帰日が発現日より前です。", expect: [real_date_in_text]}
+  - {name: 月日, blinded: false, text: "3月15日の検査値をご確認ください。", expect: [real_date_in_text]}
+  - {name: Day 表記, blinded: false, text: "Day 29 の測定日が許容範囲外です。", expect: [day_in_text]}
+  - {name: D 表記, blinded: false, text: "D-3 の検査値をご確認ください。", expect: [day_in_text]}
+  - {name: 第 n 日, blinded: false, text: "第15日の来院記録がありません。", expect: [day_in_text]}
+  - {name: 検査名の CD4 や Grade は問題なし, blinded: true, text: "CD4 陽性細胞数と Grade 3 の記載をご確認ください。", expect: []}
+  - {name: 盲検試験で群に触れる, blinded: true, text: "プラセボ群では通常みられない事象です。", expect: [blinded_term]}
+  - {name: 盲検試験で群名（spec の arms）, blinded: true, arm_terms: [低用量群, High dose], text: "低用量群として妥当か確認してください。", expect: [blinded_term]}
+  - {name: 非盲検試験なら群名は可, blinded: false, arm_terms: [低用量群], text: "低用量群の規定用量と異なります。", expect: []}
+  - {name: 複数の問題, blinded: true, text: "Day 8（2027-01-17）の実薬投与量をご確認ください。", expect: [real_date_in_text, day_in_text, blinded_term]}

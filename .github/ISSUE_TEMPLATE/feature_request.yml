@@ -1,0 +1,30 @@
+name: 要望
+description: ほしい機能、使いにくいところ、文書に足してほしいこと など
+body:
+  - type: markdown
+    attributes:
+      value: |
+        個人で開発しています。返事や対応を約束することはできませんが、要望は歓迎します。
+        コードの提供（プルリクエスト）は、今は受け付けていません。直し方の案は、ここに文章で書いてください。
+  - type: checkboxes
+    id: no-real-data
+    attributes:
+      label: 実在の情報を含めていないことの確認
+      description: Issues はだれでも読めます。例は、架空のデータで書いてください。
+      options:
+        - label: 実在の患者・試験・施設の情報や、それが写ったスクリーンショットを含めていません
+          required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: 要望内容
+      description: できるようになってほしいことを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景・用途
+      description: だれが、どんなときに使うか。今はどうしているか。
+    validations:
+      required: true

@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://edc.example.local/schema/study_spec/0.1",
+  "title": "MCP-EDC Study Specification v0.1",
+  "description": "試験定義（CRF・Visit・コードリスト・エディットチェック・割付設計・ロール）を記述するスペックファイルのスキーマ。参照整合性（存在しない OID の参照など）は spec_lint.py で別途検証する。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec_version", "study", "codelists", "events", "forms"],
+  "properties": {
+    "spec_version": { "const": "0.1" },
+    "study": { "$ref": "#/$defs/Study" },
+    "codelists": { "type": "array", "items": { "$ref": "#/$defs/Codelist" } },
+    "events": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Event" } },
+    "forms": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Form" } },
+    "edit_checks": { "type": "array", "items": { "$ref": "#/$defs/EditCheck" } },
+    "randomization": { "$ref": "#/$defs/Randomization" },
+    "randomizations": { "$ref": "#/$defs/Randomizations" },
+    "roles": {
+      "type": "array", "minItems": 1, "maxItems": 100, "items": { "$ref": "#/$defs/Role" },
+      "description": "試験のロール（DS-01 5.2、design/open_items.md OI-A11）。公開（UAT 展開・本番の承認）のときに EDC のロールへ写す。省くと、試験の作成時に入る標準のロール（standard_roles.yaml）のまま変えない。書くなら標準のロールもすべて書く（使わないものは retired）"
+    }
+  },
+
+  "$defs": {
+    "LocalizedText": {
+      "description": "文字列（日本語のみ）又は {ja, en} の多言語テキスト",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object", "additionalProperties": false, "required": ["ja"],
+          "properties": { "ja": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "Expression": {
+      "description": "EC-DSL の式（文法は study_spec_guide.md 参照）",
+      "type": "string", "minLength": 1
+    },
+    "ItemRef": {
+      "description": "FORM.ITEM 形式の項目参照",
+      "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,7}\\.[A-Z][A-Z0-9_]{0,31}$"
+    },
+    "Source": {
+      "description": "プロトコル上の出典（トレーサビリティ）",
+      "type": "object", "additionalProperties": false, "required": ["section"],
+      "properties": {
+        "document": { "type": "string", "default": "protocol" },
+        "version": { "type": "string" },
+        "section": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "Origin": {
+      "description": "生成元。AI が生成した要素は ai とし、レビュー前の反映を防ぐ（URS-PRT-005）",
+      "type": "string", "enum": ["human", "ai"]
+    },
+
+    "Study": {
+      "type": "object", "additionalProperties": false,
+      "required": ["oid", "name", "protocol", "regulatory_category", "blinding", "languages"],
+      "properties": {
+        "oid": { "type": "string", "pattern": "^[A-Z][A-Z0-9_-]{1,19}$" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "phase": { "type": "string", "enum": ["I", "I/II", "II", "II/III", "III", "IV", "NA"] },
+        "protocol": {
+          "type": "object", "additionalProperties": false, "required": ["number", "version"],
+          "properties": {
+            "number": { "type": "string" },
+            "title": { "$ref": "#/$defs/LocalizedText" },
+            "version": { "type": "string" },
+            "date": { "type": "string", "format": "date" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$",
+                        "description": "spec を作った本文の原本の SHA-256（MCP の protocol_get が返す値）。EDC に登録した使用可の本文と照らす（違えば警告・公開の前提条件。DS-03 9 章）" },
+            "file": { "type": "string", "description": "S3 上の原本キー又はファイル名" }
+          }
+        },
+        "regulatory_category": { "type": "string", "enum": ["gcp", "non_gcp"] },
+        "blinding": { "type": "string", "enum": ["open", "single_blind", "double_blind"] },
+        "languages": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "type": "string", "enum": ["ja", "en"] }, "contains": { "const": "ja" }
+        },
+        "retention_years": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "subjects": {
+          "type": "object", "additionalProperties": false,
+          "description": "症例の登録と終了の扱い（DS-05 3 章、7 章）",
+          "properties": {
+            "registration": {
+              "type": "string", "enum": ["after_consent", "after_eligibility"], "default": "after_consent",
+              "description": "EDC に症例を登録する時点。after_consent = 同意取得後（スクリーニング中から登録し、適格性の確認で組み入れ）、after_eligibility = 適格性の確認後（登録した時点で組み入れ）。登録日が SYS.ENRLDT"
+            },
+            "withdrawal_data": {
+              "type": "string", "enum": ["retain", "exclude"], "default": "retain",
+              "description": "同意撤回した症例の撤回前のデータの扱い（URS-REG-005）。retain = 使う、exclude = 解析・AI 提供から除外する印を付ける"
+            },
+            "consent_date": {
+              "$ref": "#/$defs/ItemRef",
+              "description": "同意取得日の項目（date 型。繰り返さない 1 つの Visit のフォーム）。症例の詳細の「症例の情報」に読み取り専用で出す（状態は変えない。DS-05 4.2）"
+            },
+            "treatment_end": {
+              "$ref": "#/$defs/ItemRef",
+              "description": "治療終了日の項目（date 型。繰り返さない 1 つの Visit のフォーム）。このフォームを入力完了にすると状態が「治療終了（観察中）」になり、取り消すと戻る（割付のある試験では割付の後。DS-05 4.2）"
+            },
+            "observation_end": {
+              "type": "object", "additionalProperties": false, "required": ["date", "reason", "completed"],
+              "description": "観察終了のフォーム。入力完了にすると状態が完了か中止になり、観察終了日が入る（取り消すと戻る。画面では完了・中止にできない。DS-05 4.2）",
+              "properties": {
+                "date": { "$ref": "#/$defs/ItemRef", "description": "観察終了日の項目（date 型。繰り返さない 1 つの Visit のフォーム）" },
+                "reason": { "$ref": "#/$defs/ItemRef", "description": "終了理由の項目（single_choice。date と同じフォーム）" },
+                "completed": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 },
+                               "description": "完了とする終了理由のコード（ほかのコードは中止）" },
+                "withdrawal_date": { "$ref": "#/$defs/ItemRef",
+                                     "description": "同意撤回日の項目（date 型。date と同じフォーム。任意）。中止のときだけ症例の同意撤回日に入る" }
+              }
+            }
+          }
+        },
+        "visit_schedule": {
+          "type": "object", "additionalProperties": false,
+          "description": "Visit の予定（DS-05 7.2）。許容範囲の 7 日前から「もうすぐ」、許容範囲の中は「実施できる」、許容範囲の後は「入力待ち」、入力期限（許容範囲の終わり＋entry_grace_days）を過ぎてもフォームがすべて入力完了でなければ「期限切れ」",
+          "properties": {
+            "entry_grace_days": { "type": "integer", "minimum": 0, "maximum": 90, "default": 14,
+                                  "description": "入力の猶予日数（許容範囲の終わりから入力期限まで）。省略時は 14 日" }
+          }
+        },
+        "ai": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "reference_date": {
+              "$ref": "#/$defs/ItemRef",
+              "description": "相対日（Day 表記）変換の起点（Day 1）。システム値（SYS.RANDDT 割付日 / SYS.ENRLDT 登録日）又は date 型の項目。省略時は、randomization があれば SYS.RANDDT、なければ SYS.ENRLDT（URS-MCP-007）"
+            },
+            "reference_fallback": {
+              "$ref": "#/$defs/ItemRef",
+              "description": "起点が未確定の症例（割付前・スクリーニング脱落など）で代わりに使う起点。システム値又は date 型の項目"
+            }
+          }
+        },
+        "signatures": {
+          "type": "object", "additionalProperties": false,
+          "description": "責任医師の電子署名（DS-10 3 章）。省略時は regulatory_category が gcp なら症例単位で使い、non_gcp なら使わない",
+          "properties": {
+            "enabled": { "type": "boolean", "description": "署名を使うか。省略時は gcp = true、non_gcp = false" },
+            "level": { "type": "string", "enum": ["subject", "form"], "default": "subject",
+                       "description": "署名の単位。subject = 症例ごとに 1 回（全フォーム）、form = forms に挙げたフォームごと" },
+            "forms": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,7}$" },
+                       "description": "level: form のときに署名するフォームの OID（1 つ以上。level: subject では書かない）" }
+          },
+          "allOf": [
+            { "if": { "properties": { "level": { "const": "form" } }, "required": ["level"] },
+              "then": { "required": ["forms"], "properties": { "forms": { "minItems": 1 } } },
+              "else": { "not": { "required": ["forms"] } } }
+          ]
+        },
+        "sdv": {
+          "type": "object", "additionalProperties": false,
+          "description": "SDV（DS-10 5 章）。対象はフォーム・項目の sdv: true と、各施設の最初の full_first_subjects 例の全項目",
+          "properties": {
+            "enabled": { "type": "boolean", "description": "SDV を使うか。省略時は gcp = true、non_gcp = false" },
+            "full_first_subjects": { "type": "integer", "minimum": 0, "maximum": 1000, "default": 0,
+                                     "description": "各施設で登録順に最初の n 例（テスト症例を除く）は全項目を SDV の対象にする" }
+          }
+        }
+      }
+    },
+
+    "Retired": {
+      "description": "使用終了。公開版の更新で廃止した要素に付ける（削除の代わり）。入力済みの値は表示・エクスポートに残し、新規入力では表示しない（基本設計書 2.4）",
+      "type": "object", "additionalProperties": false, "required": ["reason"],
+      "properties": {
+        "protocol_version": { "type": "string", "description": "使用終了の根拠となったプロトコルの版（例: 2.0）" },
+        "reason": { "$ref": "#/$defs/LocalizedText", "description": "使用終了の理由" },
+        "replaced_by": {
+          "type": ["string", "integer"],
+          "description": "後継。項目: 同じフォームの項目 OID（別フォームなら FORM.ITEM）、選択肢: 同じコードリストのコード、フォーム: フォーム OID、Visit: イベント OID"
+        }
+      }
+    },
+
+    "Codelist": {
+      "type": "object", "additionalProperties": false, "required": ["oid", "name", "data_type", "items"],
+      "properties": {
+        "oid": { "type": "string", "pattern": "^CL\\.[A-Z0-9_]+$" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "data_type": { "type": "string", "enum": ["text", "integer"] },
+        "cdisc_ct": {
+          "type": "object", "additionalProperties": false, "required": ["codelist_code"],
+          "properties": {
+            "codelist_code": { "type": "string", "pattern": "^C[0-9]+$" },
+            "version": { "type": "string" },
+            "extensible": { "type": "boolean" }
+          }
+        },
+        "items": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["code", "decode"],
+            "properties": {
+              "code": { "type": ["string", "integer"] },
+              "decode": { "$ref": "#/$defs/LocalizedText" },
+              "submission_value": { "type": "string", "description": "SDTM 提出値（aCRF に併記）。省略時は code" },
+              "ct_code": { "type": "string", "pattern": "^C[0-9]+$" },
+              "retired": { "$ref": "#/$defs/Retired" }
+            }
+          }
+        }
+      }
+    },
+
+    "Event": {
+      "type": "object", "additionalProperties": false, "required": ["oid", "name", "type", "forms"],
+      "properties": {
+        "oid": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,19}$" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "type": { "type": "string", "enum": ["scheduled", "unscheduled", "log", "follow_up"],
+                  "description": "log は AE・CM 等、Visit に属さない記録用のイベント" },
+        "repeating": { "type": "boolean", "default": false },
+        "max_repeats": { "type": "integer", "minimum": 1 },
+        "allow_after_end": {
+          "type": "boolean",
+          "description": "症例の終了（完了・中止・スクリーニング脱落）の後に新しく開けるイベントか（DS-05 7 章）。省略時は type が follow_up・log なら true、それ以外は false。治療終了時・中止時の Visit には true を書く。同意撤回の症例では follow_up は開けない"
+        },
+        "visitnum": { "type": "number", "description": "SDTM VISITNUM" },
+        "window": {
+          "type": "object", "additionalProperties": false, "required": ["anchor", "target_day"],
+          "properties": {
+            "anchor": { "type": "string", "description": "起点の日付（Day 1）。システム値（SYS.RANDDT 割付日 / SYS.ENRLDT 登録日）又は date 型の項目（FORM.ITEM。繰り返さない 1 つの Visit のフォーム。例: 治療終了日）。Visit の予定（DS-05 7.2）と in_window() がこの日を Day 1 とする" },
+            "target_day": { "type": "integer", "description": "予定日（試験日。Day 1 が起点で Day 0 はない。例: 4 週目 = 29）" },
+            "minus": { "type": "integer", "minimum": 0, "default": 0 },
+            "plus": { "type": "integer", "minimum": 0, "default": 0 },
+            "interval_days": { "type": "integer", "minimum": 1, "description": "繰り返しイベントの間隔（日）。n 回目の予定日 = target_day + (n - 1) × interval_days" }
+          }
+        },
+        "forms": {
+          "type": "array", "uniqueItems": true,
+          "description": "この Visit で使うフォーム。要素はフォーム OID か、この Visit だけで使用終了にしたフォーム {form, retired}（プロトコル改訂で特定の Visit の評価をやめる。DS-03 6.2）。空（forms: []）にできるのは割付の Visit（randomization.trigger_event）だけ（spec の検査。DS-03 7.1）",
+          "items": { "oneOf": [
+            { "type": "string" },
+            { "type": "object", "additionalProperties": false, "required": ["form", "retired"],
+              "properties": { "form": { "type": "string" }, "retired": { "$ref": "#/$defs/Retired" } } }
+          ] }
+        },
+        "retired": { "$ref": "#/$defs/Retired" },
+        "source": { "$ref": "#/$defs/Source" }
+      }
+    },
+
+    "SdtmAnnotation": {
+      "description": "aCRF 注釈。domain+variable（必要に応じ when）、又は SUPP-- の QNAM",
+      "type": "object", "additionalProperties": false, "required": ["domain", "variable"],
+      "properties": {
+        "domain": { "type": "string", "pattern": "^(SUPP)?[A-Z]{2}$" },
+        "variable": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,7}$" },
+        "when": { "type": "string", "description": "例: VSTESTCD = SYSBP" },
+        "qnam": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,7}$", "description": "SUPP-- の場合の QNAM" },
+        "fixed": {
+          "description": "CRF 上で固定の値（印字された単位など）。変数名 → 提出値。例: {LBORRESU: g/dL}",
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Z][A-Z0-9]{0,7}$" },
+          "additionalProperties": { "type": ["string", "number"] }
+        }
+      },
+      "if": { "properties": { "domain": { "pattern": "^SUPP" } } },
+      "then": { "required": ["qnam"], "properties": { "variable": { "const": "QVAL" } } }
+    },
+
+    "Item": {
+      "type": "object", "additionalProperties": false, "required": ["oid", "label", "data_type"],
+      "properties": {
+        "oid": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,31}$",
+                 "description": "フォーム内で一意。SAS の変数名の上限の 32 文字以内。CDASHIG・CT の標準の名前（cdash 属性に書く）か、ドメイン＋語幹（spec ガイド 4.1）" },
+        "label": { "$ref": "#/$defs/LocalizedText" },
+        "data_type": {
+          "type": "string",
+          "enum": ["text", "integer", "float", "date", "partial_date", "datetime", "time", "single_choice", "multi_choice"]
+        },
+        "length": { "type": "integer", "minimum": 1, "maximum": 4000 },
+        "significant_digits": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "allow_unknown": {
+          "type": "string",
+          "enum": ["day", "month_day"],
+          "description": "partial_date の項目で許す不明の範囲。day は日だけ（2027-03-UN）、month_day は月と日も（2027-UN-UN）。省略時は day。partial_date 以外には書けない（lint エラー）"
+        },
+        "codelist": { "type": "string", "pattern": "^CL\\.[A-Z0-9_]+$" },
+        "unit": { "$ref": "#/$defs/LocalizedText", "description": "表示単位（例: kg, mmHg）" },
+        "range": {
+          "type": "object", "additionalProperties": false,
+          "description": "ハードレンジ（範囲外は保存不可）。ソフトレンジはエディットチェックで定義",
+          "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+        },
+        "required": { "type": "boolean", "default": false },
+        "show_if": { "$ref": "#/$defs/Expression", "description": "条件付き表示（スキップロジック）" },
+        "derivation": { "$ref": "#/$defs/Expression", "description": "自動計算項目（入力不可）" },
+        "control": {
+          "type": "string", "enum": ["auto", "text", "textarea", "radio", "dropdown", "checkbox"],
+          "default": "auto", "description": "画面と CRF 見本の入力方式。auto はデータ型から決定"
+        },
+        "help": { "$ref": "#/$defs/LocalizedText" },
+        "identifiable": { "type": "boolean", "default": false },
+        "ai_exposure": {
+          "type": "string", "enum": ["pass", "mask", "relative_date", "redact"],
+          "description": "MCP で AI に返す際の扱い。省略時はデータ型から決定（日付→relative_date、自由記載→redact）"
+        },
+        "cdash": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,31}$", "description": "CDASHIG の変数名か CT の検査コード（標準の名前）。書いた項目は OID と同じにする（違えば lint の警告）" },
+        "sdtm": { "type": "array", "items": { "$ref": "#/$defs/SdtmAnnotation" } },
+        "not_submitted": { "type": "boolean", "default": false, "description": "aCRF に [NOT SUBMITTED] と表示" },
+        "sdv": { "type": "boolean", "default": false, "description": "SDV の対象（DS-10 5.1）。study.sdv で SDV を使う試験だけで効く" },
+        "cutoff_date": {
+          "description": "データの出力のカットオフの基準の日付（DS-12 決定 24）。日付の項目（date / partial_date / datetime）だけ。true はデータセットの基準の日付で、ほかの基準の日付の items にない項目に対応する（データセットに 1 つまで）。{items: [...]} は自分と並べた項目（同じデータセットの項目 OID）に対応する",
+          "oneOf": [
+            { "const": true },
+            { "type": "object", "additionalProperties": false, "required": ["items"],
+              "properties": { "items": { "type": "array", "minItems": 1, "uniqueItems": true,
+                                         "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,31}$" } } } }
+          ]
+        },
+        "cutoff_end": {
+          "description": "カットオフの終了の日付（DS-12 決定 24）。日付の項目だけ。カットオフより後なら出力で空にして継続中の印（CUTONGO）を付け、set の項目（同じデータセット）を値で置き換える。DB の値は変えない",
+          "oneOf": [
+            { "const": true },
+            { "type": "object", "additionalProperties": false,
+              "properties": { "set": { "type": "object", "minProperties": 1,
+                                       "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]{0,31}$" },
+                                       "additionalProperties": { "type": ["string", "number"] } } } }
+          ]
+        },
+        "retired": { "$ref": "#/$defs/Retired" },
+        "source": { "$ref": "#/$defs/Source" },
+        "origin": { "$ref": "#/$defs/Origin" }
+      },
+      "allOf": [
+        { "if": { "properties": { "data_type": { "enum": ["single_choice", "multi_choice"] } } },
+          "then": { "required": ["codelist"] } },
+        { "if": { "properties": { "data_type": { "const": "text" } } },
+          "then": { "required": ["length"] } },
+        { "if": { "required": ["identifiable"], "properties": { "identifiable": { "const": true } } },
+          "then": { "properties": { "ai_exposure": { "enum": ["mask", "relative_date", "redact"] } } } },
+        { "not": { "required": ["sdtm", "not_submitted"], "properties": { "not_submitted": { "const": true } } } }
+      ]
+    },
+
+    "ItemGroup": {
+      "type": "object", "additionalProperties": false, "required": ["oid", "items"],
+      "properties": {
+        "oid": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,19}$" },
+        "label": { "$ref": "#/$defs/LocalizedText", "description": "セクション見出し" },
+        "repeating": { "type": "boolean", "default": false, "description": "繰り返し行（ログ形式）" },
+        "layout": { "type": "string", "enum": ["vertical", "table"], "default": "vertical" },
+        "sample_rows": { "type": "integer", "minimum": 1, "maximum": 20, "default": 3,
+                         "description": "CRF 見本で描画する空行数（repeating の場合）" },
+        "summary_items": { "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true,
+                           "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,31}$" },
+                           "description": "入力画面でたたんだ行の要約に出す項目の OID（repeating の場合。省略時は初めの 3 項目）" },
+        "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Item" } }
+      }
+    },
+
+    "Form": {
+      "type": "object", "additionalProperties": false, "required": ["oid", "name", "item_groups"],
+      "properties": {
+        "oid": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,7}$" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "domains": {
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z]{2}$" },
+          "description": "aCRF の上部に表示するドメイン（例: AE = Adverse Events）"
+        },
+        "instructions": { "$ref": "#/$defs/LocalizedText" },
+        "item_groups": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ItemGroup" } },
+        "sdv": { "type": "boolean", "default": false, "description": "フォームの全項目を SDV の対象にする（DS-10 5.1）" },
+        "retired": { "$ref": "#/$defs/Retired" },
+        "source": { "$ref": "#/$defs/Source" },
+        "origin": { "$ref": "#/$defs/Origin" }
+      }
+    },
+
+    "EditCheck": {
+      "type": "object", "additionalProperties": false,
+      "required": ["oid", "target", "assert", "message"],
+      "properties": {
+        "oid": { "type": "string", "pattern": "^EC\\.[A-Z0-9_]+\\.[0-9]{3}$" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "category": { "type": "string", "enum": ["range", "required", "consistency", "cross_form", "cross_visit", "protocol", "visit_window"] },
+        "target": { "$ref": "#/$defs/ItemRef", "description": "クエリを付ける項目" },
+        "condition": { "$ref": "#/$defs/Expression", "description": "前提条件。真のときだけ assert を評価" },
+        "assert": { "$ref": "#/$defs/Expression", "description": "満たすべき条件。偽ならクエリを発行" },
+        "message": { "$ref": "#/$defs/LocalizedText" },
+        "run_on": {
+          "type": "array", "uniqueItems": true, "default": ["entry", "batch"],
+          "items": { "type": "string", "enum": ["entry", "batch"] }
+        },
+        "active": { "type": "boolean", "default": true },
+        "deviation": {
+          "type": "boolean", "default": false,
+          "description": "true の場合、クエリで値が正しいと確認された（データを変更せずにクエリを閉じた）時点で逸脱一覧に載せる。Visit ウィンドウのチェックで使う"
+        },
+        "tests": {
+          "type": "array",
+          "description": "UAT で実行するテストケース（URS-EC-005）。pass と fail の両方を含めること",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["data", "expect"],
+            "properties": {
+              "name": { "type": "string" },
+              "data": {
+                "type": "object",
+                "description": "キーは FORM.ITEM 又は FORM.ITEM@EVENT（システム値は SYS.RANDDT 等）。繰り返し項目は配列で与える",
+                "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]{1,7}\\.[A-Z][A-Z0-9_]{0,31}(@[A-Z][A-Z0-9_]{0,19})?$" }
+              },
+              "event": { "type": "string", "description": "評価する Visit（イベント OID）。in_window() のテストで指定する" },
+              "repeat": { "type": "integer", "minimum": 1, "default": 1, "description": "繰り返しイベントの何回目か" },
+              "row": { "type": "integer", "minimum": 1, "description": "評価する行（1 始まり）。target が繰り返し項目で、データを全行のリストで与える場合に指定する。this() を使うチェックでは必須" },
+              "expect": { "type": "string", "enum": ["pass", "fail", "skip"] }
+            }
+          }
+        },
+        "source": { "$ref": "#/$defs/Source" },
+        "origin": { "$ref": "#/$defs/Origin" }
+      }
+    },
+
+    "Role": {
+      "type": "object", "additionalProperties": false, "required": ["code", "name", "permissions"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,29}$" },
+        "name": { "$ref": "#/$defs/LocalizedText" },
+        "permissions": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z_]+\\.[a-z_]+$" },
+          "description": "DS-01 5.1 の権限のうち、範囲が「試験」か「試験・施設」のもの"
+        },
+        "blinded": { "type": "boolean", "default": true, "description": "盲検ロールか。rand.unblinded_view を持つなら false" },
+        "site_scoped": {
+          "type": "boolean", "default": false,
+          "description": "施設を指定して付与するロールか（MCP の role_list の site_scoped）。true なら付与に施設が必須で、権限はすべて範囲「試験・施設」"
+        },
+        "retired": { "$ref": "#/$defs/Retired", "description": "使用終了。ロールを無効にする（付与は残るが効かない）。ロールは消さない" }
+      }
+    },
+
+    "Randomization": {
+      "description": "割付が 1 つの試験の割付（割付の id は R1）。複数のとき（群ごとの割付）は randomizations に書く（DS-09 決定 22）",
+      "$ref": "#/$defs/RandomizationCore", "unevaluatedProperties": false
+    },
+
+    "Randomizations": {
+      "description": "複数の割付（DS-09 決定 22・23。2026-12-17）。症例の群（コホート・パート）ごとの割付（群は CRF の項目 cohort_item の値で決まる）と、同じ症例の再割付（2 段目から。target で対象を書く）。群に分けない試験は cohort_item を省き、1 段目の割付を 1 つにする。randomization とは一緒に書けない",
+      "type": "object", "additionalProperties": false,
+      "required": ["list"],
+      "properties": {
+        "cohort_item": { "$ref": "#/$defs/ItemRef",
+                         "description": "症例の群の項目（繰り返さないグループの single_choice の項目。値のコードが群）" },
+        "fixed_arms": {
+          "type": "array",
+          "description": "割付のない群の決まった群（出力の ARMCD・ARM に入る）。書かない群の症例の群は空",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["cohort", "code", "name"],
+            "properties": {
+              "cohort": { "type": "string", "minLength": 1, "description": "群の項目の値（コード）" },
+              "code": { "type": "string", "pattern": "^[A-Z0-9]{1,8}$" },
+              "name": { "$ref": "#/$defs/LocalizedText" }
+            }
+          }
+        },
+        "list": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/RandomizationEntry" } }
+      }
+    },
+
+    "RandomizationEntry": {
+      "description": "複数の割付の 1 つ。id は出力・画面で割付を見分ける名前",
+      "$ref": "#/$defs/RandomizationCore", "unevaluatedProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{0,7}$" },
+        "stage": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1,
+                   "description": "段（1 段目は群ごとの割付、2 段目からは同じ症例の再割付。5 段まで。DS-09 決定 23）" },
+        "cohorts": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 },
+                     "description": "この割付で割り付ける群（群の項目の値）。1 段目の割付で、cohort_item があるときだけ" },
+        "target": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "description": "再割付（2 段目から）の対象。書かなければ前の段に割り付けたすべての症例。両方を書けば両方に当たる症例",
+          "properties": {
+            "arms": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z0-9]{1,8}$" },
+                      "description": "前の段（直前の段）の群のコード" },
+            "condition": { "$ref": "#/$defs/Expression",
+                           "description": "1 つの項目の条件（割付因子の水準の条件と同じ形: 「項目 比較 定数」を and でつなぐか「項目 in [定数, ...]」。入力完了の値）" }
+          }
+        }
+      }
+    },
+
+    "RandomizationCore": {
+      "description": "割付の設計情報のみ。割付表・乱数シードはここに書けない（URS-RND-010）。method: list の割付表は非盲検統計担当者が別に登録する（DS-09 7 章）",
+      "type": "object",
+      "required": ["method", "trigger_event", "arms"],
+      "properties": {
+        "method": { "type": "string", "enum": ["permuted_block", "stratified_block", "minimization", "list"] },
+        "trigger_event": { "type": "string" },
+        "eligibility_form": { "type": "string" },
+        "arms": {
+          "type": "array", "minItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["code", "name", "ratio"],
+            "properties": {
+              "code": { "type": "string", "pattern": "^[A-Z0-9]{1,8}$" },
+              "name": { "$ref": "#/$defs/LocalizedText" },
+              "ratio": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "block_sizes": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 2 }, "uniqueItems": true,
+                         "description": "各サイズは割付比の合計の倍数。可変ブロックでは新しいブロックごとに等確率で選ぶ" },
+        "factors": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["item"],
+            "properties": {
+              "item": { "$ref": "#/$defs/ItemRef",
+                        "description": "繰り返さないグループの項目（FORM.ITEM）、施設（SYS.SITE）、又は 2 段目からの割付で前の段の群（SYS.ARMCD は 1 段目、SYS.ARMCD2 は 2 段目…。DS-09 決定 23）。ほかのシステム値は使えない" },
+              "weight": { "type": "number", "exclusiveMinimum": 0, "default": 1 },
+              "levels": {
+                "type": "array", "minItems": 2,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["code", "condition"],
+                  "properties": {
+                    "code": { "type": "string", "minLength": 1, "pattern": "^[^|]+$" },
+                    "condition": { "$ref": "#/$defs/Expression",
+                                   "description": "その因子の項目だけを使う「項目 比較 定数」を and でつないだもの、又は「項目 in [定数, ...]」（DS-09 4.2）" }
+                  }
+                },
+                "description": "連続値を区分する場合の水準定義。省略時はコードリストの各値を水準とする"
+              }
+            }
+          }
+        },
+        "minimization": {
+          "type": "object", "additionalProperties": false, "required": ["p_best"],
+          "properties": {
+            "imbalance": { "type": "string", "enum": ["range", "variance", "marginal_sum"], "default": "range" },
+            "p_best": { "type": "number", "exclusiveMinimum": 0.5, "maximum": 1,
+                        "description": "不均衡が最小の群を選ぶ確率（ランダム要素）" }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "method": { "const": "minimization" } } },
+          "then": { "required": ["factors", "minimization"] } },
+        { "if": { "properties": { "method": { "enum": ["permuted_block", "stratified_block"] } } },
+          "then": { "required": ["block_sizes"] } },
+        { "if": { "properties": { "method": { "const": "stratified_block" } } },
+          "then": { "required": ["factors"] } },
+        { "if": { "properties": { "method": { "enum": ["minimization", "list"] } } },
+          "then": { "not": { "required": ["block_sizes"] } } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# 職務分離（DS-01 5.5）。アプリの正本。同じ利用者が同じ試験で、left のどれかと right のどれかを両方持てない。
+#   付与のとき（Access::Grant）に、すでに持っている付与と新しい付与を合わせた権限で判定する（SOD_VIOLATION）。
+#   spec/schema/access_rules.yaml と一致することを spec/config/access_rules_spec.rb で確かめる。
+sod:
+  - {left: [spec.define], right: [release.approve], reason: 定義の作成者と公開の承認者を分ける}
+  - {left: [rand.unblinded_view], right: [data.entry, query.raise, query.draft, data.read_ai, sdv.record], reason: 非盲検の担当者をデータの入力・確認から外す}
+
+# 施設単位のロールと試験全体の付与（DS-01 5.5。2026-12-16 のユーザーの決定）。同じ利用者が同じ試験で、施設単位のロール
+# （site_scoped）の付与と、施設を限らない付与を両方は持てない。ただし、施設を限らない付与のロールの権限が observe_only の
+# 中だけ（研究事務局のように進み具合を見るだけ）なら持てる。施設を限って付与したロール（相互モニタリングの MONITOR など）は数えない。
+#   付与のとき（Access::Grant）に判定する（SOD_VIOLATION）。
+site_role_exclusive:
+  observe_only: [study.read, query.read, kri.read]
+  reason: 施設の担当者に試験全体の管理・承認を兼ねさせない

@@ -1,0 +1,280 @@
+# Wording for queries (DS-07). Japanese is in queries.ja.yml (keep the keys in step. spec/config/locales_spec.rb)
+en:
+  queries:
+    title: Queries
+    intro: Queries are raised per item. Select a row to open the conversation panel on the right.
+    event_repeat: "%{name} (#%{n})"
+    origins:
+      system: System
+      dm: DM
+      monitor: Monitor
+      ai_draft: AI draft
+    statuses:
+      open: Open
+      answered: Answered
+      closed: Closed
+      cancelled: Cancelled
+    close_kinds:
+      auto: Closed automatically
+      data_correct: Data is correct
+      resolved: Closed after review
+    kinds:
+      raise: Raised
+      answer: Answer
+      requery: Re-query
+      close: Close
+      cancel: Cancel
+    value_empty: (no value)
+    value_not_done: Not done
+    filters:
+      open: Open
+      answered: Awaiting review (answered)
+      unresolved: Unresolved (all)
+      closed: Closed or cancelled
+      all: All
+    raised: Query %{label} was raised.
+    done:
+      answer: Query %{label} was answered.
+      requery: Query %{label} was re-queried.
+      resolve: Query %{label} was closed.
+      data_correct: Query %{label} was closed as "data is correct".
+      cancel: Query %{label} was cancelled.
+    answer_reminder: This form has %{n} open queries. If you corrected an item with a query, also write an answer.
+    warnings:
+      day_in_text: The text contains a study day (such as Day n). Sites do not know study days; refer to dates by item name (such as onset date).
+      blinded_term: The text contains words about treatment arms or allocation (blinded study). Check that it does not unblind the site.
+    errors:
+      text_length: Enter the query text in %{min} to %{max} characters.
+      site_closed: Queries cannot be raised or answered for this subject because of the site status.
+      confirm_warnings: Review the warnings about the text before raising the query.
+      target_not_found: The item cannot be found (queries cannot be raised on removed rows or on groups with no saved values).
+      unknown_action: The action is not valid.
+      body_length:
+        answer: Enter the answer in %{min} to %{max} characters.
+        requery: Enter the re-query in %{min} to %{max} characters.
+        resolve: Enter a comment in %{min} to %{max} characters.
+        data_correct: Enter the reason in %{min} to %{max} characters.
+        cancel: Enter the reason for cancelling in %{min} to %{max} characters.
+      closed: This query is closed.
+      not_open: Only open queries can be answered (someone may have answered it first; reload the panel).
+      not_answered: Only answered queries can be re-queried.
+      system_cancel: System queries cannot be cancelled (the site corrects the data, or close it as "data is correct").
+      data_correct_manual: '"Data is correct" applies only to system queries.'
+      outcome_changed: The edit check result has changed. Reload the panel.
+    csv:
+      label: Number
+      number: MCP ID
+      subject_no: Subject
+      site_code: Site
+      event: Visit
+      form: Form
+      item: Item
+      row: Row
+      origin_label: Origin
+      status_label: Status
+      age_days: Days open
+      raised_at: Raised at
+      answered_at: Last answered at
+      closed_at: Closed at
+      check: Check
+      text: Text
+    index:
+      status: Status
+      site: Site
+      origin: Origin
+      form: Form
+      subject: Subject
+      subject_placeholder: Starts with
+      min_age: Days open
+      min_age_placeholder: n days or more
+      search: Filter
+      csv: CSV
+      empty: No queries match the filters.
+      clear_filters: Clear filters
+      more_filters: More filters
+      total: "%{n} queries"
+      col_label: Number
+      col_subject: Subject
+      col_target: Visit, form and item
+      col_text: Text
+      col_origin: Origin
+      col_status: Status
+      col_age: Age
+      age_days: "%{n} d"
+      row: "Row %{n}"
+    panel:
+      title_item: "Queries on %{item}"
+      loading: Loading…
+      load_failed: The queries could not be loaded.
+      none: This item has no queries.
+      mcp_id: MCP ID
+      check: Check
+      value: Current value
+      open_form: Open the form
+      raised_by: "Raised by %{name}"
+      system_author: System
+      deviation: This check is recorded as a deviation. Closing it as "data is correct" records a deviation.
+      action: Action
+      actions:
+        answer: Answer
+        requery: Re-query
+        resolve: Close after review
+        data_correct: Data is correct (close)
+        cancel: Cancel
+      body:
+        answer: Answer
+        requery: Re-query
+        resolve: Comment
+        data_correct: Reason (closing without changing the data)
+        cancel: Reason for cancelling
+      submit: Send
+      new_query: Raise a new query
+      new_query_text: Question to the site
+      new_query_hint: Refer to dates by item name, such as onset date.
+      raise: Raise query
+      warnings_title: Check the text
+      raise_anyway: Raise after checking
+      marker: "Queries: %{open} open, %{answered} answered, %{closed} closed"
+      closed_queries: Closed queries
+    tabs:
+      list: Queries
+      drafts: AI drafts
+      stats: Statistics
+    stats:
+      title: Query statistics
+      intro: Count queries by one or two categories. Days to answer by site and the adoption rate of AI drafts are also shown.
+      group_by: Categories
+      status: Status
+      search: Count
+      count: Count
+      none: None
+      empty: No queries match the conditions.
+      groups:
+        site: Site
+        form: Form
+        check: Check
+        status: Status
+        origin: Origin
+        age_bucket: Days open
+      age_buckets:
+        0-7: 0-7 days
+        8-14: 8-14 days
+        15-30: 15-30 days
+        31+: 31 days or more
+      sites:
+        title: By site
+        site: Site
+        total: Queries
+        open: Open
+        answered: Answered
+        median: Days to answer (median)
+        reopen: Requeries (mean)
+        days: "%{n} days"
+      drafts:
+        title: AI drafts
+        hint: Adoption rate = (approved + edited and approved) / (decided - expired). Used to monitor the AI assistance (URS-QRY-005).
+        adoption_rate: Adoption rate
+        oldest: Oldest pending draft
+        reject_reasons: Reasons for rejection (newest first)
+        none: No drafts have been rejected.
+    drafts:
+      title: AI drafts
+      intro: Query drafts made by AI. Check the evidence and the current values, then approve (you may edit the text) or reject. The query is sent to the site when you approve.
+      statuses:
+        pending: Pending
+        approved: Approved
+        edited_approved: Edited and approved
+        rejected: Rejected
+        expired: Expired
+      priorities:
+        high: High
+        normal: Normal
+        low: Low
+      entry_statuses:
+        in_progress: In progress (saved)
+        complete: Complete
+      entry_status_row: "Row %{n}: %{status}"
+      expire_reasons:
+        evidence_changed: Evidence values changed
+        target_not_found: Target row was removed
+        site_closed: Site was closed
+      filters:
+        pending: Pending
+        approved_edited_approved: Approved / edited and approved
+        rejected: Rejected
+        expired: Expired
+        all: All
+      ai:
+        day: Day %{n}
+        day_range: Day %{min} to %{max}
+        unknown: Unknown (the whole date is unknown)
+        masked: (value hidden from AI)
+        redacted: (redacted)
+      plan:
+        no_version: The study has no UAT or published version.
+        no_target: The subject, visit, form record, item or row does not exist, or the row was removed.
+        excluded_subject: The subject's data are not used because consent was withdrawn.
+        same_plan: Same item as an earlier draft in this plan.
+        evidence_missing: Evidence point %{n} does not exist or its row was removed.
+        evidence_value: The value of evidence point %{n} differs from the value seen.
+      errors:
+        decided: This draft has already been decided.
+        reject_reason: Enter a reason for rejection of %{min} to %{max} characters.
+      expired_on_approve:
+        evidence_changed: Draft %{label} was not approved and has expired, because the evidence values changed after it was made.
+        target_not_found: Draft %{label} was not approved and has expired, because the target row was removed.
+        site_closed: Draft %{label} was not approved and has expired, because the site was closed.
+      done:
+        approved: Approved draft %{label} and raised query %{query}.
+        edited_approved: Edited and approved draft %{label} and raised query %{query}.
+        rejected: Rejected draft %{label}.
+      index:
+        col_label: No.
+        col_priority: Priority
+        col_subject: Subject
+        col_target: Visit / form / item
+        col_text: Draft text
+        col_status: Status
+        col_age: Age
+        empty: No drafts match the conditions.
+      panel:
+        loading: Loading...
+        load_failed: Could not load the draft.
+        reason: AI's reasoning (for DM)
+        evidence: Evidence
+        point: Point
+        seen: Value seen by AI
+        now: Current value
+        changed: Changed
+        value: Current value of the target
+        text_ja: Text for the site (Japanese)
+        text_en: Text for the site (English)
+        text_hint: Edited text is recorded as "edited and approved". Refer to dates by item name.
+        approve: Approve and raise the query
+        approve_edited: Approve with edits and raise the query
+        approve_anyway: Checked; approve
+        reject: Reject
+        reject_reason: Reason for rejection
+        reject_hint: Reasons are reviewed in the adoption statistics.
+        created_by: "Made by %{name} (MCP)"
+        mcp_id: MCP ID
+        plan_id: Plan
+        decided: "Decided by %{name}"
+        query: Raised query
+        open_form: Open the form
+        check: Related check
+    home:
+      open: Open %{n}
+      answered: To review %{n}
+      drafts: "AI drafts: %{n}"
+    digest_mail:
+      subject: "[EDC] Open queries (%{study})"
+      body: |
+        To the staff of %{site}
+
+        Study %{study} has %{count} open queries at %{site} (%{new} new since yesterday; the oldest was raised %{oldest} days ago).
+        Log in to EDC from the link below to review and answer them.
+
+        %{url}
+
+        EDC sends this email every morning.

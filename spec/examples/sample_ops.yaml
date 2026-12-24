@@ -1,0 +1,74 @@
+# =====================================================================
+# サンプルの運用マスタ（架空の試験 EXAMPLE-001 の施設・利用者）
+# スキーマ: ../schema/ops_master.schema.json  検査: ../tools/ops_lint.py（--spec sample_study.yaml）  解説: ../docs/study_spec_guide.md 12 章
+# ロールは spec（sample_study.yaml の roles）に書く。付与のロールはそこから選ぶ（教育訓練は EDC の外。2026-12-19）
+# 施設名・氏名・メールはすべて架空（メールは example.org / example.jp の見本用のドメイン）
+# =====================================================================
+ops_version: "0.1"
+study: EXAMPLE-001
+change_reason: 試験開始時の施設・利用者の登録（架空）
+
+# ---------------------------------------------------------------------
+# 施設（項目は MCP の site_plan の rows と同じ。省いた項目は変えない）
+#   施設番号・医療機関コードは引用符で囲む（001 が数の 1 にならないように）
+# ---------------------------------------------------------------------
+sites:
+  - site: "001"
+    institution_code: "9900000001"
+    name: {ja: 架空大学病院, en: Fictional University Hospital}
+    status: enrolling
+    irb_approved: true        # 審査委員会の承認を書類（TMF・ISF）で確かめた
+    head_approved: true       # 実施医療機関の長の許可を確かめた
+    contract_signed: true     # 契約を確かめた（GCP で登録中にするときは true）
+  - site: "002"
+    institution_code: "9900000002"
+    name: {ja: 架空市民病院, en: Fictional City Hospital}
+    status: pending
+  - site: "003"
+    name: {ja: 架空記念クリニック}   # 医療機関コードを省いた施設（S で始まる番号が付く）
+    status: enrolling
+    irb_approved: true
+    head_approved: true
+    contract_signed: true
+
+# ---------------------------------------------------------------------
+# 利用者（メールでアカウントを特定。なければ招待する。DS-02 9 章）
+#   grant: 付与、revoke: 取り消し。site を省くと全施設。施設単位のロール（PI・SUBI・CRC など）は site が必須
+# ---------------------------------------------------------------------
+users:
+  - email: pi.001@example.org
+    name: 見本 一郎
+    grant: [{role: PI, site: "001"}]
+  - email: subi.001@example.org
+    name: 見本 二郎
+    grant: [{role: SUBI, site: "001"}]
+  - email: crc.a@example.org
+    name: 見本 花子
+    grant:
+      - {role: CRC, site: "001"}
+      - {role: CRC, site: "003"}
+  - email: pi.003@example.jp
+    name: 見本 三郎
+    grant: [{role: PI, site: "003"}]
+  - email: crc.b@example.jp
+    name: 見本 桜
+    revoke: [{role: CRC, site: "001"}]
+    grant: [{role: CRC, site: "002"}]
+  - email: cra@example.org
+    name: 見本 四郎
+    grant: [{role: MONITOR}]
+  - email: dm@example.org
+    name: 見本 五郎
+    grant: [{role: DM}]
+  - email: lead@example.org
+    name: 見本 六郎
+    grant: [{role: LEAD_DM}]
+  - email: office@example.org
+    name: 見本 九子
+    grant: [{role: STUDY_OFFICE}]
+  - email: stat@example.org
+    name: 見本 七子
+    grant: [{role: STAT}]
+  - email: rand@example.org
+    name: 見本 八子
+    grant: [{role: RAND_MGR}]

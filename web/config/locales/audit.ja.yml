@@ -1,0 +1,209 @@
+# 監査証跡の画面（DS-12 8 章）の文言。英語は audit.en.yml（項目をそろえる。spec/config/locales_spec.rb）
+ja:
+  audit:
+    title: 監査証跡
+    global_title: 監査証跡（全体）
+    intro: この試験の監査証跡・アクセスログ・署名の検証の記録・MCP の plan です。検索するたびに、条件がアクセスログに残ります。
+    global_intro: 試験に属さない記録（ログイン・利用者の管理など）の監査証跡とアクセスログです。検索するたびに、条件がアクセスログに残ります。
+    tabs:
+      trail: 監査証跡
+      access: アクセスログ
+      verifications: 署名の検証
+      plans: MCP の plan
+      exports: 出力
+    filters:
+      subject: 症例番号
+      form: フォーム
+      item: 項目
+      user: ユーザー
+      user_placeholder: ログイン ID
+      event: 出来事
+      from: 期間（から）
+      to: 期間（まで）
+      order: 並び
+      desc: 新しい順
+      asc: 古い順
+      search: 検索
+      clear: 条件を消す
+      state: 状態
+      tool: ツール
+      creator: 作成者
+      number: plan の番号
+    errors:
+      date: 期間の日付は YYYY-MM-DD で入れてください。
+      period: 期間の「から」は「まで」より前の日にしてください。
+    trail:
+      empty: 条件に合う記録はありません。
+      test_role: "テスト用の役 %{role}"
+      shown: "%{n} 件を表示"
+      more: さらに 100 件を読む
+      load_failed: 続きを読み込めませんでした。もう一度押してください。
+      col_at: 日時
+      col_actor: 操作者
+      col_action: 操作
+      col_target: 対象
+      col_change: 変更
+      col_reason: 理由
+      masked: 伏せています
+      masked_help: identifiable の項目です。症例の施設の閲覧の権限（data.view）がないため、値を伏せています。
+      row: "%{n} 行目"
+      empty_value: （空）
+      not_done: 未実施
+    detail:
+      title: 監査証跡の記録
+      seq: 番号
+      at: 日時
+      at_utc: 日時（UTC）
+      actor: 操作者
+      channel: 経路
+      origin: 起点
+      action: 操作
+      target: 対象
+      subject: 症例
+      event: Visit
+      form: フォーム
+      item: 項目
+      old_value: 変更前
+      new_value: 変更後
+      reason: 理由
+      request_id: 要求 ID
+      plan: MCP の plan
+      test_role: テスト用の役
+    access:
+      empty: 条件に合う記録はありません。
+      col_at: 日時
+      col_event: 出来事
+      col_user: 利用者
+      col_channel: 経路
+      col_tool: 機能・条件
+      col_subject: 症例・フォーム
+      more_subjects: "ほか %{n} 例"
+      col_ip: IP アドレス
+      attempted: 入力された ID
+      title: アクセスログの記録
+      id: 番号
+      filters: 条件
+      returned: 返したもの
+      request_id: 要求 ID
+      user_agent: ブラウザ等
+    events:
+      login_success: ログイン
+      login_failure: ログインの失敗
+      logout: ログアウト
+      session_timeout: 時間切れのログアウト
+      mfa_failure: 確認コードの誤り
+      account_locked: アカウントのロック
+      reauth_failure: 再認証の失敗
+      permission_change: 権限の変更
+      data_read: データの読み取り
+      export_download: 出力のダウンロード
+      export_password: 出力のパスワードの表示
+      archive_download: アーカイブのダウンロード
+      protocol_download: プロトコル原本の受け渡し（MCP）
+      unblinded_view: 非盲検の閲覧
+      emergency_unblind: 緊急キーオープン
+      audit_view: 監査証跡の閲覧
+    # アクセスログの「データの読み取り」の画面（ViewLog。DS-01 8 章）
+    tools:
+      subject_view: 症例の詳細
+      form_view: フォーム
+      form_history: 値の履歴
+      query_view: クエリのやりとり
+      query_draft_view: クエリの下書き
+      query_csv: クエリの CSV
+    channels:
+      web: 画面
+      mcp: MCP
+      system: システム
+    origins:
+      human: 人の操作
+      ai_assisted: AI 支援
+      system: システム
+    verifications:
+      intro: 有効な署名の内容が今の記録と一致するかを確かめた記録です。毎晩、自動で確かめます。調査の後などには、ここから今すぐ確かめられます。
+      run: 今すぐ検証する
+      run_confirm: この試験の有効な署名をすべて確かめ、結果を記録します。よろしいですか？
+      done_match: 検証しました。有効な署名 %{checked} 件はすべて今の記録と一致しました。
+      done_mismatch: 検証しました。有効な署名 %{checked} 件のうち %{mismatches} 件が今の記録と一致しません（署名の ID：%{ids}）。
+      empty: まだ検証の記録はありません。
+      col_at: 日時
+      col_kind: 種類
+      col_by: 実行者
+      col_checked: 有効な署名
+      col_mismatches: 不一致
+      col_result: 結果
+      col_ids: 一致しない署名の ID
+      kinds:
+        nightly: 毎晩
+        manual: 求めたとき
+      results:
+        match: 一致
+        mismatch: 不一致
+      total: "%{n} 件"
+    plans:
+      intro: MCP のツールが作った plan（変更の計画）です。適用しなかった plan も残ります。
+      empty: 条件に合う plan はありません。
+      total: "%{n} 件"
+      col_created: 作成日時
+      col_number: 番号
+      col_tool: ツール
+      col_creator: 作成者
+      col_state: 状態
+      col_applied: 適用日時
+      states:
+        active: 適用済み・有効期限内
+        applied: 適用済み
+        pending: 有効期限内（未適用）
+        expired: 期限切れ
+        not_applicable: 適用できない（エラーあり）
+        all: すべて
+      detail:
+        title: MCP の plan
+        effect: 効果
+        env: 環境
+        client: クライアント
+        expires: 有効期限
+        digest: ダイジェスト
+        request_id: 作成の要求 ID
+        applied_request_id: 適用の要求 ID
+        errors: エラー
+        warnings: 警告
+        changes: 計算した変更
+        truncated: （長いため、先頭の %{n} 文字だけを表示しています）
+        none: なし
+        load_failed: plan を読み込めませんでした。
+      effects:
+        direct: 直接
+        request: 申請
+        draft: 下書き
+    # 監査証跡の連鎖の毎日の検証（DS-01 7.6）の不一致のメール（AuditMailer）
+    mail:
+      job_failed: # 毎日の検証が止まった（JobAlert）
+        subject: "[EDC] 毎日の処理が終わりませんでした（%{name}）"
+        body: |-
+          %{name}が、次の試験で最後まで流れませんでした。
+          %{items}
+          日時: %{at}
+
+          不一致が見つかったという知らせではありません。この試験は、今回の分が済んでいません。
+          アプリのログで原因を調べ、直してからもう一度流してください: bin/rails edc:jobs:%{job}
+        jobs:
+          audit_verify: 監査証跡の連鎖の検証
+          audit_export: 監査証跡の外部保管
+          sig_verify: 署名の検証
+          rand_verify: 割付のリプレイ検証
+      chain_mismatch:
+        global: 全体（試験に属さない記録）
+        subject: "[EDC] 監査証跡の連鎖の検証で不一致がありました（%{study}）"
+        body: |-
+          %{study} の監査証跡の毎日の連鎖の検証で、不一致がありました。
+          最初の不一致の連番: %{seq}（%{problem}）
+          検証の日時: %{at}
+
+          監査証跡が書き換えられた・消された疑いがあります。監査証跡の外部保管と照合して調べてください。
+          %{url}
+        problems:
+          gap: 連番の抜け・重なり
+          prev_hash_mismatch: 前の行のハッシュとのつながりの不一致
+          hash_mismatch: 行のハッシュの不一致
+          head_mismatch: 末尾（最後の連番とハッシュ）の不一致

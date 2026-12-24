@@ -1,0 +1,23 @@
+# 改行はリポジトリでも作業フォルダでも LF にそろえる（WSL・コンテナ・本番の Linux で使うため）。
+# Windows の core.autocrlf=true より、この指定が優先される。
+* text=auto eol=lf
+
+# OQ の試行の記録は、記録したときのバイトのまま残す（.json・.md が .log の SHA-256 を持つため）
+design/detailed/oq/trial/** -text
+
+# バイナリ（改行を変えない・差分を取らない）
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.zip  binary
+*.gz   binary
+*.xpt  binary
+*.ttf  binary
+*.otf  binary
+*.woff2 binary

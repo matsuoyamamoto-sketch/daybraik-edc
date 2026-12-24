@@ -1,0 +1,43 @@
+# Doorkeeper の応答の文言（error_description など）の日本語。gem は英語だけを持つ（config/locales/en.yml）。
+# 使わない画面（クライアントの登録・認可の一覧）の文言は訳さない
+ja:
+  doorkeeper:
+    pre_authorization:
+      status: "事前の認可"
+    errors:
+      messages:
+        invalid_request:
+          unknown: "要求に必須の値がないか、対応していない値があるか、形式が違います。"
+          missing_param: "必須の値がありません: %{value}。"
+          request_not_authorized: "要求の認可に要る値がないか、正しくありません。"
+          invalid_code_challenge: "code_challenge（PKCE）が必要です。"
+          multiple_client_auth_methods: "クライアントの認証の方法が複数使われています。"
+        invalid_redirect_uri: "リダイレクト URI の形式が違うか、登録されたものと一致しません。"
+        unauthorized_client: "このクライアントは、この方法での要求を認められていません。"
+        access_denied: "利用者又は認可サーバが要求を拒否しました。"
+        invalid_scope: "要求したスコープが正しくないか、知らないものです。"
+        invalid_code_challenge_method:
+          zero: "PKCE の code_challenge_method を受け付けていません。"
+          one: "code_challenge_method は %{challenge_methods} にしてください。"
+          other: "code_challenge_method は %{challenge_methods} のどれかにしてください。"
+        server_error: "認可サーバで想定外のエラーが起きました。"
+        temporarily_unavailable: "認可サーバは一時的に使えません。"
+        credential_flow_not_configured: "パスワードによるトークンの発行は使えません。"
+        resource_owner_authenticator_not_configured: "利用者の確認の設定がありません。"
+        admin_authenticator_not_configured: "管理の画面は使えません。"
+        unsupported_response_type: "この response_type には対応していません。"
+        unsupported_response_mode: "この response_mode には対応していません。"
+        invalid_client: "クライアントを確認できません（未登録のクライアント、又は認証の方法の誤り）。"
+        invalid_grant: "認可コード又はリフレッシュトークンが正しくないか、期限切れ・失効済み・使用済みです（PKCE の誤りを含む）。"
+        unsupported_grant_type: "この grant_type には対応していません。"
+        invalid_token:
+          revoked: "アクセストークンは失効しています"
+          expired: "アクセストークンの期限が切れています"
+          unknown: "アクセストークンが正しくありません"
+        revoke:
+          unauthorized: "このトークンを失効させる権限がありません"
+        forbidden_token:
+          missing_scope: "このリソースにはスコープ「%{oauth_scopes}」が必要です。"
+    layouts:
+      application:
+        title: "アプリの接続の許可"

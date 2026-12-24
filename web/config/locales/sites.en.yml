@@ -1,0 +1,332 @@
+# Messages for sites (DS-04): screens and services
+en:
+  sites:
+    none: none
+    checked: Done
+    unchecked: Not yet
+    list_separator: ", "
+    reason: Reason for change (5 characters or more)
+    back_to_list: Back to the site list
+    statuses:
+      pending: Pending
+      enrolling: Enrolling
+      enrollment_closed: Enrollment closed
+      closed: Closed
+      cancelled: Cancelled
+    fields:
+      site_code: Site number
+      name: Site name
+      institution_code: Institution code
+      name_ja: Site name (Japanese)
+      name_en: Site name (English)
+      status: Status
+      irb_approved: Ethics committee approval
+      head_approved: Head of institution approval
+      contract_signed: Contract
+      timezone: Time zone
+      principal_investigator: Principal investigator
+      subjects: Subjects
+      open_queries: Open queries
+    summary:
+      add: Added to study
+      change: Attribute change
+      status: Status change
+      unchanged: Unchanged
+    status:
+      no_transition: "Cannot change from %{from} to %{to}."
+      not_ready: "Conditions for %{to} are not met: %{missing}."
+      missing:
+        transition: status transition
+        irb_approved: confirmation of the ethics committee approval
+        head_approved: confirmation of the head of institution approval
+        contract_signed: confirmation of the contract
+        principal_investigator: principal investigator (an active person holding the permission "Sign electronically" through a grant limited to this site)
+        open_queries: no open queries
+        subjects: no subjects
+      pi_hint: First grant a role with the permission "Sign electronically" for this site through the bulk user registration (or the study members screen).
+      title: Change status
+      none: No status change is possible.
+      ready: can be changed
+      to: New status
+      cancel_hint: A cancelled site can be returned to pending with a reason. While cancelled, its name and other attributes cannot be changed.
+      close_hint: Closing cannot be undone. Before closing, check the counts of forms not entered, not signed and not SDV-verified (a site with open queries cannot be closed).
+      submit: Change status
+      changed: The status was changed to %{status}.
+    delete:
+      title: Delete site
+      hint: Deletes a site that was added by mistake. The deleted site's values and the reason remain in the audit trail, and its site number and institution code can be used for the next site added. This cannot be undone.
+      reason: Reason for deletion (at least 5 characters)
+      submit: Delete this site
+      confirm_title: Delete site %{site}?
+      confirm_body: Site %{site} (%{name}) will be deleted. This cannot be undone.
+      confirm_ok: Delete
+      cancel: Cancel
+      deleted: Site %{site} was deleted.
+      blocked:
+        not_pending: Only a pending site can be deleted.
+        assigned: This site cannot be deleted because it has role assignment records (including revoked assignments and test roles). Cancel the site if it is not needed.
+    plan:
+      has_errors: The rows have errors and cannot be applied.
+      no_changes: There are no changes.
+      digest_mismatch: The sites changed after you checked the plan. Import again and check the differences.
+      no_rows: There are no rows.
+      too_many_rows: Up to %{max} rows are allowed (%{count} rows).
+      row_shape: The row is not in the right form.
+      unknown_keys: "Unknown items: %{keys}"
+      name_shape: Write the site name as ja (Japanese) and en (English).
+      site_required: The site number (site) is required.
+      name_too_long: The site name can be up to %{max} characters.
+      format:
+        site: "Site number \"%{value}\" must start with an uppercase letter or digit and use up to 10 uppercase letters, digits or \"-\"."
+        institution_code: "Institution code \"%{value}\" must start with a letter or digit and use up to 20 letters, digits or \"-\"."
+        status: "Status \"%{value}\" must be one of pending, enrolling, enrollment_closed, closed and cancelled."
+        irb_approved: "Ethics committee approval \"%{value}\" must be true or false (TRUE/FALSE or 済/未 in import files)."
+        head_approved: "Head of institution approval \"%{value}\" must be true or false (TRUE/FALSE or 済/未 in import files)."
+        contract_signed: "Contract \"%{value}\" must be true or false (TRUE/FALSE or 済/未 in import files)."
+        timezone: "Time zone \"%{value}\" must be an IANA name (e.g. Asia/Tokyo)."
+      duplicate_site: "Site number %{value} duplicates rows/%{row}."
+      duplicate_institution: "Institution code %{value} duplicates rows/%{row}."
+      institution_auto: "Institution code \"%{value}\" (S followed by digits) is assigned by the system (leave it blank for a site without an institution code)."
+      institution_taken: Institution code %{value} is used by site %{site}.
+      closed: Site %{site} is closed and cannot be changed.
+      cancelled: Site %{site} is cancelled and cannot be changed. Return it to pending first.
+      name_required: A new site needs a site name (Japanese).
+      same_name: "A site named \"%{name}\" is already in the study (site number %{sites}). If it is the same site, change it in the row of that site number."
+      cannot_uncheck: "Site %{site} is enrolling or enrollment closed, so the %{field} confirmation cannot be removed."
+      errors_title: Errors (%{count})
+      warnings_title: Warnings (%{count})
+      changes_title: Changes (%{count})
+      change_kind: Kind
+      change_path: Target
+      change_summary: Details
+    changes:
+      add: "Add site %{site} (%{name}, pending)"
+      change: "Site %{site}: %{diffs}"
+      diff: "%{field} %{from} → %{to}"
+      status: "Site %{site}: %{from} → %{to}"
+    import:
+      too_large: The file can be up to %{max}.
+      empty: The file is empty.
+      extension: Use a .csv or .xlsx file (.xls and .xlsm are not accepted).
+      encoding: The character encoding cannot be read. Save the file as UTF-8 or Shift_JIS (CP932).
+      malformed: "The CSV is malformed (%{detail})."
+      cell_path: "line %{line} (%{column})"
+      line_path: "line %{line}"
+      row_path: "line %{line} %{rest}"
+      extra_cells: A column without a heading has a value.
+      no_sheet: There is no sheet to read.
+      not_xlsx: The file cannot be read as Excel (.xlsx).
+      zip_entries: The xlsx has too many parts (up to %{max}).
+      zip_expanded: The expanded size of the xlsx exceeds %{max}.
+      macro: Files with macros are not accepted.
+      formula_header: Headings cannot be formulas.
+      formula: Formula cells cannot be used. Enter values.
+      text_cell: Use a text cell (a number cell turns 01 into 1).
+      string_cell: Use a text cell.
+      unknown_columns: "Unknown columns: %{columns}"
+      duplicate_columns: "Duplicate columns: %{columns}"
+      too_many_rows: Up to %{max} rows are allowed (%{count} rows).
+      title: "%{oid} Bulk site import"
+      title_short: Bulk import (CSV, Excel)
+      intro: Fill in the template or the export of the current sites and import it. The differences, errors, warnings and counts are shown before importing (the file is not stored).
+      template_csv: Template (CSV)
+      template_xlsx: Template (Excel)
+      rules:
+        - The first line is the heading (site, institution_code, name_ja, name_en, status, irb_approved, head_approved, contract_signed, timezone, in any order).
+        - A blank cell means "no change". Sites not in the file are not changed. Write the confirmations (irb_approved, head_approved, contract_signed) as TRUE/FALSE or 済/未.
+        - A reason for the change is asked only when a row reopens enrollment, closes a site, cancels a site or restores a cancelled site (to pending).
+        - A site number already in the study updates that site (its names and institution code can also be changed); otherwise the site is added (name_ja is required). If site is blank, the site is added with the next number from 001.
+        - Leave institution_code blank for a site without an institution code (a number starting with S is assigned).
+        - CSV is UTF-8 (with or without BOM) or Shift_JIS (CP932). For Excel, the sheet sites (or the first sheet) is read; site numbers and institution codes must be text cells, and formulas cannot be used.
+        - Up to 2 MB and 500 rows.
+      file: File
+      check: Check the differences
+      file_errors: The file could not be read.
+      no_file: Choose a file.
+      plan_title: "%{oid} Check the bulk site import"
+      change_reason: Reason for change (5 characters or more)
+      change_reason_hint: A reason is required because a row reopens enrollment, closes a site, cancels a site or restores a cancelled site.
+      apply_confirm: Apply these changes (they are recalculated and applied only if they match the differences you checked).
+      apply: Apply
+      not_applicable: There are errors or no changes, so this cannot be applied. Fix the file and import it again.
+      back: Choose another file
+      applied: "The bulk site import was applied (%{summary})."
+      expired: The check screen expired (30 minutes) or its contents are invalid. Import the file again.
+    list_edit:
+      start: Edit checks and status
+      intro: Change the checks and status, then press "Review" to see the changes, errors and warnings on the same review page as the bulk import (nothing is saved yet). The checks of closed or cancelled sites cannot be changed.
+      check: Review (%{count} sites)
+      discard: Discard
+      changed: Changed field
+      plan_title: "%{oid} Review of the site list edits"
+      back: Back to the list to fix (your input is kept)
+      not_applicable: Cannot be applied because there are errors or no changes. Go back to the list and fix the input.
+      row_path: "Site %{site} %{rest}"
+      applied: "Applied the site list edits (%{summary})."
+      expired: The review page has expired (30 minutes) or its content is invalid. Enter the changes again from the list.
+      invalid: The input has a site that is not in the list or no changes. Reopen the list and enter the changes again.
+    sheet:
+      guide_name: Guide
+      guide_header:
+        column: Column
+        required: Required
+        description: Description
+        example: Example
+      required:
+        site: ""
+        institution_code: ""
+        name_ja: For a new site
+        name_en: ""
+        status: ""
+        irb_approved: ""
+        head_approved: ""
+        contract_signed: ""
+        timezone: ""
+      description:
+        site: Site number in the study (up to 10 uppercase letters, digits or "-"). Used in subject numbers. If blank, a new site is added with the next number from 001. Can be changed only while pending (site details screen)
+        institution_code: Institution code (up to 20 letters, digits or "-"; unique in the study). A new site with a blank code gets a number starting with S
+        name_ja: Site name (Japanese, up to 200 characters). Required for a new site. The name is kept in this study and does not affect other studies
+        name_en: Site name (English, up to 200 characters)
+        status: Status. pending, enrolling, enrollment_closed, closed or cancelled (Japanese labels are also accepted)
+        irb_approved: Whether the approval of the ethics committee (IRB for GCP) was confirmed on the documents (TRUE/FALSE or 済/未; TRUE to start enrolling)
+        head_approved: Whether the approval by the head of the medical institution (the head of the research institution for non-GCP) was confirmed on the documents (TRUE/FALSE or 済/未; TRUE to start enrolling)
+        contract_signed: Whether the contract was confirmed on the documents (TRUE/FALSE or 済/未; TRUE to start enrolling in GCP studies)
+        timezone: Time zone of the site (IANA name; Asia/Tokyo if blank)
+      example:
+        site: "01"
+        institution_code: "1312345678"
+        name_ja: 架空病院
+        name_en: Example Hospital
+        status: pending
+        irb_approved: "TRUE"
+        head_approved: "TRUE"
+        contract_signed: "FALSE"
+        timezone: Asia/Tokyo
+      notes:
+        - A blank cell means "no change". Sites not in the file are not changed.
+        - A new site has no principal investigator yet, so it cannot start enrolling in the same import (also in non-GCP studies; grant the principal investigator first through the bulk user registration).
+        - This sheet (Guide) is not read by the import.
+    add:
+      title: "%{oid} Add a site"
+      title_short: Add a site
+      intro: Sites are added as pending. Change the status on the site details screen after adding.
+      site_code_auto: "The site number is assigned automatically (next: %{code}). It can be changed on the site details screen while pending."
+      institution_hint: Leave it blank for a site without an institution code (a number starting with S is assigned).
+      submit: Add
+      added: Site %{site} was added.
+    edit:
+      no_changes: There are no changes.
+      site_code_pending_only: The site number can be changed only while pending.
+      site_code_taken: Site number %{site} is already used in the study.
+      name_required: Enter the site name (Japanese).
+      institution_taken: Institution code %{value} is already used in the study.
+      institution_hint: If blank, the number assigned by the system (starting with S) is restored.
+      title: Change attributes
+      submit: Change
+      updated: The site was changed.
+    index:
+      title: "%{oid} Sites"
+      title_short: Sites
+      limited: Only your sites are shown because your grant is limited to sites.
+      pending_requests: "%{count} change requests are awaiting approval."
+      export_csv: Export (CSV)
+      export_xlsx: Export (Excel)
+      empty: There are no sites yet.
+      pi_yes: "yes"
+      pi_no: "no"
+    show:
+      title: "%{oid} Site %{site}"
+      status_changed: "(%{at}, %{by})"
+      closed: A closed site cannot be changed (read only).
+      cancelled: This site is cancelled. Return it to pending to change its name, confirmations and other attributes.
+    mail:                                    # Site enrollment start, close and reopen notices (DS-04 4.4; no reason or subject numbers)
+      opened:
+        subject: "[EDC] Enrollment started at a site (%{study} %{site})"
+        body: |
+          To the staff of %{site}
+
+          Site %{site} of study %{study} is now enrolling (%{at}). You can register subjects at this site.
+          Log in to EDC from the link below.
+
+          %{url}
+
+          EDC sends this email automatically.
+      closed:
+        subject: "[EDC] Enrollment closed at a site (%{study} %{site})"
+        body: |
+          To the staff of %{site}
+
+          Enrollment at site %{site} of study %{study} has been closed (%{at}). New subjects cannot be registered.
+          Data entry, query responses and signatures for registered subjects can continue.
+          Log in to EDC from the link below.
+
+          %{url}
+
+          EDC sends this email automatically.
+      reopened:
+        subject: "[EDC] Enrollment reopened at a site (%{study} %{site})"
+        body: |
+          To the staff of %{site}
+
+          Enrollment at site %{site} of study %{study} has been reopened (%{at}). You can register subjects at this site.
+          Log in to EDC from the link below.
+
+          %{url}
+
+          EDC sends this email automatically.
+  change_requests:
+    back: Back to the change requests
+    errors:
+      decided: This change request has already been decided.
+      kind: Change requests of kind %{kind} cannot be decided on this screen.
+      sod: A change request is approved or rejected by someone other than the requester.
+      stale: The sites changed after the request, so the changes no longer match. Reject it and request again.
+      comment_required: Rejecting or withdrawing needs a comment of 5 characters or more.
+      requester_only: Only the requester can withdraw.
+    index:
+      title: "%{oid} Change requests"
+      intro: Bulk operations through MCP in production become change requests waiting to be applied. Site bulk changes are checked and applied by someone with the permission "Register and change study sites, and move subjects between sites" (the requester included); member bulk changes are checked and applied by someone with the permission "Invite members and grant roles" (the requester included; new people go on the identity verification list after it is applied).
+      empty: There are no change requests.
+    fields:
+      id: Number
+      kind: Kind
+      status: Status
+      summary: Counts
+      requester: Requester
+      requested_at: Requested at
+      decider: Decided by
+      change_reason: Reason
+      plan: Plan
+      request_id: Request ID
+      decision_comment: Comment
+    kinds:
+      site_bulk: Bulk sites
+      user_bulk: Bulk users
+      publish: Publication
+    statuses:
+      pending: Awaiting approval
+      approved: Approved
+      rejected: Rejected
+      withdrawn: Withdrawn
+    channels:
+      web: Screen
+      mcp: MCP
+      system: System
+    origins:
+      human: Human
+      system: System
+      ai_assisted: AI-assisted
+    show:
+      title: "%{oid} Change request %{ref}"
+      recompute_hint: On approval, the same rows are recalculated against the current state and applied only if the changes match those at the time of the request. Otherwise it cannot be approved (reject it and request again).
+      decide: Decision
+      comment_hint: A comment of 5 characters or more is required to reject or withdraw.
+      no_actions: "Site bulk requests can be decided by someone with the permission \"Register and change study sites, and move subjects between sites\" (the requester included); member bulk requests by someone with the permission \"Invite members and grant roles\" (the requester included). The requester can withdraw the request."
+    actions:
+      approve: Check and apply
+      reject: Reject
+      withdraw: Withdraw
+    decided:
+      approve: The changes were checked and applied.
+      reject: The change request was rejected.
+      withdraw: The change request was withdrawn.

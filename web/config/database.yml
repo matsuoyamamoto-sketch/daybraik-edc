@@ -1,0 +1,99 @@
+# データベースの接続（DS-01 4.1・4.2）
+#
+#   primary  … アプリの通常処理（web・mcp・worker）。DB ロール edc_app（NOBYPASSRLS、DELETE なし）。
+#              database_tasks: false にして、db:migrate などのタスクはこの接続を使わない。
+#   migrator … マイグレーション専用。DB ロール edc_migrator で接続し、SET ROLE edc_owner の下で実行する
+#              （表・関数の所有者は edc_owner）。アプリはこの接続を使わない（本番のコンテナには資格情報を渡さない）。
+#
+#   パスワードはここに書かない。
+#   - ローカル: bin/rails edc:db:bootstrap がランダムなパスワードを作り、~/.pgpass（0600）に書く。libpq がそこから読む。
+#   - 本番: 環境変数（Secrets Manager から渡す）。
+#   スキーマは Rails のダンプ（schema.rb・structure.sql）を使わない。Rails のダンプは権限（GRANT）と所有者を落とすため。
+#   DB は詳細設計の DDL（design/detailed/ddl）から作る（db/migrate の基準のマイグレーション。lib/edc/ddl.rb）。
+#
+#   unblinded … 非盲検の処理（割付の一覧・割付表・リプレイ検証・緊急キーオープン。DS-09 3 章）。DB ロール edc_unblinded
+#              （unblinded スキーマを読める。症例の値は読めない）。Db::Scope.unblinded だけが使う。
+#              RSpec だけは、テストのトランザクションの中のデータが見えるよう、主の接続で SET LOCAL ROLE edc_unblinded にする
+#              （config.x.unblinded_via_set_role。ローカルの edc:db:bootstrap が edc_app に INHERIT FALSE で付与する）。
+#
+#   queue … ジョブのキュー（Solid Queue。queue スキーマ）だけを読み書きする。DB ロール edc_queue（業務の表は読めない。DS-01 10.6）
+#
+#   読み取り専用レプリカ（primary_replica）は、使う機能を作るときに足す。
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("EDC_DB_HOST", "127.0.0.1") %>
+  port: <%= ENV.fetch("EDC_DB_PORT", "5432") %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+app: &app
+  <<: *default
+  username: edc_app
+  password: <%= ENV["EDC_DB_APP_PASSWORD"] %>
+  database_tasks: false
+
+unblinded: &unblinded
+  <<: *default
+  username: edc_unblinded
+  password: <%= ENV["EDC_DB_UNBLINDED_PASSWORD"] %>
+  database_tasks: false
+  max_connections: <%= ENV.fetch("EDC_DB_UNBLINDED_POOL", "2") %>
+
+queue: &queue
+  <<: *default
+  username: edc_queue
+  password: <%= ENV["EDC_DB_QUEUE_PASSWORD"] %>
+  database_tasks: false
+  schema_search_path: queue
+
+migrator: &migrator
+  <<: *default
+  username: edc_migrator
+  password: <%= ENV["EDC_DB_MIGRATOR_PASSWORD"] %>
+  variables:
+    role: edc_owner
+  schema_dump: false
+  migrations_paths: db/migrate
+
+development:
+  primary:
+    <<: *app
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_development") %>
+  unblinded:
+    <<: *unblinded
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_development") %>
+  queue:
+    <<: *queue
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_development") %>
+  migrator:
+    <<: *migrator
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_development") %>
+
+test:
+  primary:
+    <<: *app
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_test") %>
+  unblinded:
+    <<: *unblinded
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_test") %>
+  queue:
+    <<: *queue
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_test") %>
+  migrator:
+    <<: *migrator
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc_test") %>
+
+production:
+  primary:
+    <<: *app
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc") %>
+  unblinded:
+    <<: *unblinded
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc") %>
+  queue:
+    <<: *queue
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc") %>
+  migrator:
+    <<: *migrator
+    database: <%= ENV.fetch("EDC_DB_NAME", "edc") %>

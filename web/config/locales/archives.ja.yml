@@ -1,0 +1,123 @@
+ja:
+  # 全体のアーカイブの画面（DS-13 6.4・10・11 章。段階 16 の 16-5。2026-12-18 のユーザーの選択: 共通のサイドバーに一覧と詳細、
+  # 管理と承認の 2 つの管理者権限、廃棄は承認の後にワーカーが自動で、ダウンロードはファイルごと）。画面の文言（InertiaPages の
+  # MESSAGE_SCOPES）とサーバの文言。種類・状態・申請の状態の名前は lifecycle: を使う
+  archives:
+    title: アーカイブ
+    intro: 確定したアーカイブ（DB から削除した後を含む）を、試験のロールがなくても全体の権限で扱います。アーカイブの管理（archive.manage）はファイルのダウンロードと、保存期間の延長・廃棄の申請、アーカイブの承認（archive.approve）はその承認（電子署名）と却下を行います。保存期間の満了の 180 日前と 30 日前に、両方の権限を持つ人へメールで知らせます。
+    none: アーカイブはまだありません（試験の「終了とアーカイブ」の画面で終了を承認すると作られます）。
+    columns:
+      study: 試験
+      number: アーカイブ番号
+      status: 状態
+      retain_until: 保存期間の満了日
+      object_lock_until: 保持期限
+      notices: 満了前の通知
+      pending: 決定を待つ申請
+    not_current: 前のアーカイブ
+    notice_180: 180 日前
+    notice_30: 30 日前
+    notice_none: まだ
+    back: アーカイブの一覧へ
+    study: 試験
+    study_status: 試験の状態
+    closed_at: 終了の承認日時
+    retention: 保存期間
+    number: アーカイブ番号
+    status: アーカイブの状態
+    location: 置き場所
+    manifest_sha256: manifest の SHA-256
+    requested_at: 依頼の日時
+    built_at: 作成の日時
+    verified_at: 検証の日時
+    finalized_at: 確定の日時
+    purged_at: DB から削除した日時
+    disposed_at: 廃棄の日時
+    retain_until: 保存期間の満了日
+    object_lock_until: 保持期限（Object Lock）
+    object_lock_value: "%{date}（記録 %{at}）"
+    object_lock_pending: 延長の承認の後、保持期限を新しい満了日まで延ばし直しています。
+    object_lock_none: まだ記録していません
+    notices: 満了前の通知
+    notices_value: "180 日前: %{d180} ／ 30 日前: %{d30}"
+    disposal: 廃棄の記録
+    disposal_value: "消したオブジェクト %{objects} 個・監査証跡の外部保管 %{audit_objects} 個"
+    disposing_wait: 廃棄を承認しました。保持期限（%{date}）が過ぎると、ワーカーがアーカイブと監査証跡の外部保管を消して記録します。
+    disposing_now: 廃棄を承認しました。ワーカーがアーカイブと監査証跡の外部保管を消しています。
+    disposed_note: アーカイブを廃棄しました。DB には試験の記録・申請・承認（署名）・アーカイブの記録（ファイルの一覧とハッシュ）・監査証跡が残ります。
+    files:
+      title: ファイル
+      hint: ファイルごとにダウンロードします。ダウンロードはアクセスログに残り、非盲検のファイルは監査証跡にも残ります。
+      name: ファイル
+      part: 部分
+      bytes: 大きさ
+      sha256: SHA-256
+      download: ダウンロード
+      none: ファイルはまだありません。
+      not_downloadable: この状態のアーカイブはダウンロードできません（作成の前・失敗・無効・DB から削除している間・廃棄の後）。
+      no_permission: ダウンロードにはアーカイブの管理（archive.manage）の権限が要ります。
+      parts:
+        archive: 盲検の部分
+        addendum: 追補
+        unblinded: 非盲検
+    request:
+      choose_title: 申請する
+      kind_label: 申請の種類
+      extend_title: 保存期間の延長を申請する
+      dispose_title: 廃棄を申請する
+      extend_hint: 試験とアーカイブの満了日を延ばし、満了前の通知をやり直します。承認の後、アーカイブと監査証跡の外部保管の保持期限を延ばし直します。短くはできません。
+      dispose_hint: 保存期間が満了したアーカイブを廃棄します。承認の後、保持期限が過ぎたらアーカイブと監査証跡の外部保管を消し、取り消せません。
+      retain_until: 新しい満了日
+      retain_until_hint: "%{min} から %{max}（終了の承認日から 25 年）まで"
+      reason: 理由
+      reason_placeholder_extend: 例）治験薬の承認の日から 3 年後まで保存期間を延ばすため
+      reason_placeholder_dispose: 例）保存期間が満了し、延長の要否を確かめたため
+      extend: 延長を申請する
+      dispose: 廃棄を申請する
+      none: 申請できるものはありません。
+    current: 決定を待つ申請
+    retain_change: "満了日: %{from} → %{to}"
+    other_pending: この試験には決定を待つ別の申請（%{kind}）があります。試験の「終了とアーカイブ」の画面で決定します。
+    sign_title_extend: 保存期間の延長の承認（電子署名）
+    sign_title_dispose: 廃棄の承認（電子署名）
+    sign_target_extend: "試験 %{study}・アーカイブ %{archive}・満了日 %{from} → %{to}"
+    sign_target_dispose: "試験 %{study}・アーカイブ %{archive}・満了日 %{date}"
+    warning_extend: 承認すると試験とアーカイブの満了日が延びます。延ばした満了日は短くできません。
+    warning_dispose: 承認すると、保持期限の後にアーカイブと監査証跡の外部保管を消します。取り消せません。
+    requested: 申請しました。アーカイブの承認の権限を持つ人にメールで知らせました。
+    approved_extend: 保存期間を延長しました。アーカイブと監査証跡の外部保管の保持期限を延ばし直します。
+    approved_dispose: 廃棄を承認しました。保持期限が過ぎると、ワーカーがアーカイブと監査証跡の外部保管を消して記録します。
+    file_missing: ファイルが置き場所にありません。システム管理者に知らせてください。
+    errors:
+      date: 新しい満了日を YYYY-MM-DD の形で入れてください。
+      extend_min: "新しい満了日は %{min} 以後にしてください（今の満了日と今日より後。短くはできません）。"
+      extend_max: "新しい満了日は %{max}（終了の承認日から 25 年）までです。"
+      RETENTION_NOT_REACHED: 保存期間の満了日の前は廃棄できません。
+      ARCHIVE_NOT_CURRENT: 申請できるのは試験の今のアーカイブだけです。画面を読み直してください。
+      LIFECYCLE_STATE: アーカイブの状態が合わないため、この申請はできません（延長は確定の後、廃棄は DB から削除した後）。画面を読み直してください。
+    mail:
+      requested:
+        subject: "[EDC] アーカイブの%{kind}の申請があります（%{study}）"
+        body: |-
+          試験 %{study} のアーカイブ %{archive} で、%{kind}の申請がありました。
+          申請した人: %{by}
+          申請の日時: %{at}
+
+          アーカイブの画面で内容を確かめ、承認（電子署名）又は却下してください。
+          %{url}
+      decided:
+        subject: "[EDC] アーカイブの%{kind}の申請が%{decision}されました（%{study}）"
+        body: |-
+          試験 %{study} のアーカイブ %{archive} の%{kind}の申請が%{decision}されました。
+          決定した人: %{by}
+          決定の日時: %{at}
+
+          アーカイブの画面で確かめてください。
+          %{url}
+      due:
+        subject: "[EDC] アーカイブの保存期間の満了まで %{days} 日です（%{study}）"
+        body: |-
+          試験 %{study} のアーカイブ %{archive} の保存期間は %{date} に満了します（%{days} 日前の通知）。
+          延長が要るか、満了の後に廃棄するかを確かめてください。
+
+          %{url}

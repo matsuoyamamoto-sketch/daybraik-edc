@@ -1,0 +1,254 @@
+en:
+  # Publication (DS-11 chapters 5 to 11): release page, approval of publication requests, import, migration and mail.
+  # UAT deployment texts are under release: in data_capture.en.yml
+  release:
+    separator: ", "
+    errors:
+      precondition: "The preconditions for a publication request are not met (%{names})."
+      not_migratable: "The study has a published version and some changes cannot be migrated (not allowed). Create elements with new OIDs and retire the old ones before requesting."
+      already_sent: "This package has already been sent or has a recorded result."
+      send_failed: "The package could not be placed in the production inbox. Wait a moment and press Send again."
+      result: "Choose Published or Rejected / not delivered as the result."
+      confirm_package: "The confirmation package ID does not match. Enter the package ID exactly as shown on the production approval page."
+      label_required: "Enter the version number shown on the production approval page."
+      not_confirmed: "Tick the box to confirm that you checked the result on the production request page (do not record before production approves or rejects)."
+      not_decided: "This request has not been approved or rejected yet."
+      result_send_failed: "The result notice could not be placed for UAT. Wait a moment and press Send the result notice again."
+      label_mismatch: "The production published version number \"%{label}\" does not match this package. Enter only the \"Published version number\" from the production request page (in the form v1.0)."
+      reject_comment: "Enter a reason of at least 5 characters when it was rejected or not delivered."
+      note: "Enter a release note of %{min} to %{max} characters."
+      stale: "The request content (UAT version, preconditions or changes) changed after the plan. Create the plan again."
+      comment_long: "The comment can be up to 1000 characters."
+      decided: "This request has already been decided."
+      sod: "The requester and the authors of the definition cannot approve (separation of duties). Ask another approver."
+      codes:
+        SOD_VIOLATION: "The requester and the authors of the definition cannot approve (separation of duties). Ask another approver."
+        RELEASE_BASE_MISMATCH: "The production published version changed after the import. Reject this request and create it again in UAT."
+        RELEASE_ACCESS_CONFLICT: "A role with study-wide grants cannot be made site-scoped. Revoke the grants or give them sites before approving."
+    preconditions:
+      has_changes:
+        name: "Changes from the published version"
+        ok: "There are changes from the published version %{base_label} (not checked for the first publication)"
+        ng: "Same content as the published version %{base_label} (deploy the changes to UAT before requesting)"
+      latest_uat:
+        name: "Latest UAT version"
+        ok: "u%{uat_seq} will be requested"
+        ng: "There is no UAT version (deploy to UAT from the versions page)"
+      ai_reviewed:
+        name: "Review of AI-assisted elements"
+        ok: "No unreviewed elements"
+        ng: "%{unreviewed} AI-assisted elements are not reviewed (check them on the \"AI changes and review\" tab of the version)"
+      uat_trial:
+        name: "UAT trial"
+        ok: "0 mismatches (%{evaluated} evaluated)"
+        empty: "Caution: nothing was evaluated (0), because there are no test subjects (TEST-). You can still request, but the checks have not been tried."
+        ng: "The last trial has %{mismatches} mismatches"
+        none: "This UAT version has no trial (run a UAT trial on the edit checks page)"
+      protocol_document:
+        name: "Protocol document"
+        ok: "The protocol %{protocol_version} document is registered"
+        ng: "There is no scanned protocol %{protocol_version} document"
+        sha256: "The original's SHA-256 in the spec (%{sha256}) differs from the registered protocol %{protocol_version} document"
+      no_pending_package:
+        name: "Package without a result"
+        ok: "None"
+        ng: "The production result of package %{package} has not arrived (it is recorded automatically when production approves or rejects)"
+      study_open:
+        name: "Study status"
+        ok: "%{status}"
+        ng: "The study status is %{status}, so a request cannot be made"
+    results:
+      published: "Published"
+      rejected: "Rejected / not delivered"
+    held:
+      levels:
+        freeze: "Frozen"
+        lock: "Locked"
+    package:
+      sent: "Package %{package} (%{label}) was created and sent to the production inbox. When production approves or rejects it, the result arrives and is recorded automatically."
+      not_sent: "Package %{package} (%{label}) was created but could not be sent. Press Send again."
+      resent: "Package %{package} was sent."
+    result:
+      published: "The UAT-side published version %{label} was recorded."
+      rejected: "Rejected / not delivered was recorded. A new package can be created."
+    approve:
+      done: "Published version %{label} was approved. Moving the existing forms starts now."
+    recompute:
+      reason: "Recalculation after publishing %{label}"
+      reason_unlock: "Recalculation after unfreezing or unlocking (skipped during the publication migration)"
+    import:
+      protocol_invalid: "The protocol originals in the package do not match the manifest (%{reason})"
+      protocol_replaced: "Replaced by the original in release package %{package}"
+      bad_signature: "The signature cannot be verified with a trusted public key"
+      folder_mismatch: "The study of the folder differs from the study %{oid} of the package"
+      no_study: "Study %{oid} does not exist in this environment. Create the study in production (admin privilege \"Study Creator (Production)\"), then request the release again in UAT"
+      attribute_mismatch: "The %{name} in the spec (%{spec}) differs from study %{oid} in this environment (%{study}). Create the production study with the same regulatory category and blinding as the UAT study"
+      no_oid: "The study OID cannot be read from manifest.json"
+    result_notice:
+      import_failed: "Production could not import it: %{message}"
+      sent: "The result notice was sent to UAT."
+      title: "Result notice to UAT"
+      sent_at: "Sent %{at} (location %{key})"
+      not_sent: "Not sent yet. UAT is waiting for the result."
+      resend: "Send the result notice again"
+    receive:
+      production: "Production does not receive result notices (UAT receives them)"
+      bad_signature: "The signature cannot be verified with the production public key"
+      folder_mismatch: "The location does not match the study %{oid} or package ID of the result notice"
+      no_study: "Study %{oid} does not exist in this environment"
+      no_package: "Package %{package} does not exist in this environment"
+      conflict: "Package %{package} is recorded as \"%{recorded}\", but the production result notice says \"%{notice}\". Check the record"
+    mail:
+      imported:
+        subject: "[EDC] Publication request awaiting approval (%{study} %{label})"
+        body: |-
+          A publication request for study %{study} (version %{label}, package %{package}, requested by %{requested_by}) was imported (%{at}).
+          Review the content and impact, then approve it (electronic signature) or reject it.
+
+          %{url}
+      migrated:
+        subject: "[EDC] The published version is now in use (%{study} %{label})"
+        body: |-
+          Existing forms of study %{study} have been moved to published version %{label} (%{at}; %{oids} form types).
+          Forms not recalculated (frozen or locked): %{held}. The system recalculates them automatically when they are released.
+
+          %{url}
+      import_failed:
+        subject: "[EDC] A publication package could not be imported"
+        body: |-
+          A package in the inbox could not be imported (%{at}). No request was created.
+          File: %{key}
+          Reason: %{message}
+      result_received:
+        subject: "[EDC] Production result: %{result} (%{study} %{label})"
+        body: |-
+          The production result of publication package %{package} (%{label}) of study %{study} arrived and was recorded in UAT.
+          Result: %{result} (decided in production by %{decided_by}, %{at})
+          Comment: %{comment}
+
+          %{url}
+      result_failed:
+        subject: "[EDC] A production result notice could not be recorded"
+        body: |-
+          A notice in the result inbox could not be recorded (%{at}). Check the manual record on the release page.
+          File: %{key}
+          Reason: %{message}
+    publish:
+      summary: "%{label} / %{package} / affects %{forms} forms (%{subjects} subjects)"
+      requester: "%{login} (UAT; imported into production)"
+      trial: "Evaluated %{evaluated}, mismatches %{mismatches} at %{finished_at}"
+      reviews: "Approved reviews: %{count} (%{reviewers})"
+      meaning: "Approval: publish this version to production and move existing forms to it"
+      target: "Published version %{label} (package %{package})"
+      access_role: "Role %{code}: %{op} (active grants %{grants})"
+    page:
+      title: "Release of %{oid}"
+      env: "Environment: %{env}"
+      intro: "Create a request to publish the version checked in UAT and send it to the production inbox. After it is approved in production, record the result here."
+      intro_production: "Publication requests from UAT are approved (electronic signature) or rejected on the Requests page. Moving existing forms starts as soon as a request is approved."
+      versions: "Current versions"
+      draft: "Draft"
+      uat: "UAT version"
+      published: "Published version"
+      none: "none"
+      plan: "Preconditions and changes for publication"
+      expected: "Published version number %{label} (base %{base})"
+      counts: "%{n} changes"
+      recheck: "Some changes affect derivations, display conditions or check results. After publication, derived values are recalculated and all checks run."
+      breaking: "A request cannot be made because some changes cannot be migrated (not allowed)."
+      show_changes: "Show the changes"
+      build: "Publication request"
+      note: "Release note (5 to 1000 characters; it becomes the change reason of the production version)"
+      submit: "Request and send"
+      cannot_request: "A request can be made when all preconditions are met."
+      no_permission: "A publication request needs the permission \"Deploy to UAT, request production release\"."
+      package: "Sent package"
+      package_no: "Package ID"
+      expected_label: "Published version number"
+      requested_by: "Requested by"
+      authors: "Authors of the definition"
+      created_at: "Created"
+      sent_at: "Sent"
+      not_sent: "Not sent yet"
+      storage_key: "Location"
+      manifest_sha256: "Manifest SHA-256"
+      key_id: "Signing key"
+      resend: "Send again"
+      waiting: "Waiting for the production result. When production approves (e-signature) or rejects it, the result is recorded automatically and shown on this page (this page checks every 15 seconds)."
+      fallback: "When no result arrives from production (record manually)"
+      record_title: "Record the production result manually"
+      record_hint: "Use this only when the package did not reach production or the production result notice does not arrive. Record the result only after production has approved (e-signature) or rejected the request, checking the package ID and version number on the production request page. Do not record before production decides. The result can be recorded only once and cannot be undone."
+      record_confirm_published: "I checked on the production request page that the request with this package ID was approved (approval record and published version number)"
+      record_confirm_rejected: "I checked on the production request page that it was rejected, or that it did not reach production (could not be imported)"
+      result: "Result"
+      confirm_package: "Confirmation package ID (as shown in production)"
+      label: "Production published version number"
+      comment: "Comment (at least 5 characters when rejected or not delivered)"
+      record: "Record the result"
+      past: "Packages with a recorded result"
+      source: "How recorded"
+      sources:
+        receipt: "Production notice (decided by %{decided_by})"
+        receipt_failed: "Production notice (production could not import it)"
+        manual: "Recorded manually (%{by})"
+      requests: "Publication requests"
+      no_requests: "There are no publication requests."
+      migration: "Migration (%{label}): %{done}/%{total} form types done"
+      held: "Forms not recalculated (frozen or locked)"
+      held_hint: "The system recalculates them automatically when they are released."
+      held_count: "%{n} (not listed because you cannot view subject data)"
+      held_none: "None."
+      history: "Version history and approval records"
+      col_label: "Version"
+      col_kind: "Kind"
+      col_created: "Date"
+      col_reason: "Change reason"
+      col_package: "Package"
+      col_requested_by: "Requester / authors"
+      col_approver: "Approver"
+      col_migrations: "Migration"
+      col_subject: "Subject"
+      col_event: "Visit"
+      col_form: "Form"
+      col_level: "Status"
+      col_status: "Status"
+      col_requested_at: "Imported"
+    publish_page:
+      title: "Publication request"
+      package: "Package ID"
+      version_label: "Published version number"
+      base_label: "Base (current published version)"
+      uat: "UAT version (draft)"
+      protocol_version: "Protocol version"
+      requested_by: "Requested by"
+      requested_at: "Requested at (UTC)"
+      authors: "Authors of the definition"
+      note: "Release note"
+      uat_trial: "UAT trial"
+      reviews: "Review of AI-assisted elements"
+      documents: "Protocol documents"
+      manifest_sha256: "Manifest SHA-256"
+      key_id: "Verified signing key"
+      imported_at: "Imported"
+      changes: "Changes"
+      impact: "Impact by form"
+      impact_total: "%{forms} forms with changes (%{subjects} subjects), %{frozen} frozen and %{locked} locked (study total %{all_forms} forms, %{all_subjects} subjects)"
+      col_form: "Form"
+      col_migration: "Class"
+      col_forms: "Forms"
+      col_subjects: "Subjects"
+      col_frozen: "Frozen"
+      col_locked: "Locked"
+      access: "Changes to roles"
+      warning: "Approving immediately starts moving existing forms at all sites, and those forms cannot be edited until they are moved. Frozen or locked forms only get the new version; their derived values are recalculated after they are released."
+      approve: "Approve (electronic signature)"
+      sign_title: "Approve publication (electronic signature)"
+      sign_submit: "Sign and approve"
+      sod: "You requested this or authored the definition, so you cannot approve it (separation of duties). You can reject it."
+      approval: "Approval signature"
+      signer: "Signer"
+      signed_at: "Signed at"
+      meaning: "Meaning"
+      content_sha256: "Content hash"
+      approval_comment: "Comment"
+      migration: "Migration: %{done}/%{total} form types done"

@@ -1,0 +1,51 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "7cd878b6466744a4a5505af62c86a2e6baf2c035c95dac191949afb7aa53d72a",
+      "check_name": "SendFile",
+      "message": "Parameter value used in file name",
+      "file": "app/controllers/concerns/export_job_pages.rb",
+      "line": 88,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(Exports::Store.path((Db::Scope.unblinded(request_ctx, :studies => studies) do\n Exports::Download.unblinded_key(s.connection, params[:id].to_i, params[:name].to_s)\n end or Db::Scope.write(request_ctx, :studies => studies) do\n Exports::Download.key(params[:id].to_i, params[:name].to_s)\n end)), :filename => params[:name], :disposition => \"attachment\", :type => export_file_type(params[:name].to_s))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "ExportJobPages",
+        "method": "send_export_file"
+      },
+      "user_input": "params[:name].to_s",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "キーは DB の export_download が依頼した本人・状態・期限・権限を確かめて返す exports/<試験>/<番号>/<ファイル> だけで、Exports::Store.path が形（ファイル名に / を含まない）を確かめてから置き場所の下のパスにする（DS-12 7.4）。2026-12-14 に出力の記録の PDF（application/pdf）を足して種類の決め方を file_type に移した（同じ箇所）。2026-12-15 に export_download の呼び出しを Exports::Download.key に移した（リファクタリング。キーの確かめは同じ）。2026-12-16 に試験の出力の画面と全体の監査証跡の画面の「出力」のタブ（15-6）で共有するため ExportJobPages#send_export_file に移した（確かめ方は同じ）。2026-12-17 に割付群の出力（15-8）のダウンロード（割付（非盲検）の画面）も同じ箇所にした（unblinded: で非盲検の接続の unblinded.export_download_assignments が同じ確かめ（本人・状態・期限・権限）に加えて割付群の出力かを確かめてキーを返す）。"
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "89e503a89be28f82879a73fd33df02f3a6b36da4d35773c5d6e8971941ea5aff",
+      "check_name": "SendFile",
+      "message": "Parameter value used in file name",
+      "file": "app/controllers/admin/archives_controller.rb",
+      "line": 50,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "send_file(Archives::Store.path(Archives::Requests.download_key(request_ctx, :archive => params[:number], :file => params[:name]).value), :filename => File.basename(params[:name].to_s), :disposition => \"attachment\", :type => file_type(params[:name].to_s))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Admin::ArchivesController",
+        "method": "download"
+      },
+      "user_input": "params[:name]",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "キーは DB の archive_download が状態（作成・検証・確定・削除・廃棄中）と全体の権限 archive.manage を確かめ、アーカイブの記録のファイルの一覧（盲検・追補・非盲検の部分）にある名前のときだけ返す archive/<試験>/<番号>/<ファイル> で、Archives::Store.path が形（各段は英数字で始まり、.. を含まない）を確かめてから置き場所の下のパスにする（DS-13 10 章。2026-12-18 の段階 16 の 16-5）"
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

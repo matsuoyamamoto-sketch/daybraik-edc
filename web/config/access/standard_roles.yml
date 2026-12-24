@@ -1,0 +1,53 @@
+# 標準のロール一式（design/open_items.md OI-A11、DS-01 5.2）
+#   試験を作ると、EDC はこのロールをその試験に入れる（UAT・本番とも。試験を作った人が最初の担当者に付与する）。
+#   spec に roles を書かなければ、このロールをそのまま使う。書くなら、このロールをすべて書く（使わないものは retired）。
+#   Rails の config/access/standard_roles.yml の元にする。変更はシステムの変更管理で行う（試験ごとの承認ではない）。
+#
+#   少人数の最小の構成（spec ガイド 13 章）: 中央の 2 人（DM と LEAD_DM）と各施設の PI で回せるように、
+#   申請と承認を DM と LEAD_DM（データマネジメント責任者）に分けてある（公開・利用者の申請・試験の終了・ロック解除・キーオープン）。
+#   LEAD_DM は承認の判断のために臨床データも見る（data.view。2026-12-14 のユーザーの指示）。
+#   DM と LEAD_DM は uat.test で UAT のテスト用の役（T01〜T03 の施設単位のロール）に切り替えて施設の操作を試せる
+#   （LEAD_DM は 2026-12-16 から。DS-01 5.7）。
+#   研究事務局（STUDY_OFFICE）は判断をしない、試験を観察する立場で、進み具合（試験の設定・クエリ・KRI）だけを見る。
+#   入力値・監査証跡は見ず、承認・入力・クエリの発行・出力の権限を持たない（2026-12-14 のユーザーの決定。前は STUDY_LEAD
+#  「研究事務局（承認）」が承認を受け持っていた）。
+#   AI 生成要素のレビュー（spec.review）は DM も持ち、変更した本人もレビューできる。症例の施設の移動と、本番の MCP の
+#   施設の変更の反映は、DM（site.manage）が確認の画面で確かめて 1 人で行う（2026-12-12 のユーザーの決定。DS-03 8.3、DS-04 7 章）。
+#   AI のクエリ下書きは DM が作り、DM が画面で確かめて発行する（MCP 設計書 11.2。DS-07）。
+#   PI は、自分の施設の施設単位のロール（PI・SUBI・CRC）の担当者を招待・付与・取り消しする（施設を限った user.manage。
+#   2026-12-16 のユーザーの決定。DS-01 5.6）。
+roles:
+  - code: PI
+    name: {ja: 責任医師, en: Principal Investigator}
+    site_scoped: true
+    permissions: [study.read, data.view, data.entry, query.read, query.answer, form.sign, rand.allocate, rand.emergency_unblind, user.manage]
+  - code: SUBI
+    name: {ja: 分担医師, en: Sub-investigator}
+    site_scoped: true
+    permissions: [study.read, data.view, data.entry, query.read, query.answer, rand.allocate]
+  - code: CRC
+    name: {ja: 臨床研究コーディネーター, en: Clinical Research Coordinator}
+    site_scoped: true
+    permissions: [study.read, data.view, data.entry, query.read, query.answer]
+  - code: MONITOR
+    name: {ja: モニター, en: Monitor}
+    permissions: [study.read, data.view, query.read, query.raise, sdv.record, kri.read]
+  - code: DM
+    name: {ja: データマネージャー, en: Data Manager}
+    permissions: [study.read, spec.define, spec.review, uat.test, check.run, release.request, data.view, data.read_ai,
+                  query.read, query.raise, query.draft, query.approve_draft, form.lock, export.blinded, export.identifiable, site.manage, user.manage,
+                  kri.read, audit.read, study.lifecycle, rand.key_open_request]
+  - code: LEAD_DM
+    name: {ja: データマネジメント責任者, en: Lead Data Manager}
+    permissions: [study.read, data.view, spec.review, uat.test, release.approve, alert.receive, user.manage, form.unlock_approve,
+                  query.read, kri.read, audit.read, study.lifecycle_approve, rand.key_open_approve]
+  - code: STUDY_OFFICE
+    name: {ja: 研究事務局, en: Study Office}
+    permissions: [study.read, query.read, kri.read]
+  - code: STAT
+    name: {ja: 統計担当者（盲検）, en: Statistician (blinded)}
+    permissions: [study.read, export.blinded, kri.read]
+  - code: RAND_MGR
+    name: {ja: 割付責任者（非盲検）, en: Randomization Manager (unblinded)}
+    blinded: false
+    permissions: [study.read, rand.unblinded_view, rand.list_upload, export.blinded]

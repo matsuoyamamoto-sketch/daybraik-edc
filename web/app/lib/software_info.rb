@@ -4,8 +4,8 @@
 #
 #   EDC_VERSION    … リリースの名前（例: v1.0.0）。なければコミットの短い番号だけ
 #   EDC_REVISION   … 動いているコミット（配置のときに入れる）。開発・テストではなければ git から読む
-#   EDC_SOURCE_URL … この版のソースを誰でも取れる URL。{revision} をコミットに置き換える（例: https://github.com/…/tree/{revision}）。
-#                    なければリンクもライセンスの名前も出さない（公開する前の今）。改変して動かす人は、改変したソースの URL を入れる
+#   EDC_SOURCE_URL … この版のソースを誰でも取れる URL。{revision} をコミットに置き換える（例は DS-01 10.5）。
+#                    なければリンクもライセンスの名前も出さない。改変して動かす人は、改変したソースの URL を入れる
 module SoftwareInfo
   LICENSE_NAME = "AGPLv3"
 

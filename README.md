@@ -44,7 +44,13 @@ Rails のアプリは `web/` にあります（準備・コマンドは [web/REA
 ### 準備（WSL2 + Ubuntu 26.04）
 
 1. 管理者のターミナルで `wsl --install` を実行し、再起動して Ubuntu の利用者を作る。
-2. Windows から次を流す。何度流してもよい。`<リポジトリの場所>` は、取り出したフォルダを WSL から見た場所（`C:\work\foo` に取り出したなら `/mnt/c/work/foo`）。
+2. Windows の PowerShell で、リポジトリを取り出す（[Git for Windows](https://gitforwindows.org/) を使う。最後の `C:\work\daybraik-edc` は取り出す場所の例）。
+
+   ```powershell
+   git clone https://github.com/matsuoyamamoto-sketch/daybraik-edc.git C:\work\daybraik-edc
+   ```
+
+3. 続けて次を流す。何度流してもよい。`<リポジトリの場所>` は、取り出したフォルダを WSL から見た場所（上の例なら `/mnt/c/work/daybraik-edc`）。
 
 ```powershell
 wsl -d Ubuntu -u root -- bash <リポジトリの場所>/devenv/setup_ubuntu_root.sh <Linux の利用者名>
